@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/haex-space/haex-space/compare/v1.5.3...v1.6.0) (2026-11-28)
+
+
+### Features
+
+* **download:** merge install page into download and fix asset links ([#38](https://github.com/haex-space/haex-space/issues/38)) ([59b5716](https://github.com/haex-space/haex-space/commit/59b5716a196455d05acd800a9d0b4aa90a91eb47))
+
 ## [1.5.3](https://github.com/haex-space/haex-space/compare/v1.5.2...v1.5.3) (2026-06-29)
 
 
