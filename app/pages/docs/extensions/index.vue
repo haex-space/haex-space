@@ -136,7 +136,7 @@ const paths = {
                 <div>
                   <span class="font-medium">haex-vault</span>
                   <span class="text-muted-foreground"> - {{ t('docs.sections.prerequisites.vault') }}</span>
-                  <NuxtLinkLocale to="/download" class="text-primary hover:underline ml-1">
+                  <NuxtLinkLocale to="/install" class="text-primary hover:underline ml-1">
                     {{ t('docs.sections.prerequisites.download') }}
                   </NuxtLinkLocale>
                 </div>
