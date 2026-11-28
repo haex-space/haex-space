@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.7.0](https://github.com/haex-space/haex-space/compare/v1.6.0...v1.7.0) (2026-11-28)
+
+
+### Features
+
+* **install:** serve merged download page at /install without redirect ([a4cf29e](https://github.com/haex-space/haex-space/commit/a4cf29e3438ae4aad2badb15d7cbccd360addae7))
+* **install:** serve merged download page at /install, drop redirect ([fafde51](https://github.com/haex-space/haex-space/commit/fafde5115565909d925c1bad4a003e2e2064a348))
+
+
+### Bug Fixes
+
+* **install:** show Linux package-manager instructions as stacked cards ([b698e42](https://github.com/haex-space/haex-space/commit/b698e42a474417cd305faa8f92bdf219a4270794))
+
 ## [1.6.0](https://github.com/haex-space/haex-space/compare/v1.5.3...v1.6.0) (2026-11-28)
 
 
