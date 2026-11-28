@@ -50,10 +50,6 @@
     "direct": {
       "title": "Direct download"
     },
-    "packageManager": {
-      "title": "Install via package manager",
-      "description": "Add our repository to your package manager and get updates automatically with your usual upgrade flow."
-    },
     "macos": {
       "brew": {
         "title": "Homebrew",

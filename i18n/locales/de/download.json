@@ -50,10 +50,6 @@
     "direct": {
       "title": "Direkter Download"
     },
-    "packageManager": {
-      "title": "Über Paketmanager installieren",
-      "description": "Füge unser Repository deinem Paketmanager hinzu und bekomme Updates automatisch über deinen gewohnten Upgrade-Befehl."
-    },
     "macos": {
       "brew": {
         "title": "Homebrew",
