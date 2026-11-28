@@ -89,7 +89,7 @@ const paths = {
                 <h4 class="font-medium">haex-vault</h4>
                 <p class="text-sm text-muted-foreground">
                   {{ t('docs.quickstart.sections.prerequisites.vault') }}
-                  <NuxtLinkLocale to="/download" class="text-primary hover:underline ml-1">
+                  <NuxtLinkLocale to="/install" class="text-primary hover:underline ml-1">
                     {{ t('docs.quickstart.sections.prerequisites.download') }}
                   </NuxtLinkLocale>
                 </p>

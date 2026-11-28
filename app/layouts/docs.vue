@@ -152,7 +152,7 @@ function scrollToSection(id: string) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start">
                 <DropdownMenuItem as-child>
-                  <NuxtLinkLocale to="/download" class="flex flex-col items-start cursor-pointer">
+                  <NuxtLinkLocale to="/install" class="flex flex-col items-start cursor-pointer">
                     <span class="font-medium">{{ t('common.downloadVault') }}</span>
                     <span class="text-xs text-muted-foreground">{{ t('common.downloadVaultDesc') }}</span>
                   </NuxtLinkLocale>

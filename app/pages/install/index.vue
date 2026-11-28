@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ExternalLink, FlaskConical, Terminal } from 'lucide-vue-next'
+import { ExternalLink, FlaskConical } from 'lucide-vue-next'
 import type { DownloadItem } from '~/components/DownloadLinks.vue'
 
 const { t } = useI18n()
@@ -258,32 +258,20 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
 
         <!-- Linux -->
         <TabsContent value="linux" class="space-y-6">
-          <Card>
+          <Card v-for="method in linuxMethods" :key="method.key">
             <CardHeader>
-              <Badge variant="default" class="w-fit mb-2">{{ t('download.recommended') }}</Badge>
-              <CardTitle class="flex items-center gap-2">
-                <Terminal class="w-5 h-5" />
-                {{ t('download.packageManager.title') }}
-              </CardTitle>
-              <CardDescription>{{ t('download.packageManager.description') }}</CardDescription>
+              <Badge v-if="method.key === 'apt'" variant="default" class="w-fit mb-2">
+                {{ t('download.recommended') }}
+              </Badge>
+              <CardTitle>{{ t(`${method.i18nBase}.title`) }}</CardTitle>
+              <CardDescription>{{ t(`${method.i18nBase}.description`) }}</CardDescription>
             </CardHeader>
             <CardContent>
-              <Tabs default-value="apt">
-                <TabsList class="grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
-                  <TabsTrigger v-for="method in linuxMethods" :key="method.key" :value="method.key">
-                    {{ method.tabLabel }}
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent v-for="method in linuxMethods" :key="method.key" :value="method.key" class="space-y-3">
-                  <p class="text-sm font-medium">{{ t(`${method.i18nBase}.title`) }}</p>
-                  <p class="text-sm text-muted-foreground">{{ t(`${method.i18nBase}.description`) }}</p>
-                  <DocsCodeBlock language="bash" :code="method.snippet" />
-                  <p class="text-sm text-muted-foreground">
-                    {{ t(`${method.i18nBase}.updateNote`) }}
-                    <code class="text-xs bg-muted px-1.5 py-0.5 rounded">{{ method.updateCmd }}</code>
-                  </p>
-                </TabsContent>
-              </Tabs>
+              <DocsCodeBlock language="bash" :code="method.snippet" />
+              <p class="text-sm text-muted-foreground mt-4">
+                {{ t(`${method.i18nBase}.updateNote`) }}
+                <code class="text-xs bg-muted px-1.5 py-0.5 rounded">{{ method.updateCmd }}</code>
+              </p>
             </CardContent>
           </Card>
 
