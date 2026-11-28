@@ -25,3 +25,13 @@ logs
 CLAUDE.md
 .claude
 .playwright-mcp/
+# spaex
+.spaex/manifest.json.lock
+.spaex/install.lock
+.agents/skills/speckit-*/
+.specify/integrations/claude.manifest.json
+.specify/integrations/codex.manifest.json
+graphify-out/
+
+# direnv per-checkout cache
+.direnv/
