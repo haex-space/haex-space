@@ -19,6 +19,12 @@ export default defineNuxtConfig({
     },
   },
 
+  routeRules: {
+    // /install was merged into /download
+    "/install": { redirect: { to: "/download", statusCode: 301 } },
+    "/de/install": { redirect: { to: "/de/download", statusCode: 301 } },
+  },
+
   vite: {
     plugins: [tailwindcss()],
     resolve: {

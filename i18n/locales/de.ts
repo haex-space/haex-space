@@ -1,7 +1,6 @@
 import common from './de/common.json'
 import index from './de/index.json'
 import download from './de/download.json'
-import install from './de/install.json'
 import installMethods from './de/installMethods.json'
 import privacy from './de/privacy.json'
 import terms from './de/terms.json'
@@ -61,7 +60,6 @@ export default defineI18nLocale(() => {
     common,
     index,
     download,
-    install,
     installMethods,
     privacy,
     terms,
