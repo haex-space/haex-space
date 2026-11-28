@@ -35,7 +35,7 @@ const features = computed(() => [
         {{ t('home.subtitle') }}
       </p>
       <div class="flex gap-4 justify-center">
-        <NuxtLinkLocale to="/install">
+        <NuxtLinkLocale to="/download">
           <Button size="lg" class="gap-2">
             <Rocket class="w-5 h-5" />
             {{ t('home.cta.install') }}

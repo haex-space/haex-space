@@ -22,12 +22,9 @@ function defineMethod(
 /**
  * Single source of truth for the Linux package-manager install snippets.
  *
- * Consumed by both `/install` (rendered as stacked Cards) and
- * `/download` via `InstallMethods.vue` (rendered as Tabs). Snippets are
+ * Consumed by `/download`, which renders them as Tabs. Snippets are
  * static; locale-aware copy lives under `installMethods.linux.<key>.*`
  * in the i18n bundle, looked up by the consumer with `t(method.i18nBase + '.title')`.
- *
- * Edit snippets here once; both pages pick up the change.
  */
 export function useInstallMethods(): { linux: LinuxInstallMethod[] } {
   const apt = defineMethod('apt', {

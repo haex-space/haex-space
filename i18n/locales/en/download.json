@@ -16,15 +16,6 @@
     "desktop": "Desktop",
     "mobile": "Mobile",
     "comingSoon": "Coming Soon",
-    "installMethods": {
-      "title": "Install via package manager",
-      "subtitle": "Prefer the command line? Add our repository to your system's package manager and get updates automatically with your usual upgrade flow.",
-      "brew": {
-        "title": "macOS — Homebrew",
-        "description": "Tap our Homebrew cask. Works on both Apple Silicon and Intel.",
-        "updateNote": "Updates:"
-      }
-    },
     "whyVault": "Why haex-vault?",
     "features": {
       "encryption": {
@@ -48,6 +39,39 @@
       "disk": "Disk Space",
       "arch": "Architecture",
       "recommended": "recommended"
+    },
+    "seo": {
+      "title": "Download & Install haex-vault - haex.space",
+      "description": "Download and install haex-vault for Windows, macOS, Linux, Android and iOS — via package manager or direct download."
+    },
+    "recommended": "Recommended",
+    "updateNote": "Updates:",
+    "assetMissing": "Not available in this release",
+    "direct": {
+      "title": "Direct download"
+    },
+    "packageManager": {
+      "title": "Install via package manager",
+      "description": "Add our repository to your package manager and get updates automatically with your usual upgrade flow."
+    },
+    "macos": {
+      "brew": {
+        "title": "Homebrew",
+        "description": "Tap our Homebrew cask. Works on both Apple Silicon and Intel — Homebrew picks the right binary automatically."
+      },
+      "direct": "Signed DMG for Apple Silicon or Intel."
+    },
+    "linux": {
+      "direct": "Standalone packages. Updates are manual (download again).",
+      "appimageHint": "AppImage needs no installation — make it executable and run it:"
+    },
+    "windows": {
+      "direct": "Download the installer and run it. Both EXE and MSI are available.",
+      "winget": "Native Windows package manager integration is planned."
+    },
+    "mobileInfo": {
+      "android": "Sideload the APK matching your device (most phones use ARM64). Google Play distribution is on the roadmap.",
+      "ios": "App Store distribution is in preparation."
     }
   }
 }
