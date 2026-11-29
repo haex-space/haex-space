@@ -46,10 +46,10 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run typecheck
-        run: pnpm exec nuxi typecheck || echo "Typecheck not configured yet"
+        run: pnpm typecheck
 
       - name: Run tests
-        run: pnpm test || echo "No tests found yet"
+        run: pnpm test
 
   build-and-push:
     name: Build and Push Docker Image
