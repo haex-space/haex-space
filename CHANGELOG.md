@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.8.1](https://github.com/haex-space/haex-space/compare/v1.8.0...v1.8.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* code review and docs aligned with haex-vault 3 ([eb8b621](https://github.com/haex-space/haex-space/commit/eb8b6219f45394b186a0c65d392be424c8536a02))
+* **download:** link the haex-pass release and correct the requirements ([82b8ceb](https://github.com/haex-space/haex-space/commit/82b8ceba37749ef2a0d8a3d9c2f3f400675df7a0))
+* **home:** describe sync and platforms as haex-vault 3 provides them ([8518382](https://github.com/haex-space/haex-space/commit/85183826cb060d811a14cde43c58a361bcf5e783))
+* **marketplace:** accept current bundles and harden the developer portal ([cd17f7d](https://github.com/haex-space/haex-space/commit/cd17f7d856e90321576c1263050b95bea46a9d09))
+* **releases:** mirror releases atomically and serve only recorded assets ([41d4204](https://github.com/haex-space/haex-space/commit/41d4204aeb60225458d61c460a072d984c4797fa))
+* **ui:** render diagrams on first load and repair small layout defects ([cb2b909](https://github.com/haex-space/haex-space/commit/cb2b90909aa57642a0de6d16d5a2d8ec9994740c))
+
 ## [1.8.0](https://github.com/haex-space/haex-space/compare/v1.7.0...v1.8.0) (2026-11-29)
 
 
