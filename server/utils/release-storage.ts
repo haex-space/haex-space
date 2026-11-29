@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { Readable } from "node:stream";
+import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 
 const RELEASES_DIR = process.env.RELEASES_STORAGE_PATH || "/data/releases";
 
@@ -16,6 +17,30 @@ export interface StoredRelease {
   prerelease: boolean;
   published_at: string;
   assets: StoredAsset[];
+}
+
+/** A release as GitHub reports it (REST API and `release` webhook payload) */
+export interface RemoteRelease {
+  tag_name: string;
+  prerelease: boolean;
+  published_at: string | null;
+  assets: Array<{
+    name: string;
+    browser_download_url: string;
+    size: number;
+  }>;
+}
+
+export function isNightlyTag(tagName: string): boolean {
+  return tagName.startsWith("nightly-");
+}
+
+/**
+ * Tag and asset names become path segments below the releases directory, so
+ * anything that could leave it is refused.
+ */
+function isSafePathSegment(name: string): boolean {
+  return name !== "" && name !== "." && name !== ".." && !/[/\\]/.test(name);
 }
 
 /**
@@ -55,20 +80,29 @@ export async function downloadAsset(
     },
   });
 
-  if (!response.ok) {
-    throw new Error(`Failed to download ${url}: ${response.statusText}`);
+  if (!response.ok || !response.body) {
+    throw new Error(
+      `Failed to download ${url}: ${response.status} ${response.statusText}`
+    );
   }
 
-  const destDir = path.dirname(destPath);
-  if (!fs.existsSync(destDir)) {
-    fs.mkdirSync(destDir, { recursive: true });
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+
+  // An interrupted download must never sit under the final name: the file
+  // would count as mirrored and be served as a complete asset.
+  const partPath = `${destPath}.part`;
+  try {
+    await pipeline(
+      Readable.fromWeb(response.body as NodeReadableStream<Uint8Array>),
+      fs.createWriteStream(partPath)
+    );
+    fs.renameSync(partPath, destPath);
+  } catch (error) {
+    fs.rmSync(partPath, { force: true });
+    throw error;
   }
 
-  const fileStream = fs.createWriteStream(destPath);
-  await pipeline(Readable.fromWeb(response.body as any), fileStream);
-
-  const stats = fs.statSync(destPath);
-  return stats.size;
+  return fs.statSync(destPath).size;
 }
 
 /**
@@ -100,13 +134,12 @@ export function loadReleaseMetadata(): StoredRelease[] {
  */
 export function upsertRelease(release: StoredRelease): void {
   const releases = loadReleaseMetadata();
-  const isNightly = release.tag_name.startsWith("nightly-");
+  const isNightly = isNightlyTag(release.tag_name);
 
   // Find and remove old release of same type
-  const oldReleaseIndex = releases.findIndex((r) => {
-    const rIsNightly = r.tag_name.startsWith("nightly-");
-    return rIsNightly === isNightly;
-  });
+  const oldReleaseIndex = releases.findIndex(
+    (r) => isNightlyTag(r.tag_name) === isNightly
+  );
 
   // Delete old release files if exists
   if (oldReleaseIndex >= 0) {
@@ -133,9 +166,7 @@ export function upsertRelease(release: StoredRelease): void {
 export function getLatestStableRelease(): StoredRelease | null {
   const releases = loadReleaseMetadata();
   return (
-    releases.find(
-      (r) => !r.prerelease && !r.tag_name.startsWith("nightly-")
-    ) || null
+    releases.find((r) => !r.prerelease && !isNightlyTag(r.tag_name)) || null
   );
 }
 
@@ -144,7 +175,7 @@ export function getLatestStableRelease(): StoredRelease | null {
  */
 export function getLatestNightlyRelease(): StoredRelease | null {
   const releases = loadReleaseMetadata();
-  return releases.find((r) => r.tag_name.startsWith("nightly-")) || null;
+  return releases.find((r) => isNightlyTag(r.tag_name)) || null;
 }
 
 /**
@@ -161,3 +192,73 @@ export function assetExists(tagName: string, assetName: string): boolean {
   return fs.existsSync(getAssetFilePath(tagName, assetName));
 }
 
+/**
+ * Whether every asset of a remote release is mirrored locally
+ */
+export function isReleaseMirrored(release: RemoteRelease): boolean {
+  return release.assets.every((a) => assetExists(release.tag_name, a.name));
+}
+
+/**
+ * Mirrors a release's assets locally and records it as the latest release of
+ * its channel. Returns false, leaving the previously mirrored release in
+ * place, when the release has no channel here or none of its assets could be
+ * stored.
+ */
+export async function syncRelease(release: RemoteRelease): Promise<boolean> {
+  const tag = release.tag_name;
+
+  // Only two slots exist: latest stable and latest nightly. A prerelease that
+  // is not a nightly would otherwise evict the stable release.
+  if (release.prerelease && !isNightlyTag(tag)) {
+    console.log(`[Releases] Skipping prerelease ${tag}`);
+    return false;
+  }
+  if (!isSafePathSegment(tag)) {
+    console.error(`[Releases] Refusing release with unsafe tag name: ${tag}`);
+    return false;
+  }
+
+  console.log(`[Releases] Syncing release: ${tag}`);
+  const storedAssets: StoredAsset[] = [];
+
+  for (const asset of release.assets) {
+    if (!isSafePathSegment(asset.name)) {
+      console.error(`[Releases] Skipping asset with unsafe name: ${asset.name}`);
+      continue;
+    }
+
+    let size = asset.size;
+    if (!assetExists(tag, asset.name)) {
+      try {
+        console.log(`[Releases] Downloading: ${asset.name}`);
+        size = await downloadAsset(
+          asset.browser_download_url,
+          getAssetFilePath(tag, asset.name)
+        );
+      } catch (error) {
+        console.error(`[Releases] Failed to download ${asset.name}:`, error);
+        continue;
+      }
+    }
+
+    storedAssets.push({
+      name: asset.name,
+      size,
+      downloadUrl: `/api/releases/download/${tag}/${asset.name}`,
+    });
+  }
+
+  if (storedAssets.length === 0) {
+    console.error(`[Releases] No assets stored for ${tag}`);
+    return false;
+  }
+
+  upsertRelease({
+    tag_name: tag,
+    prerelease: release.prerelease,
+    published_at: release.published_at || new Date().toISOString(),
+    assets: storedAssets,
+  });
+  return true;
+}
