@@ -17,20 +17,6 @@
     "mobile": "Mobil",
     "comingSoon": "Demnächst verfügbar",
     "whyVault": "Warum haex-vault?",
-    "features": {
-      "encryption": {
-        "title": "Ende-zu-Ende-Verschlüsselung",
-        "description": "Deine Daten werden lokal verschlüsselt, bevor sie synchronisiert werden. Nur du hast die Schlüssel."
-      },
-      "sync": {
-        "title": "Nahtlose Synchronisation",
-        "description": "Greife von jedem Gerät auf deine Daten zu. Änderungen werden sofort synchronisiert."
-      },
-      "offline": {
-        "title": "Offline First",
-        "description": "Funktioniert ohne Internet. Deine Daten sind immer verfügbar, auch offline."
-      }
-    },
     "requirements": {
       "title": "Systemanforderungen",
       "desktop": "Desktop-Betriebssystem",
@@ -42,7 +28,7 @@
     },
     "seo": {
       "title": "haex-vault herunterladen & installieren - haex.space",
-      "description": "haex-vault für Windows, macOS, Linux, Android und iOS herunterladen und installieren — per Paketmanager oder als direkter Download."
+      "description": "haex-vault für Windows, macOS, Linux und Android herunterladen und installieren — per Paketmanager oder als direkter Download."
     },
     "recommended": "Empfohlen",
     "updateNote": "Updates:",

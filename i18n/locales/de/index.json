@@ -10,7 +10,7 @@
     "features": {
       "encryption": {
         "title": "Ende-zu-Ende verschlüsselt",
-        "description": "Alle Inhalte werden auf deinem Gerät verschlüsselt. Nur Metadaten (Tabelle, Spalte, Zeitstempel) bleiben für effizientes Sync sichtbar."
+        "description": "Dein Vault ist eine verschlüsselte Datenbank auf deinem Gerät. Geräte tauschen Änderungen über eine authentifizierte, verschlüsselte Verbindung aus – kein Server speichert deine Daten."
       },
       "privacy": {
         "title": "Privacy First",
@@ -18,11 +18,11 @@
       },
       "offline": {
         "title": "Offline & Local First",
-        "description": "Die App funktioniert komplett ohne Internet. Sync ist optional – nutze unsere Server oder hoste deinen eigenen."
+        "description": "Die App funktioniert komplett ohne Internet. Änderungen werden synchronisiert, sobald sich deine Geräte wieder erreichen."
       },
       "sync": {
         "title": "Nahtlose Synchronisation",
-        "description": "Echtzeit-Synchronisation über all deine Geräte. Änderungen werden sofort synchronisiert, egal wo du bist."
+        "description": "Verknüpfte Geräte synchronisieren direkt miteinander – zu Hause über das lokale Netzwerk, unterwegs über das Internet."
       },
       "extensions": {
         "title": "Extension Marketplace",
@@ -30,11 +30,11 @@
       },
       "crossPlatform": {
         "title": "Eine App, alle Plattformen",
-        "description": "Entwickler bauen eine Web-Extension und erreichen damit sofort alle Plattformen. Keine plattformspezifischen Anpassungen nötig."
+        "description": "Entwickler bauen eine Web-Extension und erreichen damit Linux, macOS, Windows und Android. Keine plattformspezifischen Anpassungen nötig."
       },
       "crdt": {
         "title": "Konfliktfreie Synchronisation",
-        "description": "CRDTs ermöglichen sichere Synchronisation über alle Geräte – auch mit verschlüsselten Daten. Keine Konflikte, kein Datenverlust."
+        "description": "CRDT-basierter Sync führt gleichzeitige Änderungen von mehreren Geräten automatisch zusammen. Extension-Entwickler müssen Sync nicht selbst bauen."
       },
       "localStorage": {
         "title": "Echte lokale Speicherung",
@@ -42,7 +42,7 @@
       },
       "selfHostable": {
         "title": "Self-Hostable",
-        "description": "Betreibe deinen eigenen Sync-Server für maximale Unabhängigkeit. Deine Infrastruktur, deine Regeln."
+        "description": "Kein Server speichert oder transportiert deinen Vault. Die Relays, über die sich Geräte finden, kannst du durch eigene ersetzen und einen eigenen Extension-Marketplace betreiben."
       }
     },
     "marketplaceCta": {
