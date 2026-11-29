@@ -80,14 +80,6 @@ const nightlyDate = computed(() => {
   return new Date(nightlyRelease.value.published_at).toLocaleDateString()
 })
 
-function formatSize(bytes: number): string {
-  if (bytes === 0) return '0 B'
-  const k = 1024
-  const sizes = ['B', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return `${Number.parseFloat((bytes / k ** i).toFixed(1))} ${sizes[i]}`
-}
-
 /**
  * Asset names follow `haexvault-<version>-<os>-<arch>.<ext>` (e.g.
  * `haexvault-3.0.0-linux-x86_64.AppImage`). Patterns are tried in order, so
@@ -105,7 +97,7 @@ function resolveDownloads(defs: DownloadDef[]): DownloadItem[] {
     for (const pattern of def.patterns) {
       const asset = assets.find((a) => a.name.endsWith(pattern))
       if (asset) {
-        return { label: def.label, url: asset.browser_download_url, size: formatSize(asset.size) }
+        return { label: def.label, url: asset.browser_download_url, size: formatBytes(asset.size, 1) }
       }
     }
     return { label: def.label }
@@ -368,11 +360,11 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
             <div class="space-y-4">
               <div class="flex justify-between py-2 border-b border-border">
                 <span class="font-medium">{{ t('download.requirements.desktop') }}</span>
-                <span class="text-muted-foreground text-sm">Windows 10+, macOS 11+, Linux (glibc 2.31+)</span>
+                <span class="text-muted-foreground text-sm">Windows 10+, macOS 10.15+, Linux (glibc 2.39+)</span>
               </div>
               <div class="flex justify-between py-2 border-b border-border">
                 <span class="font-medium">{{ t('download.requirements.mobile') }}</span>
-                <span class="text-muted-foreground text-sm">Android 8.0+, iOS 14.0+</span>
+                <span class="text-muted-foreground text-sm">Android 8.0+</span>
               </div>
               <div class="flex justify-between py-2 border-b border-border">
                 <span class="font-medium">{{ t('download.requirements.ram') }}</span>
@@ -380,7 +372,7 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
               </div>
               <div class="flex justify-between py-2 border-b border-border">
                 <span class="font-medium">{{ t('download.requirements.disk') }}</span>
-                <span class="text-muted-foreground text-sm">200 MB</span>
+                <span class="text-muted-foreground text-sm">300 MB</span>
               </div>
               <div class="flex justify-between py-2">
                 <span class="font-medium">{{ t('download.requirements.arch') }}</span>

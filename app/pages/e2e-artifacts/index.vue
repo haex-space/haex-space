@@ -46,12 +46,6 @@ function formatDate(dateString: string) {
   return new Date(dateString).toLocaleString();
 }
 
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 function getStatusIcon(status: string) {
   switch (status) {
     case "success":
@@ -161,7 +155,7 @@ function getStatusClass(status: string) {
                   <td class="p-4 hidden md:table-cell">
                     <div class="flex items-center gap-2 text-sm text-muted-foreground">
                       <span v-for="artifact in run.artifacts" :key="artifact.id">
-                        {{ formatSize(artifact.sizeInBytes) }}
+                        {{ formatBytes(artifact.sizeInBytes, 1) }}
                       </span>
                     </div>
                   </td>
