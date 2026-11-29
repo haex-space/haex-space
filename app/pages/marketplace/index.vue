@@ -3,6 +3,7 @@ import { Puzzle, Download, Star, Code, Loader2, Package, Tag } from 'lucide-vue-
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 const { t } = useI18n()
+const route = useRoute()
 const store = useMarketplaceStore()
 
 useSeoMeta({
@@ -13,17 +14,40 @@ useSeoMeta({
 const loading = ref(true)
 const extensions = ref<Awaited<ReturnType<typeof store.fetchPublicExtensions>>['extensions']>([])
 
-onMounted(async () => {
+function queryValue(value: unknown): string | undefined {
+  return typeof value === 'string' && value !== '' ? value : undefined
+}
+
+// Category cards here and tag links on the detail pages filter through the URL
+const activeCategory = computed(() => queryValue(route.query.category))
+const activeTag = computed(() => queryValue(route.query.tag))
+
+async function loadExtensions() {
+  loading.value = true
   try {
-    await store.fetchCategories()
-    const result = await store.fetchPublicExtensions({ limit: 12 })
+    const result = await store.fetchPublicExtensions({
+      limit: 12,
+      category: activeCategory.value,
+      tags: activeTag.value,
+    })
     extensions.value = result.extensions
   } catch (error) {
-    console.error('Failed to load marketplace data:', error)
+    console.error('Failed to load marketplace extensions:', error)
   } finally {
     loading.value = false
   }
+}
+
+onMounted(async () => {
+  try {
+    await store.fetchCategories()
+  } catch (error) {
+    console.error('Failed to load marketplace categories:', error)
+  }
+  await loadExtensions()
 })
+
+watch([activeCategory, activeTag], loadExtensions)
 </script>
 
 <template>
@@ -51,10 +75,11 @@ onMounted(async () => {
             <NuxtLinkLocale
               v-for="category in store.categories"
               :key="category.slug"
-              :to="{ path: '/marketplace', query: { category: category.slug } }"
+              :to="{ path: '/marketplace', query: activeCategory === category.slug ? {} : { category: category.slug } }"
+              :aria-current="activeCategory === category.slug ? 'true' : undefined"
               class="group"
             >
-              <Card class="transition-colors hover:border-primary/50">
+              <Card class="transition-colors hover:border-primary/50" :class="{ 'border-primary': activeCategory === category.slug }">
                 <CardHeader class="pb-3">
                   <CardTitle class="text-base">{{ category.name }}</CardTitle>
                 </CardHeader>
@@ -67,7 +92,16 @@ onMounted(async () => {
 
         <!-- Extensions -->
         <section class="container mx-auto px-4 py-12">
-          <h2 class="text-xl font-semibold mb-6">{{ t('marketplace.featured') }}</h2>
+          <div class="flex flex-wrap items-center gap-3 mb-6">
+            <h2 class="text-xl font-semibold">{{ t('marketplace.featured') }}</h2>
+            <NuxtLinkLocale v-if="activeTag" to="/marketplace">
+              <Badge variant="secondary" class="gap-1">
+                <Tag class="w-3 h-3" />
+                {{ activeTag }}
+                <span aria-hidden="true">×</span>
+              </Badge>
+            </NuxtLinkLocale>
+          </div>
 
           <!-- Empty State -->
           <div v-if="extensions.length === 0" class="text-center py-12">
@@ -103,7 +137,7 @@ onMounted(async () => {
                 </CardHeader>
                 <CardContent class="pt-0">
                   <div class="flex flex-col gap-3 text-sm text-muted-foreground">
-                    <span>{{ t('marketplace.by') }} {{ ext.publisher?.displayName || 'Unknown' }}</span>
+                    <span>{{ t('marketplace.by') }} {{ ext.publisher?.displayName || t('marketplace.publisherUnknown') }}</span>
                     <div class="grid grid-cols-3 gap-2">
                       <div class="flex items-center justify-center gap-1.5">
                         <Download class="w-4 h-4 shrink-0" />

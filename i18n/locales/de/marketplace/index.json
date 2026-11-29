@@ -21,7 +21,9 @@
       "rating": "Bewertung",
       "downloads": "Downloads",
       "tags": "Tags",
-      "edit": "Bearbeiten"
+      "edit": "Bearbeiten",
+      "notFound": "Extension nicht gefunden.",
+      "backToMarketplace": "Zurück zum Marketplace"
     },
     "reviews": {
       "title": "Bewertungen",
@@ -45,6 +47,7 @@
         "submitFailed": "Bewertung konnte nicht gespeichert werden. Bitte versuche es erneut.",
         "deleteFailed": "Bewertung konnte nicht gelöscht werden. Bitte versuche es erneut."
       }
-    }
+    },
+    "publisherUnknown": "Unbekannt"
   }
 }

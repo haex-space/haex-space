@@ -43,7 +43,7 @@
           "noManifest": "No manifest.json found in haextension folder.",
           "invalidManifest": "Invalid manifest: missing required fields (name, publicKey, version).",
           "parseError": "Failed to parse extension package.",
-          "invalidSignature": "The extension package signature is invalid. Make sure the package was signed with the correct private key.",
+          "invalidSignature": "This package is not signed in the current bundle format, or with a different key than its manifest names. Sign it with `haex sign` from {'@'}haex-space/vault-sdk 4 or newer.",
           "valid": "Valid extension package",
           "author": "Author",
           "permissions": "HTTP Permissions",
@@ -57,7 +57,7 @@
         "saving": "Saving...",
         "saved": "Changes saved successfully!",
         "error": "Failed to save changes. Please try again.",
-        "versions": "Versions",
+        "versions": "View All Versions",
         "uploadVersion": "Upload New Version",
         "icon": "Extension Icon",
         "iconDescription": "Upload a square icon (recommended: 256x256 pixels).",
@@ -85,8 +85,7 @@
         "statistics": "Statistics",
         "downloads": "Downloads",
         "rating": "Rating",
-        "unsavedChanges": "Unsaved changes",
-        "versions": "View All Versions"
+        "unsavedChanges": "Unsaved changes"
       },
       "version": {
         "title": "Upload Version",

@@ -21,7 +21,9 @@
       "rating": "Rating",
       "downloads": "Downloads",
       "tags": "Tags",
-      "edit": "Edit"
+      "edit": "Edit",
+      "notFound": "Extension not found.",
+      "backToMarketplace": "Back to Marketplace"
     },
     "reviews": {
       "title": "Reviews",
@@ -45,6 +47,7 @@
         "submitFailed": "Failed to submit review. Please try again.",
         "deleteFailed": "Failed to delete review. Please try again."
       }
-    }
+    },
+    "publisherUnknown": "Unknown"
   }
 }

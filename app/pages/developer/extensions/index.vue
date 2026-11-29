@@ -13,8 +13,13 @@ useSeoMeta({
 // Fetch extensions on mount (middleware already ensures auth)
 const loading = ref(true)
 onMounted(async () => {
-  await store.fetchMyExtensions()
-  loading.value = false
+  try {
+    await store.fetchMyExtensions()
+  } catch (error) {
+    console.error('Failed to load extensions:', error)
+  } finally {
+    loading.value = false
+  }
 })
 
 // Search
@@ -122,7 +127,7 @@ function formatDate(dateString: string) {
                   </td>
                   <td class="p-4 text-right">
                     <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}`">
-                      <Button variant="ghost" size="sm">Edit</Button>
+                      <Button variant="ghost" size="sm">{{ t('marketplace.extension.edit') }}</Button>
                     </NuxtLinkLocale>
                   </td>
                 </tr>

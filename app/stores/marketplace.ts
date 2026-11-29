@@ -14,62 +14,10 @@ import {
   type ListApiKeysResponse,
   type CreateApiKeyResponse,
 } from '@haex-space/marketplace-sdk'
+import type { Publisher, PublisherExtension } from '~/types/marketplace'
 
 // Re-export SDK types for convenience
 export type { CategoryWithCount, ExtensionListItem, ExtensionDetail, ExtensionReview, ListExtensionsParams, ListReviewsParams, ApiKey, CreatedApiKey }
-
-// Types for publisher-specific functionality (not in SDK)
-export interface Publisher {
-  id: string
-  userId: string
-  displayName: string
-  slug: string
-  description?: string
-  website?: string
-  email?: string
-  verified: boolean
-  avatarUrl?: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface ExtensionVersion {
-  id: string
-  extensionId: string
-  version: string
-  changelog?: string
-  bundlePath: string
-  bundleSize: number
-  bundleHash: string
-  manifest?: Record<string, unknown>
-  minAppVersion?: string
-  maxAppVersion?: string
-  permissions?: string[]
-  publishedAt?: string
-  createdAt: string
-}
-
-// Extension type for publisher dashboard (includes versions)
-export interface PublisherExtension {
-  id: string
-  publisherId: string
-  name: string
-  slug: string
-  author?: string
-  shortDescription: string
-  description?: string
-  iconUrl?: string
-  publicKey: string
-  latestVersion?: string
-  versions?: ExtensionVersion[]
-  verified: boolean
-  totalDownloads: number
-  averageRating: number
-  reviewCount: number
-  tags: string[]
-  createdAt: string
-  updatedAt: string
-}
 
 export const useMarketplaceStore = defineStore('marketplace', () => {
   const config = useRuntimeConfig()
@@ -95,6 +43,8 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
   const publisher = ref<Publisher | null>(null)
   const extensions = ref<PublisherExtension[]>([])
   const categories = ref<CategoryWithCount[]>([])
+  // Unsaved marketplace descriptions by extension slug, shown by the preview
+  const descriptionDrafts = ref<Record<string, string>>({})
 
   // Getters
   const isAuthenticated = computed(() => !!user.value)
@@ -124,8 +74,14 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
     return client.value
   }
 
-  // Initialize auth state
-  async function init() {
+  // The layout and the route middleware both initialize on a first page load;
+  // a second run would register a second auth listener.
+  let initPromise: Promise<void> | null = null
+  function init() {
+    return (initPromise ??= loadSession())
+  }
+
+  async function loadSession() {
     const supabase = initClient()
     if (!supabase) return
 
@@ -143,6 +99,7 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
         if (!newSession) {
           publisher.value = null
           extensions.value = []
+          descriptionDrafts.value = {}
         }
       })
 
@@ -205,20 +162,20 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
     session.value = null
     publisher.value = null
     extensions.value = []
+    descriptionDrafts.value = {}
   }
 
   // API helper
   async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const apiUrl = config.public.marketplaceApiUrl as string
-    const token = accessToken.value
 
-    const headers: HeadersInit = {
-      'Content-Type': 'application/json',
-      ...options.headers
+    const headers = new Headers(options.headers)
+    // A FormData body needs the multipart boundary the browser generates
+    if (!(options.body instanceof FormData)) {
+      headers.set('Content-Type', 'application/json')
     }
-
-    if (token) {
-      (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`
+    if (accessToken.value) {
+      headers.set('Authorization', `Bearer ${accessToken.value}`)
     }
 
     const response = await fetch(`${apiUrl}${endpoint}`, {
@@ -227,8 +184,13 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
     })
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({ error: 'Request failed' }))
-      throw new Error(error.error || 'Request failed')
+      const error = await response.json().catch(() => null)
+      throw new Error(error?.error || 'Request failed')
+    }
+
+    // Deletes may answer without a body, which `json()` cannot parse
+    if (response.status === 204) {
+      return undefined as T
     }
 
     return response.json()
@@ -329,32 +291,16 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
   }
 
   async function uploadExtensionIcon(slug: string, file: File) {
-    const apiUrl = config.public.marketplaceApiUrl as string
-    const token = accessToken.value
-
     const formData = new FormData()
     formData.append('icon', file)
 
-    const response = await fetch(`${apiUrl}/publish/extensions/${slug}/icon`, {
+    return fetchApi<{ iconUrl: string }>(`/publish/extensions/${slug}/icon`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`
-      },
       body: formData
     })
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ error: 'Upload failed' }))
-      throw new Error(error.error || 'Upload failed')
-    }
-
-    return response.json() as Promise<{ iconUrl: string }>
   }
 
   async function uploadExtensionBundle(slug: string, file: File, version: string, manifest?: Record<string, unknown>) {
-    const apiUrl = config.public.marketplaceApiUrl as string
-    const token = accessToken.value
-
     const formData = new FormData()
     formData.append('bundle', file)
     formData.append('version', version)
@@ -362,43 +308,20 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
       formData.append('manifest', JSON.stringify(manifest))
     }
 
-    const response = await fetch(`${apiUrl}/publish/extensions/${slug}/bundle`, {
+    return fetchApi<{ version: { id: string; version: string } }>(`/publish/extensions/${slug}/bundle`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`
-      },
       body: formData
     })
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ error: 'Upload failed' }))
-      throw new Error(error.error || 'Upload failed')
-    }
-
-    return response.json() as Promise<{ version: { id: string; version: string } }>
   }
 
   async function uploadMarketplaceImage(slug: string, file: File) {
-    const apiUrl = config.public.marketplaceApiUrl as string
-    const token = accessToken.value
-
     const formData = new FormData()
     formData.append('image', file)
 
-    const response = await fetch(`${apiUrl}/publish/extensions/${slug}/images`, {
+    return fetchApi<{ url: string }>(`/publish/extensions/${slug}/images`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`
-      },
       body: formData
     })
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ error: 'Upload failed' }))
-      throw new Error(error.error || 'Upload failed')
-    }
-
-    return response.json() as Promise<{ url: string }>
   }
 
   // Public data actions (using SDK)
@@ -494,6 +417,7 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
     publisher,
     extensions,
     categories,
+    descriptionDrafts,
 
     // Getters
     isAuthenticated,
