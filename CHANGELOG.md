@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/haex-space/haex-space/compare/v1.7.0...v1.8.0) (2026-11-29)
+
+
+### Features
+
+* **install:** integrate direct downloads into the install cards ([04912c5](https://github.com/haex-space/haex-space/commit/04912c5f894b0a8b70dbbfc7aa05ff04a74d624b))
+
 ## [1.7.0](https://github.com/haex-space/haex-space/compare/v1.6.0...v1.7.0) (2026-11-28)
 
 
