@@ -51,9 +51,9 @@ onMounted(async () => {
         if (setSessionError) {
           throw setSessionError;
         }
-      } catch (e: any) {
+      } catch (e: unknown) {
         hasSessionError.value = true;
-        error.value = e.message || t("auth.resetPassword.errors.invalidToken");
+        error.value = (e instanceof Error && e.message) || t("auth.resetPassword.errors.invalidToken");
       }
     }
   }
@@ -99,8 +99,8 @@ async function handleSubmit() {
 
     success.value = true;
     await supabase.auth.signOut();
-  } catch (e: any) {
-    error.value = e.message || t("auth.resetPassword.errors.failed");
+  } catch (e: unknown) {
+    error.value = (e instanceof Error && e.message) || t("auth.resetPassword.errors.failed");
   } finally {
     loading.value = false;
   }

@@ -50,8 +50,8 @@ async function handleRegister() {
   try {
     await marketplaceStore.signUp(form.email, form.password, turnstileToken.value)
     await navigateTo(localePath('/auth/check-email'))
-  } catch (e: any) {
-    form.error = e.message || t('auth.register.errors.failed')
+  } catch (e: unknown) {
+    form.error = (e instanceof Error && e.message) || t('auth.register.errors.failed')
     turnstileRef.value?.reset()
   } finally {
     form.loading = false
@@ -98,6 +98,8 @@ async function handleRegister() {
             <button
               type="button"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              :aria-label="t('auth.register.showPassword')"
+              :aria-pressed="form.showPassword"
               @click="form.showPassword = !form.showPassword"
             >
               <Eye v-if="!form.showPassword" class="w-4 h-4" />
@@ -120,6 +122,8 @@ async function handleRegister() {
             <button
               type="button"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              :aria-label="t('auth.register.showPassword')"
+              :aria-pressed="form.showConfirmPassword"
               @click="form.showConfirmPassword = !form.showConfirmPassword"
             >
               <Eye v-if="!form.showConfirmPassword" class="w-4 h-4" />

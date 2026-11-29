@@ -14,7 +14,7 @@ const typeClasses = {
 <template>
   <div :class="['rounded-lg border p-4', typeClasses[type]]">
     <p class="text-sm">
-      <strong v-if="title">{{ title }}:</strong>
+      <strong v-if="title" class="mr-1">{{ title }}:</strong>
       <slot />
     </p>
   </div>

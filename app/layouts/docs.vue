@@ -129,6 +129,8 @@ function scrollToSection(id: string) {
           <button
             @click="leftSidebarOpen = !leftSidebarOpen"
             class="lg:hidden p-2 -ml-2 rounded-md hover:bg-muted"
+            :aria-label="t('docs.navigation')"
+            :aria-expanded="leftSidebarOpen"
           >
             <Menu class="w-5 h-5" />
           </button>
@@ -198,6 +200,15 @@ function scrollToSection(id: string) {
 
     <!-- Main layout with fixed sidebars -->
     <div class="flex-1 flex overflow-hidden">
+      <!-- Mobile overlay. A sibling of the sidebars, not a child: their
+           transform would make them the containing block of a fixed child,
+           and the overlay would only cover the sidebar itself. -->
+      <div
+        v-if="leftSidebarOpen || rightSidebarOpen"
+        class="fixed inset-0 z-30 bg-background/80 backdrop-blur-sm lg:hidden"
+        @click="leftSidebarOpen = rightSidebarOpen = false"
+      />
+
       <!-- Left Sidebar - Page Navigation (fixed) -->
       <aside
         :class="[
@@ -205,18 +216,11 @@ function scrollToSection(id: string) {
           leftSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         ]"
       >
-        <!-- Mobile overlay -->
-        <div
-          v-if="leftSidebarOpen"
-          class="fixed inset-0 bg-background/80 backdrop-blur-sm z-[-1] lg:hidden"
-          @click="leftSidebarOpen = false"
-        />
-
         <div class="h-full overflow-y-auto py-6 px-4">
           <!-- Mobile close button -->
           <div class="flex items-center justify-between mb-6 lg:hidden">
             <span class="font-semibold">{{ t('docs.navigation') }}</span>
-            <button @click="leftSidebarOpen = false" class="p-1 rounded-md hover:bg-muted">
+            <button @click="leftSidebarOpen = false" class="p-1 rounded-md hover:bg-muted" :aria-label="t('common.close')">
               <X class="w-5 h-5" />
             </button>
           </div>
@@ -274,13 +278,13 @@ function scrollToSection(id: string) {
                 </a>
               </li>
               <li>
-                <NuxtLink
+                <NuxtLinkLocale
                   to="/e2e-artifacts"
                   class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                 >
                   <TestTube2 class="w-4 h-4" />
                   {{ t('docs.nav.e2eArtifacts') }}
-                </NuxtLink>
+                </NuxtLinkLocale>
               </li>
             </ul>
           </div>
@@ -302,18 +306,11 @@ function scrollToSection(id: string) {
           rightSidebarOpen ? 'translate-x-0' : 'translate-x-full'
         ]"
       >
-        <!-- Mobile overlay -->
-        <div
-          v-if="rightSidebarOpen"
-          class="fixed inset-0 bg-background/80 backdrop-blur-sm z-[-1] lg:hidden"
-          @click="rightSidebarOpen = false"
-        />
-
         <div class="h-full overflow-y-auto py-6 px-4">
           <!-- Mobile close button -->
           <div class="flex items-center justify-between mb-6 lg:hidden">
             <span class="font-semibold">{{ t('docs.onThisPage') }}</span>
-            <button @click="rightSidebarOpen = false" class="p-1 rounded-md hover:bg-muted">
+            <button @click="rightSidebarOpen = false" class="p-1 rounded-md hover:bg-muted" :aria-label="t('common.close')">
               <X class="w-5 h-5" />
             </button>
           </div>

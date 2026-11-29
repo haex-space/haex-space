@@ -24,6 +24,7 @@
     "themeDark": "Dark",
     "themeSystem": "System",
     "remove": "Remove",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close"
   }
 }

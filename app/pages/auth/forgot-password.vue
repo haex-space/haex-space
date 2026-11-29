@@ -45,8 +45,8 @@ async function handleSubmit() {
     }
 
     success.value = true;
-  } catch (e: any) {
-    error.value = e.message || t("auth.forgotPassword.errors.failed");
+  } catch (e: unknown) {
+    error.value = (e instanceof Error && e.message) || t("auth.forgotPassword.errors.failed");
   } finally {
     loading.value = false;
   }
