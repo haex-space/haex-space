@@ -90,6 +90,7 @@ if (storedSettings) {
 }`,
 
   exampleSettings: `// settings.ts - A simple settings manager
+import { ref } from 'vue'
 import { useHaexVaultSdk } from '@haex-space/vault-sdk/vue'
 
 interface AppSettings {
@@ -203,19 +204,19 @@ if (!userData) {
     <DocsSection id="methods" :title="t('docs.sdkStorage.sections.methods.title')" :icon="Code">
       <h3 class="font-semibold mb-3 flex items-center gap-2">
         <Code class="w-4 h-4 text-primary" />
-        get()
+        getItem()
       </h3>
       <DocsCodeBlock :code="code.get" language="typescript" class="mb-6" />
 
       <h3 class="font-semibold mb-3 flex items-center gap-2">
         <Save class="w-4 h-4 text-primary" />
-        set()
+        setItem()
       </h3>
       <DocsCodeBlock :code="code.set" language="typescript" class="mb-6" />
 
       <h3 class="font-semibold mb-3 flex items-center gap-2">
         <Trash2 class="w-4 h-4 text-primary" />
-        remove()
+        removeItem()
       </h3>
       <DocsCodeBlock :code="code.remove" language="typescript" class="mb-6" />
 

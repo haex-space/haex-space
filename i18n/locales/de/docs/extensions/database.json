@@ -2,88 +2,100 @@
   "docs": {
     "database": {
       "title": "Datenbank",
-      "subtitle": "Lerne, wie du SQLite-Datenbanken in deiner Extension mit Migrationen, CRDT-Sync und Drizzle ORM verwendest.",
+      "subtitle": "So speichert deine Extension Daten: eigene SQLite-Tabellen, Migrationen, Sync und Drizzle ORM.",
       "toc": {
         "overview": "Übersicht",
         "tableNaming": "Tabellenbenennung",
-        "creatingTables": "Tabellen erstellen",
         "migrations": "Migrationen",
         "queries": "Abfragen",
         "crdtSync": "CRDT-Sync",
-        "noSyncTables": "Nicht-synchronisierte Tabellen",
+        "noSyncTables": "No-Sync-Tabellen",
         "drizzleOrm": "Drizzle ORM"
       },
       "features": {
         "sqlite": {
-          "title": "Vollständiges SQLite",
-          "description": "Komplette SQLite-Unterstützung mit allen Standard-SQL-Funktionen"
+          "title": "SQL & Drizzle",
+          "description": "Lesen und Schreiben mit SQL-Anweisungen oder mit Drizzle ORM"
         },
         "namespaced": {
-          "title": "Namespaced Tabellen",
-          "description": "Tabellen werden automatisch prefixed, um Konflikte zu vermeiden"
+          "title": "Namensraum für Tabellen",
+          "description": "Tabellennamen tragen deinen Public Key und den Extension-Namen, sodass sich Extensions nie in die Quere kommen"
         },
         "migrations": {
           "title": "Migrationen",
-          "description": "Versionskontrollierte Schema-Änderungen mit automatischem Tracking"
+          "description": "Im Bundle ausgeliefert und von haex-vault beim Start der Extension angewendet"
         },
         "crdt": {
           "title": "CRDT-Sync",
-          "description": "Konfliktfreie Synchronisation über Geräte mit Spalten-Level HLCs"
+          "description": "Konfliktfreie Synchronisation über Geräte hinweg mit spaltenweisen HLCs"
         }
       },
       "sections": {
         "overview": {
           "title": "Übersicht",
-          "intro": "Extensions haben Zugriff auf eine SQLite-Datenbank mit automatischem Tabellen-Namespacing. Deine Tabellen werden mit deinem Public Key prefixed, um Konflikte mit anderen Extensions zu vermeiden.",
-          "ownTablesNote": "Extensions können ihre eigenen Tabellen innerhalb ihres Namespaces ohne Berechtigungen erstellen, lesen und ändern. Berechtigungen sind nur erforderlich, wenn auf Tabellen anderer Extensions zugegriffen wird.",
-          "systemTablesNote": "Systemtabellen (mit haex_ prefixed) sind geschützt und können von Extensions nicht zugegriffen werden, auch nicht mit Wildcard-Patterns."
+          "intro": "Deine Extension hat eigene SQLite-Tabellen in der Datenbank des Vaults. Du legst sie mit Migrationen an, die in deinem Bundle mitgeliefert werden; zur Laufzeit liest und schreibst du Zeilen mit einzelnen SQL-Anweisungen oder mit Drizzle ORM.",
+          "ownTablesNote": "Für deine eigenen Tabellen brauchst du keine Berechtigung. Für die Tabellen einer anderen Extension brauchst du eine Datenbank-Berechtigung in deinem Manifest.",
+          "systemTablesNote": "Tabellen, die zu keiner Extension gehören, also die eigenen Tabellen von haex-vault einschließlich aller haex_-Tabellen sowie die internen Tabellen von SQLite, sind per SQL nie erreichbar, egal welche Berechtigungen du hast."
         },
         "tableNaming": {
           "title": "Tabellenbenennung",
-          "intro": "Tabellen werden automatisch mit folgendem Pattern namespaced:",
-          "helper": "Verwende den getTableName() Helper, um den vollständig prefixed Namen zu erhalten:"
-        },
-        "creatingTables": {
-          "title": "Tabellen erstellen",
-          "intro": "Erstelle Tabellen mit dem onSetup Hook, um sicherzustellen, dass sie existieren, bevor deine Extension läuft:",
-          "note": "Der onSetup Callback läuft einmal, wenn deine Extension initialisiert wird. Rufe immer setupComplete() auf, nachdem du deine Setup-Hooks registriert hast."
+          "intro": "Jeder Tabellenname besteht aus drei Teilen, getrennt durch zwei Unterstriche:",
+          "helper": "Den vollständigen Namen erhältst du mit client.getTableName(). Eine Schema-Datei hat keinen Client, sie bildet den Namen mit getTableName() aus dem SDK:",
+          "rules": {
+            "extensionName": "Der Extension-Name ist ein Kleinbuchstabe, gefolgt von Kleinbuchstaben, Ziffern und Bindestrichen.",
+            "tableName": "Der Tabellenteil ist ein Kleinbuchstabe, gefolgt von Kleinbuchstaben, Ziffern, _ und -. Namen werden ohne Beachtung der Groß- und Kleinschreibung verglichen.",
+            "separator": "Ein doppelter Unterstrich trennt die Teile und kann deshalb in keinem Teil vorkommen.",
+            "quoting": "Ein Name mit Bindestrich muss in SQL in doppelte Anführungszeichen gesetzt werden. Die Helfer in client.database erledigen das für dich."
+          }
         },
         "migrations": {
           "title": "Migrationen",
-          "intro": "Verwende Migrationen, um dein Datenbankschema im Laufe der Zeit zu entwickeln. Migrationen werden getrackt und nur einmal ausgeführt:",
-          "warning": "Migrationsnamen müssen eindeutig sein. Sobald eine Migration ausgeführt wurde, kann ihr SQL nicht mehr geändert werden. Füge eine neue Migration für Schema-Änderungen hinzu."
+          "intro": "Migrationen legen deine Tabellen an und ändern sie. Erzeuge sie mit drizzle-kit, verweise im Manifest mit migrationsDir darauf und lass haex sign sie ins Bundle legen. haex-vault wendet offene Migrationen bei jedem Start der Extension an. Der Setup-Hook registriert dieselben Dateien; eine Migration, die nicht zum installierten Bundle gehört, wird abgelehnt.",
+          "rules": {
+            "allowed": "Erlaubt: CREATE TABLE und CREATE INDEX auf deinen eigenen Tabellen (Fremdschlüssel nur auf eigene Tabellen), ALTER TABLE (Spalte hinzufügen, umbenennen oder löschen, Tabelle umbenennen), DROP TABLE, DROP INDEX sowie INSERT, UPDATE und DELETE auf deinen eigenen Tabellen.",
+            "forbidden": "Nicht erlaubt: Views, Trigger, virtuelle Tabellen, TEMP-Tabellen, ATTACH, jedes PRAGMA, VACUUM, Transaktionssteuerung, Tabellen anderer Extensions und Spalten, die mit haex_ beginnen.",
+            "editing": "Ändere keine Migration, die schon angewendet wurde. Füge stattdessen eine neue hinzu."
+          },
+          "warning": "Scheitert eine Migration oder wird sie abgelehnt, startet die Extension nicht. Eine Migration darf 60 Sekunden laufen."
         },
         "queries": {
-          "title": "Abfragen & Mutationen",
-          "intro": "Das SDK bietet Methoden für alle gängigen Datenbankoperationen:",
-          "transactions": "Transaktionen"
+          "title": "Abfragen & Änderungen",
+          "intro": "client.query() und client.execute() schicken eine Anweisung an haex-vault. Zeilen kommen als Arrays von Werten in Spaltenreihenfolge zurück; client.database.execute() liefert zusätzlich die Spaltennamen, und Drizzle bildet Zeilen auf Objekte ab.",
+          "rulesTitle": "Welches SQL erlaubt ist",
+          "rules": {
+            "statements": "Jeder Aufruf führt genau eine SELECT-, INSERT-, UPDATE- oder DELETE-Anweisung aus. RETURNING, ON CONFLICT ... DO UPDATE und WITH sind in Ordnung. CREATE, ALTER, DROP, PRAGMA, ATTACH und Transaktionsanweisungen werden abgelehnt; nutze für Schemaänderungen Migrationen.",
+            "tables": "Du kannst deine eigenen Tabellen und die Tabellen anderer Extensions verwenden, für die du eine Berechtigung hast.",
+            "syncColumns": "Spalten, die mit haex_ beginnen, lassen sich nicht per Namen lesen oder schreiben, und Ergebnisse enthalten keine Sync-Spalten.",
+            "writes": "Auf synchronisierten Tabellen ist INSERT OR REPLACE nicht erlaubt, und UPDATE kann den Primärschlüssel einer bestehenden Zeile nicht ändern.",
+            "limits": "Standardgrenzen: 10.000 Zeilen pro Antwort, 1.000.000 Byte SQL, 5 Sekunden pro Aufruf, 16 MiB pro Antwort und 20 gleichzeitige Aufrufe. Wird eine überschritten, wird der Aufruf mit dem Code 7000 abgelehnt."
+          }
         },
         "crdtSync": {
           "title": "CRDT-Sync",
-          "intro": "haex-vault fügt automatisch diese Spalten zu allen Tabellen für Sync-Unterstützung hinzu. Du musst sie nicht definieren:",
+          "intro": "haex-vault fügt deinen synchronisierten Tabellen diese Spalten hinzu. Du definierst sie nicht selbst:",
           "column": "Spalte",
-          "type": "Typ",
           "purpose": "Zweck",
-          "hlcDesc": "Row-Level Hybrid Logical Clock (Maximum aller Spalten-HLCs)",
-          "hlcsDesc": "JSON-Map mit HLC pro Spalte für Last-Write-Wins auf Spaltenebene",
-          "deletesNote": "Es gibt keine Tombstone-Spalte. Deletes sind echte DELETEs; ein BEFORE DELETE Trigger schreibt sie in haex_deleted_rows, damit sie trotzdem über Sync repliziert werden.",
-          "warning": "Erstelle keine Spalten, die mit 'haex_' beginnen. Diese sind reserviert und werden vom CRDT-Layer verwaltet."
+          "hlcDesc": "Hybrid Logical Clock der Zeile",
+          "hlcsDesc": "JSON-Map mit der Uhr jeder Spalte, für Last-Write-Wins auf Spaltenebene",
+          "sigsDesc": "JSON-Map mit der Signatur jeder Spalte",
+          "deletesNote": "Auf deinen Tabellen gibt es keine Tombstone-Spalte. Löschungen sind echte DELETEs; ein BEFORE-DELETE-Trigger protokolliert sie in haex_deleted_rows, damit sie repliziert werden können.",
+          "warning": "Lege keine Spalten an, die mit haex_ beginnen. Sie sind für die CRDT-Schicht reserviert."
         },
         "noSyncTables": {
-          "title": "Nicht-synchronisierte Tabellen",
-          "intro": "Manchmal benötigst du Tabellen, die NICHT zwischen Geräten synchronisiert werden sollen. Zum Beispiel Caches, Session-Tokens oder temporäre Daten. Verwende den _no_sync Suffix, um Tabellen von der CRDT-Synchronisation auszuschließen.",
+          "title": "No-Sync-Tabellen",
+          "intro": "Tabellen, deren Name auf _no_sync endet, werden nicht synchronisiert: Sie bekommen keine Sync-Spalten und kein Lösch-Protokoll und bleiben auf dem Gerät. Nutze sie für Caches, Sitzungsdaten oder gerätespezifische Einstellungen.",
           "tableName": "Tabellenname",
           "synced": "Synchronisiert",
-          "useCase": "Verwendungszweck",
-          "syncedData": "Benutzerdaten, synchronisiert über Geräte",
-          "userPrefs": "Benutzereinstellungen, synchronisiert über Geräte",
-          "cacheData": "Lokaler Cache, pro Gerät regeneriert",
-          "sessionData": "Auth-Tokens, gerätespezifisch",
-          "tip": "Tabellen mit _no_sync Suffix erhalten keine CRDT-Spalten und sind vollständig lokal auf jedem Gerät. Daten in diesen Tabellen gehen verloren, wenn die App deinstalliert wird."
+          "useCase": "Anwendungsfall",
+          "syncedData": "Nutzerdaten, über Geräte synchronisiert",
+          "userPrefs": "Nutzereinstellungen, über Geräte synchronisiert",
+          "cacheData": "Lokaler Cache, pro Gerät neu aufgebaut",
+          "sessionData": "Gerätespezifische Sitzungsdaten",
+          "tip": "Die Zeilen einer _no_sync-Tabelle gibt es nur auf einem Gerät, speichere dort also nichts, was du nicht neu erzeugen kannst."
         },
         "drizzleOrm": {
           "title": "Drizzle ORM",
-          "intro": "Für typsicheren Datenbankzugriff verwende die integrierte Drizzle ORM-Integration:",
+          "intro": "Drizzle liefert typisierte Abfragen. Bilde die Tabellennamen des Schemas mit getTableName(), denn Drizzle ergänzt das Präfix nicht, und rufe dann initializeDatabase() auf:",
           "setup": "Schema-Definition",
           "queries": "Typsichere Abfragen"
         }

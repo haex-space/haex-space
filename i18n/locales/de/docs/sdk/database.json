@@ -2,7 +2,7 @@
   "docs": {
     "sdkDatabase": {
       "title": "Database API",
-      "subtitle": "Vollständige Referenz für SQLite-Datenbankoperationen in deiner Extension.",
+      "subtitle": "Referenz für SQLite-Datenbankoperationen in deiner Extension.",
       "toc": {
         "overview": "Übersicht",
         "queryMethods": "Abfragemethoden",
@@ -15,29 +15,31 @@
       "sections": {
         "overview": {
           "title": "Übersicht",
-          "intro": "Die Database API bietet vollständigen SQLite-Zugriff mit automatischem Tabellen-Namespacing, Migrationen und optionaler Drizzle ORM-Integration.",
+          "intro": "Die Database API gibt deiner Extension SQL-Zugriff auf ihre eigenen SQLite-Tabellen. Die Tabellen haben als Namensraum den Public Key und den Namen deiner Extension, daher baust du ihre Namen mit getTableName. Schemaänderungen laufen über Migrationen, und Drizzle ORM wird unterstützt.",
+          "sync": "Deine Tabellen werden zwischen deinen Geräten synchronisiert. Tabellen, deren Name auf _no_sync endet, bleiben auf dem Gerät. Für Tabellen anderer Extensions brauchst du eine database-Berechtigung.",
           "tableName": "Tabellennamen-Helper"
         },
         "queryMethods": {
           "title": "Abfragemethoden",
-          "note": "Verwende immer parametrisierte Abfragen (?), um SQL-Injection zu verhindern."
+          "note": "Verwende parametrisierte Abfragen (?), statt SQL aus Werten zusammenzubauen. Jeder Aufruf nimmt genau ein Statement. Zeilen kommen als Arrays von Werten in Spaltenreihenfolge zurück, nicht als Objekte. Nutze execute für INSERT, UPDATE und DELETE; CREATE TABLE und ALTER TABLE werden abgelehnt, nutze dafür Migrationen."
         },
         "helperMethods": {
           "title": "Hilfsmethoden",
-          "intro": "Diese Convenience-Methoden vereinfachen gängige Operationen:"
+          "intro": "Diese Helfer auf client.database bauen das SQL für gängige Operationen:"
         },
         "transactions": {
           "title": "Transaktionen",
-          "intro": "Führe mehrere Statements atomar aus:",
+          "intro": "Führe mehrere Statements atomar aus. Jedes Statement hat eigene Parameter:",
           "warning": "Wenn ein Statement fehlschlägt, werden alle Änderungen zurückgerollt."
         },
         "migrations": {
           "title": "Migrationen",
-          "intro": "Registriere und führe Datenbankmigrationen aus. Migrationen werden getrackt und nur einmal ausgeführt:"
+          "intro": "Registriere Datenbankmigrationen im Setup-Hook. Sie werden getrackt, und jede wird pro Gerät einmal angewendet. Nur so legst du Tabellen an oder änderst sie:",
+          "rules": "Migrationen dürfen nur deine eigenen Tabellen und Indizes anlegen, ändern und löschen. Views, Trigger, virtuelle Tabellen und ATTACH werden abgelehnt. Eine Migration wird ganz oder gar nicht angewendet; scheitert sie, startet die Extension auf diesem Gerät nicht. Setze migrationsDir im Manifest, damit haex sign die Dateien ins Bundle packt; es liest sie aus app/ plus diesem Ordner oder aus build.migrationsSourceDir in der haextension.config.json."
         },
         "drizzle": {
           "title": "Drizzle ORM",
-          "intro": "Für typsicheren Datenbankzugriff verwende die integrierte Drizzle ORM-Integration:"
+          "intro": "Für typsicheren Datenbankzugriff übergibst du dein Drizzle-Schema an initializeDatabase. Die Tabellennamen müssen das Präfix deiner Extension tragen:"
         },
         "types": {
           "title": "Typdefinitionen",

@@ -1,19 +1,12 @@
-```vue
-<script setup lang="ts">
+```ts
+// src/haex.ts
 import { useHaexVaultSdk } from '@haex-space/vault-sdk/vue'
-import manifest from '../haextension/manifest.json'
+import manifest from './manifest'
 
-// Initialize SDK with manifest
-const { client, context, extensionInfo, getTableName } = useHaexVaultSdk({
-  manifest,
-  debug: import.meta.env.DEV
+export const haex = useHaexVaultSdk({ manifest, debug: import.meta.env.DEV })
+
+// Only one setup hook can be registered, and it must exist before setupComplete() is called
+haex.client.onSetup(async () => {
+  // register your migrations here, see the Database API
 })
-
-// Watch for context changes (theme/locale)
-watch(() => context.value, (ctx) => {
-  if (ctx) {
-    document.documentElement.classList.toggle('dark', ctx.theme === 'dark')
-  }
-}, { immediate: true })
-</script>
 ```

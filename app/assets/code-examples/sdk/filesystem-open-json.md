@@ -1,13 +1,12 @@
 ```typescript
-// Open and parse JSON file
-const result = await client.filesystem.openFileAsync({
-  filters: [{ name: 'JSON Files', extensions: ['json'] }],
-  multiple: false
+// Pick and parse a JSON file
+const paths = await client.filesystem.selectFile({
+  filters: [['JSON Files', ['json']]]
 })
 
-if (result.files.length > 0) {
-  const content = new TextDecoder().decode(result.files[0].data)
-  const data = JSON.parse(content)
+if (paths) {
+  const bytes = await client.filesystem.readFile(paths[0])
+  const data = JSON.parse(new TextDecoder().decode(bytes))
   console.log('Loaded data:', data)
 }
 ```

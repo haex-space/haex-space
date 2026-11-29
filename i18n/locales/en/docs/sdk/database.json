@@ -2,7 +2,7 @@
   "docs": {
     "sdkDatabase": {
       "title": "Database API",
-      "subtitle": "Complete reference for SQLite database operations in your extension.",
+      "subtitle": "Reference for SQLite database operations in your extension.",
       "toc": {
         "overview": "Overview",
         "queryMethods": "Query Methods",
@@ -15,29 +15,31 @@
       "sections": {
         "overview": {
           "title": "Overview",
-          "intro": "The Database API provides full SQLite access with automatic table namespacing, migrations, and optional Drizzle ORM integration.",
+          "intro": "The Database API gives your extension SQL access to its own SQLite tables. Tables are namespaced with your extension's public key and name, so you build their names with getTableName. Schema changes go through migrations, and Drizzle ORM is supported.",
+          "sync": "Your tables sync between your devices. Tables whose name ends in _no_sync stay on the device. Tables of other extensions need a database permission.",
           "tableName": "Table Name Helper"
         },
         "queryMethods": {
           "title": "Query Methods",
-          "note": "Always use parameterized queries (?) to prevent SQL injection."
+          "note": "Use parameterized queries (?) instead of building SQL from values. Each call takes exactly one statement. Rows come back as arrays of values in column order, not as objects. Use execute for INSERT, UPDATE and DELETE; CREATE TABLE and ALTER TABLE are rejected, so use migrations."
         },
         "helperMethods": {
           "title": "Helper Methods",
-          "intro": "These convenience methods simplify common operations:"
+          "intro": "These helpers on client.database build the SQL for common operations:"
         },
         "transactions": {
           "title": "Transactions",
-          "intro": "Execute multiple statements atomically:",
+          "intro": "Execute multiple statements atomically. Each statement has its own parameters:",
           "warning": "If any statement fails, all changes are rolled back."
         },
         "migrations": {
           "title": "Migrations",
-          "intro": "Register and run database migrations. Migrations are tracked and only run once:"
+          "intro": "Register database migrations in the setup hook. They are tracked and each one is applied once per device. This is the only way to create or change tables:",
+          "rules": "Migrations may only create, change and drop your own tables and indexes. Views, triggers, virtual tables and ATTACH are refused. A migration is applied completely or not at all; if it fails, the extension does not start on that device. Set migrationsDir in the manifest so haex sign ships the files in the bundle; it reads them from app/ plus that folder, or from build.migrationsSourceDir in haextension.config.json."
         },
         "drizzle": {
           "title": "Drizzle ORM",
-          "intro": "For type-safe database access, use the built-in Drizzle ORM integration:"
+          "intro": "For type-safe database access, pass your Drizzle schema to initializeDatabase. The table names must carry your extension's prefix:"
         },
         "types": {
           "title": "Type Definitions",

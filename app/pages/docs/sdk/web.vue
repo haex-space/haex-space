@@ -52,7 +52,9 @@ tableOfContents.value = [
       <DocsCodeBlock path="/sdk/web-fetch" class="mb-6" />
 
       <h3 class="font-semibold mb-3">{{ t('docs.sdkWeb.sections.fetch.headers') }}</h3>
-      <DocsCodeBlock path="/sdk/web-fetch-headers" />
+      <DocsCodeBlock path="/sdk/web-fetch-headers" class="mb-6" />
+
+      <p class="text-sm text-muted-foreground">{{ t('docs.sdkWeb.sections.fetch.limits') }}</p>
     </DocsSection>
 
     <!-- Convenience Methods -->

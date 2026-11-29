@@ -2,13 +2,13 @@
   "docs": {
     "publishing": {
       "title": "Publishing",
-      "subtitle": "Sign, package, and publish your extension to the haex.space marketplace.",
+      "subtitle": "Sign, package and publish your extension on haex.space.",
       "toc": {
         "overview": "Overview",
         "signing": "Signing",
         "building": "Building",
         "packaging": "Packaging",
-        "submitting": "Submitting",
+        "submitting": "Publishing on haex.space",
         "updates": "Updates"
       },
       "steps": {
@@ -16,86 +16,87 @@
           "title": "Test Thoroughly",
           "description": "Test on all target platforms and verify permissions"
         },
-        "prepare": {
-          "title": "Prepare Assets",
-          "description": "Create screenshots, icon, and description"
+        "sign": {
+          "title": "Sign",
+          "description": "Build your extension and package it into a signed .xt file"
         },
-        "submit": {
-          "title": "Submit",
-          "description": "Upload your .xt file to the marketplace"
+        "upload": {
+          "title": "Upload",
+          "description": "Upload the .xt file in the haex.space developer area"
         },
-        "review": {
-          "title": "Review",
-          "description": "Wait for security and quality review (2-3 days)"
+        "update": {
+          "title": "Update",
+          "description": "Release new versions signed with the same key"
         }
       },
       "sections": {
         "overview": {
           "title": "Overview",
-          "intro": "Publishing your extension to the marketplace involves signing it with your private key, packaging it into a .xt file, and submitting it for review."
+          "intro": "To publish, you sign your build output with your private key, which produces a .xt bundle. You can then upload the bundle on haex.space or hand the file to others."
         },
         "signing": {
           "title": "Cryptographic Signing",
-          "intro": "Every extension must be signed with an Ed25519 keypair. This ensures users can verify the extension came from you and hasn't been tampered with.",
+          "intro": "Every extension bundle is signed with an Ed25519 keypair. haex-vault verifies the signature before it installs the extension and before every start, so users know the files come from you and are unchanged.",
           "keygen": "Generate a Keypair",
-          "keygenDesc": "If you haven't already, generate a keypair:",
+          "keygenDesc": "haex init already created a keypair. If you need another one:",
           "protect": "Protect Your Private Key",
           "warning": {
             "title": "Critical",
-            "description": "Never commit private.key to version control. If you lose this key, you cannot update your extension and must publish as a new extension with a different identity."
+            "description": "Never commit private.key to version control. If you lose this key, you cannot publish updates: an extension is identified by its public key and name, so a new key means a new extension."
           },
           "about": {
-            "title": "About Ed25519",
-            "algorithm": "Algorithm: Ed25519 (elliptic curve)",
-            "publicKey": "Public key: 64 hex characters (included in manifest)",
-            "privateKey": "Private key: 256 hex characters (keep secret!)",
-            "signature": "Signature: 128 hex characters (added during signing)"
+            "title": "About the Keys",
+            "algorithm": "Algorithm: Ed25519",
+            "publicKey": "Public key: 64 hex characters (publicKey in the manifest)",
+            "privateKey": "Private key: PKCS#8, 96 hex characters (keep secret!)",
+            "signature": "Signature: 128 hex characters, stored in haextension/signature.json"
           }
         },
         "building": {
           "title": "Building",
-          "intro": "Build your extension for production and sign it:",
+          "intro": "Build your extension for production and sign the build output:",
           "npm": "NPM Scripts",
-          "npmDesc": "Add convenient scripts to your package.json:"
+          "npmDesc": "haex init adds scripts like these to your package.json:"
         },
         "packaging": {
           "title": "Package Contents",
-          "intro": "The signing process creates a .xt file (ZIP archive) containing:",
+          "intro": "haex sign creates a .xt file, a ZIP archive of at most 64 MiB. haex verify checks it the way haex-vault does:",
           "contents": "Package Contents",
-          "note": "The private.key is never included in the package."
+          "note": "private.key, public.key and haextension.config.json never go into a bundle, and haex-vault rejects a bundle that contains them. Changing, adding, renaming or removing a file after signing breaks the signature."
         },
         "submitting": {
-          "title": "Submitting to Marketplace",
-          "intro": "Follow these steps to submit your extension:",
+          "title": "Publishing on haex.space",
+          "intro": "Follow these steps in the haex.space developer area:",
           "step1": {
             "title": "Create a Developer Account",
-            "description": "Sign up or log in at haex.space/developers"
+            "description": "Sign up or sign in at haex.space/developer and create a publisher profile."
           },
           "step2": {
-            "title": "Prepare Your Listing",
-            "description": "Write a compelling description, create screenshots, and prepare your icon (256x256 PNG recommended)"
+            "title": "Prepare Your Manifest",
+            "description": "The upload reads name, description and icon from the manifest in your bundle, so set description and icon there."
           },
           "step3": {
-            "title": "Upload Extension",
-            "description": "Upload your .xt file and fill in the listing details"
+            "title": "Upload the Bundle",
+            "description": "Create a new extension in the developer area and upload your signed .xt file."
           },
           "step4": {
-            "title": "Submit for Review",
-            "description": "Submit and wait for our security review (typically 2-3 business days)"
+            "title": "Upload New Versions",
+            "description": "A new version needs the same publisher key as the extension and a higher version number."
           },
           "checklist": {
-            "title": "Pre-submission Checklist",
+            "title": "Pre-publishing Checklist",
             "item1": "Extension tested on all target platforms",
-            "item2": "All permissions are necessary and documented",
-            "item3": "Icon and screenshots are high quality",
+            "item2": "All declared permissions are necessary",
+            "item3": "Icon is a PNG, JPEG or WebP image",
             "item4": "Description is clear and accurate",
             "item5": "Private key is backed up securely"
-          }
+          },
+          "alternatives": "You do not have to publish to use a bundle: install the .xt file in haex-vault under Settings → Extensions → Install from file. haex-vault can also use any other marketplace that follows the open marketplace protocol, including one you host yourself."
         },
         "updates": {
           "title": "Publishing Updates",
-          "intro": "To update your extension, increment the version in manifest.json and sign again:",
-          "warning": "You must use the same private key that signed the original extension. Users will only receive updates from the same publisher."
+          "intro": "To release an update, raise the version (in manifest.json if it sets one, otherwise in package.json) and sign again:",
+          "warning": "Sign with the same private key. An extension is identified by its public key and name; a bundle signed with another key is a different extension."
         }
       }
     }

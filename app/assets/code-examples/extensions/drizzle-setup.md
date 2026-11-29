@@ -1,26 +1,32 @@
 ```typescript
-import { sqliteTable, text } from 'drizzle-orm/sqlite-core'
+// src/database/schema.ts
+import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
+import { getTableName } from '@haex-space/vault-sdk'
+import manifest from '../../haextension/manifest.json'
+import pkg from '../../package.json'
 
-// Define schema (table names will be auto-prefixed)
-const passwords = sqliteTable('passwords', {
+// Drizzle does not add the prefix: the schema carries the full table name.
+const tableName = (name: string) => getTableName(manifest.publicKey, pkg.name, name)
+
+export const notes = sqliteTable(tableName('notes'), {
   id: text('id').primaryKey(),
   title: text('title').notNull(),
-  username: text('username'),
-  password: text('password').notNull(),
+  body: text('body'),
+  updatedAt: integer('updated_at').notNull(),
 })
+```
 
-// Initialize Drizzle with your schema
-const db = client.initializeDatabase({ passwords })
+```typescript
+import * as schema from './database/schema'
 
-// Use Drizzle query builder
-const allPasswords = await db
-  .select()
-  .from(passwords)
+// After `await client.ready()`: returns a Drizzle instance bound to the host's database bridge
+const db = client.initializeDatabase(schema)
 
-// Insert with Drizzle
-await db.insert(passwords).values({
+await db.insert(schema.notes).values({
   id: crypto.randomUUID(),
-  title: 'My Login',
-  password: 'secret123',
+  title: 'First note',
+  updatedAt: Date.now(),
 })
+
+const allNotes = await db.select().from(schema.notes)
 ```

@@ -1,44 +1,62 @@
 ```typescript
 interface SaveFileOptions {
   defaultPath?: string
-  filters?: FileFilter[]
+  title?: string
+  filters?: Array<{ name: string; extensions: string[] }>
 }
 
 interface SaveFileResult {
   path: string
+  success: boolean
 }
 
-interface OpenFileOptions {
-  filters?: FileFilter[]
+interface SelectFileOptions {
+  title?: string
+  defaultPath?: string
+  filters?: Array<[string, string[]]>  // [display name, extensions without dots]
   multiple?: boolean
 }
 
-interface OpenFileResult {
-  files: OpenedFile[]
+interface SelectFolderOptions {
+  title?: string
+  defaultPath?: string
 }
 
-interface OpenedFile {
-  path: string
-  name: string
-  size: number
-  data: Uint8Array
-}
-
-interface FileFilter {
-  name: string      // Display name (e.g., "Text Files")
-  extensions: string[]  // File extensions without dots (e.g., ["txt", "md"])
+interface OpenFileOptions {
+  fileName: string
+  mimeType?: string
 }
 
 interface ShowImageOptions {
-  maxWidth?: number
-  maxHeight?: number
-  quality?: number  // 0-1, JPEG quality
+  dataUrl: string
 }
 
-interface ShowImageResult {
-  data: Uint8Array | null
-  mimeType: string
-  width: number
-  height: number
+interface FileStat {
+  size: number
+  isFile: boolean
+  isDirectory: boolean
+  isSymlink: boolean
+  modified?: number  // Unix timestamp in milliseconds
+  created?: number
+  readonly: boolean
+}
+
+interface DirEntry {
+  name: string
+  path: string
+  isFile: boolean
+  isDirectory: boolean
+  size: number
+  modified?: number
+}
+
+// Keys of the object returned by knownPaths()
+enum KnownPath {
+  Home = 'home',
+  Pictures = 'pictures',
+  Downloads = 'downloads',
+  Documents = 'documents',
+  Desktop = 'desktop',
+  Videos = 'videos'
 }
 ```

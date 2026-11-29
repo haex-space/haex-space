@@ -2,10 +2,10 @@
   "docs": {
     "extArch": {
       "title": "Extension System Architecture",
-      "subtitle": "Deep dive into how extensions are sandboxed, communicate with haex-vault, and integrate with the sync system.",
+      "subtitle": "How extensions are isolated, verified and permissioned, how they talk to haex-vault and how they take part in sync.",
       "toc": {
         "overview": "Overview",
-        "displayModes": "Display Modes",
+        "sandbox": "Runtime & Sandbox",
         "lifecycle": "Lifecycle",
         "permissions": "Permissions",
         "communication": "Communication",
@@ -15,93 +15,127 @@
       "sections": {
         "overview": {
           "title": "Extension Overview",
-          "intro": "Extensions are sandboxed web applications that run within haex-vault. They can access vault data through the SDK while being isolated from the host system and each other.",
+          "intro": "Extensions are web apps that run inside haex-vault. They reach vault data only through the SDK and the permissions you grant, and they are isolated from the host and from each other.",
           "features": {
             "sandbox": {
               "title": "Sandboxed Isolation",
-              "description": "Extensions run in isolated environments with explicit permissions for each action."
+              "description": "Each extension runs in a sandboxed iframe with a strict content security policy and can do only what its permissions allow."
             },
             "sdk": {
               "title": "Unified SDK",
-              "description": "The {'@'}haex-space/vault-sdk provides a consistent API regardless of the display mode."
+              "description": "The {'@'}haex-space/vault-sdk gives extensions one API for everything the host offers."
             },
             "database": {
               "title": "Own Database Tables",
-              "description": "Extensions can create and manage their own tables with automatic CRDT sync."
+              "description": "Extensions create and manage their own tables with automatic CRDT sync."
             },
             "sync": {
               "title": "Automatic Sync",
-              "description": "Extension data is automatically synced across devices using the same CRDT system."
+              "description": "Extension data, and the extension itself, reach your other devices through vault sync."
             }
           }
         },
-        "displayModes": {
-          "title": "Display Modes",
-          "intro": "Extensions render either as a Tauri WebviewWindow (`window`) or an embedded HTML iframe (`iframe`). The `auto` mode picks per platform - window on desktop, iframe on mobile.",
+        "sandbox": {
+          "title": "Runtime & Sandbox",
+          "intro": "An extension always opens as a tab in haex-vault's own window manager: a workspace holds windows, a window holds tabs, and a tab shows one app. The content of an extension tab is a sandboxed iframe.",
           "table": {
             "aspect": "Aspect",
+            "meaning": "What it means",
             "runtime": "Runtime",
-            "platform": "Platform",
-            "isolation": "Isolation",
-            "communication": "Communication",
-            "debugging": "Debugging"
+            "runtimeValue": "A sandboxed iframe in a haex-vault tab, on every platform",
+            "files": "Files",
+            "filesValue": "Served from the verified bundle through a custom URL scheme, and only to the frame that haex-vault opened for the extension",
+            "scripts": "Scripts",
+            "scriptsValue": "Only the extension's own files and inline scripts that haex-vault hashed after verifying the bundle. WebAssembly is allowed, eval is not",
+            "network": "Network",
+            "networkValue": "None from the frame itself. Requests go through the host and the web permission",
+            "rights": "Frame rights",
+            "rightsValue": "Scripts, pointer lock and fullscreen. No same-origin access, popups, navigating the host window or forms",
+            "identity": "Identity",
+            "identityValue": "haex-vault knows which extension is calling from the frame it opened, never from what a message claims"
           },
-          "manifest": {
-            "title": "Configure in Manifest"
+          "displayMode": {
+            "title": "The displayMode field",
+            "description": "Manifests may still contain displayMode, but haex-vault ignores it: every extension opens as a tab, and haex-vault opens no native windows for extensions."
           }
         },
         "lifecycle": {
           "title": "Extension Lifecycle",
-          "intro": "Extensions go through a defined lifecycle from installation to runtime.",
+          "intro": "An extension is installed from a signed .xt bundle, either a file or a download from a marketplace.",
+          "signature": {
+            "title": "Signed bundles",
+            "description": "A bundle contains the manifest, a list of every file with its size and hash, and a signature made with the publisher's key. haex-vault verifies the signature and the file list before installing and again before every start. Bundles in the older haex-vault 2 format are rejected and have to be signed again with the haex tool of the SDK."
+          },
           "sync": {
             "title": "Cross-Device Installation",
-            "description": "When you install an extension, the metadata is synced to other devices. However, the extension files must be downloaded separately on each device from the marketplace."
+            "description": "The bundle is stored in the vault database, so installing an extension on one device delivers it to all your devices through vault sync. Each device verifies the bundle and runs the migrations of the extension itself before the extension starts there."
           }
         },
         "permissions": {
           "title": "Permission System",
-          "intro": "Extensions must declare permissions in their manifest. Users grant or deny these permissions during installation.",
+          "intro": "Extensions declare the permissions they need in their manifest. You review them in one dialog when you install, and anything that was not declared is asked for when the extension first needs it.",
           "types": {
-            "title": "Permission Types"
+            "title": "Permission Kinds",
+            "databaseRead": "SELECT",
+            "databaseWrite": "SELECT plus INSERT, UPDATE and DELETE",
+            "filesRead": "Read files and folders",
+            "filesWrite": "Read and write files and folders",
+            "web": "The HTTP method and the origin are part of the permission",
+            "shell": "Run a program (desktop only, remembered per device)",
+            "more": "Further kinds cover passwords, contacts, mail, notifications, remote storage, encrypted folders, agent tools, models and channels to other vaults. Permissions for encrypted folders and models can only be granted by you when asked, never from a manifest."
+          },
+          "behavior": {
+            "title": "How decisions are made",
+            "confirmed": "A permission that the manifest declared and you confirmed at install passes without a prompt.",
+            "ask": "Anything else asks you: allow or deny, with an option to remember the choice. An explicit denial beats a grant.",
+            "scope": "Remembered permissions are vault data and hold on all your devices, except shell, which holds on one device only. Temporary permissions last until the vault is closed."
           },
           "enforcement": {
-            "title": "Permission Enforcement"
+            "title": "Where permissions are enforced",
+            "host": "Permissions are enforced by the Rust backend of haex-vault, never by the extension or the frontend. Every request from a frame enters one checkpoint. It knows the calling extension from its frame, checks the permission and only then runs the host function. A method that is not on the allowlist is refused.",
+            "sql": "Extension SQL is checked twice by independent layers: a pre-check parses the statement and finds every table it touches, and a SQLite authorizer then judges what SQLite really accesses while it prepares the statement. Both only allow the extension's own tables and tables of other extensions it holds a permission for."
           }
         },
         "communication": {
           "title": "Extension Communication",
-          "intro": "Extensions communicate with the host through different transports depending on the display mode, but the SDK exposes the same API in both cases.",
+          "intro": "The SDK hides the protocol. Underneath, haex-vault gives each frame a private message port. The frame sends requests and receives answers on that port, and the frontend relays them to the Rust backend, which does the checking.",
           "iframe": {
-            "title": "iframe Communication (postMessage)"
+            "title": "Messages between extension and host"
           },
-          "webview": {
-            "title": "Window Communication (Tauri WebviewWindow)"
+          "tools": {
+            "title": "Tools for the assistant",
+            "description": "In the other direction, the built-in assistant of haex-vault can call tools that an extension declares in its signed manifest. This uses MCP, with haex-vault as the client. Each tool declares its effect (read, change or destructive), which decides how a call is approved."
           }
         },
         "devMode": {
           "title": "Development Mode",
-          "intro": "During development, extensions can be loaded from a local dev server with hot reload support.",
+          "intro": "While you develop, you can load an extension straight from your project folder instead of installing a signed bundle. This works on the desktop apps.",
+          "steps": {
+            "step1": "Open Settings → Extensions and switch on “Developer mode”. It applies to this device only, and switching it reloads haex-vault's window.",
+            "step2": "Choose “Load project” and select the folder that contains haextension/manifest.json. The dialog “Load an extension in developer mode” shows what is about to be loaded.",
+            "step3": "The extension opens in a tab with a “Dev” badge. Choose “Unload” to remove it again."
+          },
           "features": {
             "hotReload": {
-              "title": "Hot Reload",
-              "description": "Changes to your extension code are reflected immediately without reinstalling."
+              "title": "Hot reload from your dev server",
+              "description": "haex-vault shows the extension from your dev server on localhost or 127.0.0.1, so hot reload comes from your own dev server, without reinstalling."
             },
             "localOnly": {
               "title": "Local-Only Data",
-              "description": "Dev extension tables are NOT synced to other devices. They use CREATE TABLE IF NOT EXISTS for idempotency."
+              "description": "Tables of a development version are created without CRDT columns, so they are never synced. Unloading deletes the registration, its permissions and its storage and drops its tables."
             }
           },
           "important": {
-            "title": "No CRDT Sync",
-            "description": "Dev extension tables are local-only and don't push to haex-sync-server. Once you sign + install the extension, full sync support kicks in."
+            "title": "Separate from installed extensions",
+            "description": "A development version is unsigned, so it can never reach the data of an installed extension. Loading is refused while an extension with the same key and name is installed. A signed, installed extension gets synced tables."
           }
         },
         "syncEvents": {
           "title": "Receiving Sync Updates",
-          "intro": "Extensions can listen for sync events to reload their data when changes arrive from other devices.",
-          "automatic": {
-            "title": "Automatic Table Prefix",
-            "description": "Extension tables are automatically prefixed with the extension's public key and name, so you only receive events for your own tables."
+          "intro": "haex-vault tells open extensions which tables changed, whether the change came from an edit on this device or from another device. Listen for the event to reload your data.",
+          "filtered": {
+            "title": "Filtered to what you may read",
+            "description": "The list contains only tables the extension may read: its own tables and tables of other extensions it has a read permission for. Core tables never appear."
           }
         }
       }

@@ -9,43 +9,41 @@ export default defineNuxtConfig({
 ```
 
 ```typescript
-// stores/haexvault.ts
+// app/stores/haexvault.ts
 import type { SqliteRemoteDatabase } from 'drizzle-orm/sqlite-proxy'
-import * as schema from '~/database/schemas'
+import * as schema from '../database/schemas'
+
+// Nuxt projects keep migrations in app/database/migrations, the default source of `haex sign`
+const migrationFiles = import.meta.glob('../database/migrations/*.sql', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
 
 export const useHaexVaultStore = defineStore('haexvault', () => {
   const nuxtApp = useNuxtApp()
   const orm = shallowRef<SqliteRemoteDatabase<typeof schema> | null>(null)
-
-  const getHaexVault = () => {
-    const haexVault = nuxtApp.$haexVault
-    if (!haexVault) {
-      throw new Error('HaexVault plugin not available')
-    }
-    return haexVault
-  }
+  const isInitialized = ref(false)
 
   const initializeAsync = async () => {
-    const haexVault = getHaexVault()
+    const haexVault = nuxtApp.$haexVault
+    const { client } = haexVault
 
-    // Register setup hook BEFORE calling setupComplete()
-    haexVault.client.onSetup(async () => {
-      // Run migrations or other setup tasks here
+    // Register the setup hook before calling setupComplete()
+    client.onSetup(async () => {
+      const migrations = Object.entries(migrationFiles).map(([path, sql]) => ({
+        name: path.split('/').pop()!.replace('.sql', ''),
+        sql: sql as string,
+      }))
+      await client.registerMigrationsAsync(client.extensionInfo!.version, migrations)
     })
 
-    // Initialize Drizzle ORM with your schema
-    orm.value = haexVault.client.initializeDatabase(schema)
-
-    // Trigger setup to run registered hooks
-    await haexVault.client.setupComplete()
+    orm.value = client.initializeDatabase(schema)
+    await client.setupComplete()
+    isInitialized.value = true
   }
 
-  return {
-    get client() { return getHaexVault().client },
-    get state() { return getHaexVault().state },
-    orm,
-    initializeAsync,
-  }
+  return { orm, isInitialized, initializeAsync }
 })
 ```
 
@@ -54,16 +52,11 @@ export const useHaexVaultStore = defineStore('haexvault', () => {
 <script setup lang="ts">
 const haexVaultStore = useHaexVaultStore()
 
-onMounted(async () => {
-  await haexVaultStore.initializeAsync()
-})
+onMounted(() => haexVaultStore.initializeAsync())
 </script>
 
 <template>
-  <div v-if="!haexVaultStore.state.isSetupComplete">Loading...</div>
-  <div v-else>
-    <p>Theme: {{ haexVaultStore.state.context?.theme }}</p>
-    <NuxtPage />
-  </div>
+  <div v-if="!haexVaultStore.isInitialized">Loading...</div>
+  <NuxtPage v-else />
 </template>
 ```

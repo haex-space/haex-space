@@ -3,15 +3,17 @@ import { useHaexVaultSdk } from '@haex-space/vault-sdk/vue'
 
 const { client } = useHaexVaultSdk()
 
-// All filesystem operations show native dialogs
-// Users have full control over file access
-
-// Save a file
+// Dialogs: the user chooses the file or folder
 await client.filesystem.saveFileAsync(data, options)
+const files = await client.filesystem.selectFile(options)
+const folder = await client.filesystem.selectFolder(options)
 
-// Open/read a file
-const file = await client.filesystem.openFileAsync(options)
+// Direct access by absolute path (needs the filesystem permission)
+const bytes = await client.filesystem.readFile(path)
+await client.filesystem.writeFile(path, bytes)
+const entries = await client.filesystem.readDir(path)
 
-// Display an image
-await client.filesystem.showImageAsync(options)
+// Viewers
+await client.filesystem.openFileAsync(data, { fileName: 'report.pdf' })
+await client.filesystem.showImageAsync({ dataUrl })
 ```

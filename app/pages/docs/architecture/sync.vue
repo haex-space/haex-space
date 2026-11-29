@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RefreshCw, Database, Clock, Zap, Shield, ChevronRight } from 'lucide-vue-next'
+import { RefreshCw, Database, Clock, Zap, Shield, Smartphone, Link2, Radio, WifiOff, FolderSync, ChevronRight } from 'lucide-vue-next'
 
 definePageMeta({
   layout: 'docs'
@@ -8,44 +8,66 @@ definePageMeta({
 const { t } = useI18n()
 
 useSeoMeta({
-  title: 'Sync & CRDT System - Architecture - haex.space',
-  description: 'Learn how haex-vault synchronizes data across devices using Column-Level CRDTs and Hybrid Logical Clocks.',
+  title: 'Device Sync & CRDT - Architecture - haex.space',
+  description: 'Learn how haex-vault synchronizes data directly between your devices using column-level CRDTs and Hybrid Logical Clocks.',
 })
 
 const tableOfContents = useState<Array<{ id: string; title: string; level?: number }>>('docs-toc')
 tableOfContents.value = [
   { id: 'overview', title: t('docs.sync.toc.overview'), level: 2 },
+  { id: 'devices', title: t('docs.sync.toc.devices'), level: 2 },
+  { id: 'linking', title: t('docs.sync.toc.linking'), level: 2 },
   { id: 'crdt-basics', title: t('docs.sync.toc.crdtBasics'), level: 2 },
-  { id: 'hlc', title: t('docs.sync.toc.hlc'), level: 2 },
-  { id: 'column-level', title: t('docs.sync.toc.columnLevel'), level: 2 },
+  { id: 'hlc', title: t('docs.sync.toc.hlc'), level: 3 },
+  { id: 'column-level', title: t('docs.sync.toc.columnLevel'), level: 3 },
   { id: 'sync-flow', title: t('docs.sync.toc.syncFlow'), level: 2 },
-  { id: 'push', title: t('docs.sync.toc.push'), level: 3 },
-  { id: 'pull', title: t('docs.sync.toc.pull'), level: 3 },
-  { id: 'realtime', title: t('docs.sync.toc.realtime'), level: 2 },
   { id: 'soft-delete', title: t('docs.sync.toc.softDelete'), level: 2 },
-  { id: 'events', title: t('docs.sync.toc.events'), level: 2 },
-  { id: 'event-filtering', title: t('docs.sync.toc.eventFiltering'), level: 3 },
+  { id: 'discovery', title: t('docs.sync.toc.discovery'), level: 2 },
+  { id: 'offline', title: t('docs.sync.toc.offline'), level: 2 },
+  { id: 'scope', title: t('docs.sync.toc.scope'), level: 2 },
 ]
 
 // Content paths for code examples
 const paths = {
-  crdtColumns: '/architecture/crdt-columns',
   hlcFormat: '/architecture/hlc-format',
   columnHlcJson: '/architecture/column-hlc-json',
   conflictExample: '/architecture/conflict-example',
-  pushStructure: '/architecture/push-structure',
-  pullLogic: '/architecture/pull-logic',
-  realtimeSubscription: '/architecture/realtime-subscription',
   softDelete: '/architecture/soft-delete',
-  syncEventListener: '/architecture/sync-event-listener',
 }
 
+const featureCards = computed(() => [
+  { icon: WifiOff, title: t('docs.sync.sections.overview.features.offline.title'), description: t('docs.sync.sections.overview.features.offline.description') },
+  { icon: Zap, title: t('docs.sync.sections.overview.features.direct.title'), description: t('docs.sync.sections.overview.features.direct.description') },
+  { icon: Shield, title: t('docs.sync.sections.overview.features.secure.title'), description: t('docs.sync.sections.overview.features.secure.description') },
+])
+
+const deviceCards = computed(() => [
+  { title: t('docs.sync.sections.devices.main.title'), description: t('docs.sync.sections.devices.main.description') },
+  { title: t('docs.sync.sections.devices.linked.title'), description: t('docs.sync.sections.devices.linked.description') },
+  { title: t('docs.sync.sections.devices.list.title'), description: t('docs.sync.sections.devices.list.description') },
+])
+
+const linkingSteps = computed(() => [
+  { title: t('docs.sync.sections.linking.steps.step1.title'), description: t('docs.sync.sections.linking.steps.step1.description') },
+  { title: t('docs.sync.sections.linking.steps.step2.title'), description: t('docs.sync.sections.linking.steps.step2.description') },
+  { title: t('docs.sync.sections.linking.steps.step3.title'), description: t('docs.sync.sections.linking.steps.step3.description') },
+  { title: t('docs.sync.sections.linking.steps.step4.title'), description: t('docs.sync.sections.linking.steps.step4.description') },
+])
+
+const offlineCards = computed(() => [
+  { icon: Database, title: t('docs.sync.sections.offline.local.title'), description: t('docs.sync.sections.offline.local.description') },
+  { icon: Clock, title: t('docs.sync.sections.offline.noMailbox.title'), description: t('docs.sync.sections.offline.noMailbox.description') },
+  { icon: Smartphone, title: t('docs.sync.sections.offline.android.title'), description: t('docs.sync.sections.offline.android.description') },
+  { icon: RefreshCw, title: t('docs.sync.sections.offline.versions.title'), description: t('docs.sync.sections.offline.versions.description') },
+])
+
 const syncFlowDiagram = `flowchart LR
-    A["<b>USER MAKES CHANGE</b><br><div style='text-align:left'>(Insert/Update/Delete Row)</div>"]
-    --> B["<b>SQLite Trigger fires</b><br><div style='text-align:left'>→ Entry added to haex_crdt_dirty_tables<br>→ DELETEs logged into haex_deleted_rows</div>"]
-    --> C["<b>Sync Orchestrator (debounced)</b><br><div style='text-align:left'>→ Scans dirty tables for changes since last push<br>→ Generates column-level changes grouped by HLC<br>→ Encrypts each value with the vault key</div>"]
-    --> D["<b>POST /sync/push → haex-sync-server</b><br><div style='text-align:left'>→ Authenticates via DID-signed request<br>→ Appends rows to sync_changes (space_id, haex_hlc, ...)<br>→ Broadcasts sync event on the shared WebSocket</div>"]
-    --> E["<b>Other devices receive WebSocket event</b><br><div style='text-align:left'>→ Trigger debounced pull (~500ms)<br>→ GET /sync/pull?spaceId=...&amp;afterHlc=...<br>→ Decrypt values, apply column-level HLC comparison<br>→ Emit haextension:sync:tables-updated</div>"]`
+    A["<b>Write on device A</b><br>one transaction, one HLC"]
+    --> B["<b>Triggers record the change</b><br>column HLCs, delete markers"]
+    --> C["<b>A tells connected devices</b><br>how far it has come"]
+    --> D["<b>Device B sees it is behind</b><br>and pulls the missing changes"]
+    --> E["<b>B applies whole transactions</b><br>newer HLC wins per column"]
+    --> F["<b>B's views update</b>"]`
 </script>
 
 <template>
@@ -71,29 +93,50 @@ const syncFlowDiagram = `flowchart LR
         {{ t('docs.sync.sections.overview.intro') }}
       </p>
 
-      <div class="grid md:grid-cols-3 gap-4 mb-6">
-        <Card>
+      <div class="grid md:grid-cols-3 gap-4">
+        <Card v-for="card in featureCards" :key="card.title">
           <CardContent class="pt-6 text-center">
-            <Database class="w-8 h-8 text-primary mx-auto mb-2" />
-            <h4 class="font-medium">{{ t('docs.sync.sections.overview.features.offline.title') }}</h4>
-            <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.overview.features.offline.description') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="pt-6 text-center">
-            <Zap class="w-8 h-8 text-primary mx-auto mb-2" />
-            <h4 class="font-medium">{{ t('docs.sync.sections.overview.features.realtime.title') }}</h4>
-            <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.overview.features.realtime.description') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="pt-6 text-center">
-            <Shield class="w-8 h-8 text-primary mx-auto mb-2" />
-            <h4 class="font-medium">{{ t('docs.sync.sections.overview.features.e2e.title') }}</h4>
-            <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.overview.features.e2e.description') }}</p>
+            <component :is="card.icon" class="w-8 h-8 text-primary mx-auto mb-2" />
+            <h4 class="font-medium">{{ card.title }}</h4>
+            <p class="text-sm text-muted-foreground">{{ card.description }}</p>
           </CardContent>
         </Card>
       </div>
+    </DocsSection>
+
+    <!-- Devices -->
+    <DocsSection id="devices" :title="t('docs.sync.sections.devices.title')" :icon="Smartphone">
+      <p class="text-muted-foreground mb-6">
+        {{ t('docs.sync.sections.devices.intro') }}
+      </p>
+
+      <div class="space-y-4">
+        <Card v-for="card in deviceCards" :key="card.title">
+          <CardHeader class="pb-2">
+            <CardTitle class="text-base">{{ card.title }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p class="text-sm text-muted-foreground">{{ card.description }}</p>
+          </CardContent>
+        </Card>
+      </div>
+    </DocsSection>
+
+    <!-- Linking -->
+    <DocsSection id="linking" :title="t('docs.sync.sections.linking.title')" :icon="Link2">
+      <p class="text-muted-foreground mb-6">
+        {{ t('docs.sync.sections.linking.intro') }}
+      </p>
+
+      <div class="space-y-6 mb-6">
+        <DocsStep v-for="(step, index) in linkingSteps" :key="index" :number="index + 1" :title="step.title">
+          <p class="text-sm text-muted-foreground">{{ step.description }}</p>
+        </DocsStep>
+      </div>
+
+      <DocsAlert type="info" :title="t('docs.sync.sections.linking.note.title')">
+        {{ t('docs.sync.sections.linking.note.description') }}
+      </DocsAlert>
     </DocsSection>
 
     <!-- CRDT Basics -->
@@ -106,46 +149,40 @@ const syncFlowDiagram = `flowchart LR
         {{ t('docs.sync.sections.crdtBasics.lww.description') }}
       </DocsAlert>
 
-      <h3 class="font-semibold mt-8 mb-4">{{ t('docs.sync.sections.crdtBasics.columns.title') }}</h3>
-      <p class="text-muted-foreground mb-4">{{ t('docs.sync.sections.crdtBasics.columns.description') }}</p>
-
-      <DocsCodeBlock :path="paths.crdtColumns" />
-    </DocsSection>
-
-    <!-- Hybrid Logical Clock -->
-    <DocsSection id="hlc" :title="t('docs.sync.sections.hlc.title')" :icon="Clock">
-      <p class="text-muted-foreground mb-6">
-        {{ t('docs.sync.sections.hlc.intro') }}
+      <p class="text-muted-foreground mt-6">
+        {{ t('docs.sync.sections.crdtBasics.columns') }}
       </p>
 
+      <!-- Hybrid Logical Clocks -->
+      <h3 id="hlc" class="font-semibold mt-10 mb-4 scroll-mt-20 flex items-center gap-2">
+        <Clock class="w-5 h-5 text-primary" />
+        {{ t('docs.sync.sections.hlc.title') }}
+      </h3>
+      <p class="text-muted-foreground mb-4">{{ t('docs.sync.sections.hlc.intro') }}</p>
       <DocsCodeBlock :path="paths.hlcFormat" class="mb-6" />
 
-      <p class="text-muted-foreground mb-4">{{ t('docs.sync.sections.hlc.benefits') }}</p>
-
-      <ul class="space-y-2 text-muted-foreground">
+      <p class="text-sm font-medium mb-2">{{ t('docs.sync.sections.hlc.benefits') }}</p>
+      <ul class="text-sm text-muted-foreground space-y-2">
         <li class="flex items-start gap-2">
-          <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2 shrink-0" />
+          <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2" />
           <span>{{ t('docs.sync.sections.hlc.benefit1') }}</span>
         </li>
         <li class="flex items-start gap-2">
-          <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2 shrink-0" />
+          <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2" />
           <span>{{ t('docs.sync.sections.hlc.benefit2') }}</span>
         </li>
         <li class="flex items-start gap-2">
-          <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2 shrink-0" />
+          <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2" />
           <span>{{ t('docs.sync.sections.hlc.benefit3') }}</span>
         </li>
       </ul>
-    </DocsSection>
 
-    <!-- Column-Level Sync -->
-    <DocsSection id="column-level" :title="t('docs.sync.sections.columnLevel.title')" :icon="Database">
-      <p class="text-muted-foreground mb-6">
-        {{ t('docs.sync.sections.columnLevel.intro') }}
-      </p>
+      <!-- Column-Level -->
+      <h3 id="column-level" class="font-semibold mt-10 mb-4 scroll-mt-20">{{ t('docs.sync.sections.columnLevel.title') }}</h3>
+      <p class="text-muted-foreground mb-6">{{ t('docs.sync.sections.columnLevel.intro') }}</p>
 
       <Card class="mb-6">
-        <CardHeader>
+        <CardHeader class="pb-2">
           <CardTitle class="text-base">{{ t('docs.sync.sections.columnLevel.example.title') }}</CardTitle>
         </CardHeader>
         <CardContent>
@@ -153,122 +190,145 @@ const syncFlowDiagram = `flowchart LR
         </CardContent>
       </Card>
 
-      <DocsAlert type="warning" :title="t('docs.sync.sections.columnLevel.important.title')">
-        {{ t('docs.sync.sections.columnLevel.important.description') }}
-      </DocsAlert>
+      <div class="space-y-4 mb-6">
+        <DocsAlert type="info" :title="t('docs.sync.sections.columnLevel.important.title')">
+          {{ t('docs.sync.sections.columnLevel.important.description') }}
+        </DocsAlert>
 
-      <DocsAlert type="danger" :title="t('docs.sync.sections.columnLevel.pkWarning.title')" class="mt-4">
-        {{ t('docs.sync.sections.columnLevel.pkWarning.description') }}
-      </DocsAlert>
+        <DocsAlert type="warning" :title="t('docs.sync.sections.columnLevel.pkWarning.title')">
+          {{ t('docs.sync.sections.columnLevel.pkWarning.description') }}
+        </DocsAlert>
+      </div>
 
-      <h3 class="font-semibold mt-8 mb-4">{{ t('docs.sync.sections.columnLevel.hlcJson.title') }}</h3>
+      <h4 class="font-semibold mb-4">{{ t('docs.sync.sections.columnLevel.hlcJson.title') }}</h4>
       <DocsCodeBlock :path="paths.columnHlcJson" />
     </DocsSection>
 
     <!-- Sync Flow -->
-    <DocsSection id="sync-flow" :title="t('docs.sync.sections.syncFlow.title')" :icon="RefreshCw">
+    <DocsSection id="sync-flow" :title="t('docs.sync.sections.syncFlow.title')" :icon="Zap">
       <p class="text-muted-foreground mb-6">
         {{ t('docs.sync.sections.syncFlow.intro') }}
       </p>
 
-      <Card class="mb-8">
+      <Card class="mb-6">
         <CardContent class="pt-6">
           <MermaidDiagram :diagram="syncFlowDiagram" />
         </CardContent>
       </Card>
 
-      <!-- Push -->
-      <h3 id="push" class="font-semibold mb-4 scroll-mt-20">{{ t('docs.sync.sections.syncFlow.push.title') }}</h3>
-      <p class="text-muted-foreground mb-4">{{ t('docs.sync.sections.syncFlow.push.description') }}</p>
-
-      <DocsCodeBlock :path="paths.pushStructure" class="mb-8" />
-
-      <!-- Pull -->
-      <h3 id="pull" class="font-semibold mb-4 scroll-mt-20">{{ t('docs.sync.sections.syncFlow.pull.title') }}</h3>
-      <p class="text-muted-foreground mb-4">{{ t('docs.sync.sections.syncFlow.pull.description') }}</p>
-
-      <DocsCodeBlock :path="paths.pullLogic" />
+      <div class="space-y-4">
+        <Card>
+          <CardHeader class="pb-2">
+            <CardTitle class="text-base">{{ t('docs.sync.sections.syncFlow.cursors.title') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.syncFlow.cursors.description') }}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader class="pb-2">
+            <CardTitle class="text-base">{{ t('docs.sync.sections.syncFlow.apply.title') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.syncFlow.apply.description') }}</p>
+          </CardContent>
+        </Card>
+      </div>
     </DocsSection>
 
-    <!-- Realtime -->
-    <DocsSection id="realtime" :title="t('docs.sync.sections.realtime.title')" :icon="Zap">
-      <p class="text-muted-foreground mb-6">
-        {{ t('docs.sync.sections.realtime.intro') }}
-      </p>
-
-      <DocsCodeBlock :path="paths.realtimeSubscription" class="mb-6" />
-
-      <DocsAlert type="info" :title="t('docs.sync.sections.realtime.fallback.title')">
-        {{ t('docs.sync.sections.realtime.fallback.description') }}
-      </DocsAlert>
-    </DocsSection>
-
-    <!-- Soft Delete -->
+    <!-- Deletes -->
     <DocsSection id="soft-delete" :title="t('docs.sync.sections.softDelete.title')" :icon="Database">
-      <p class="text-muted-foreground mb-6">
+      <p class="text-muted-foreground mb-4">
         {{ t('docs.sync.sections.softDelete.intro') }}
       </p>
-
       <DocsCodeBlock :path="paths.softDelete" class="mb-6" />
-
-      <p class="text-muted-foreground">{{ t('docs.sync.sections.softDelete.why') }}</p>
+      <p class="text-muted-foreground mb-6">
+        {{ t('docs.sync.sections.softDelete.why') }}
+      </p>
+      <DocsAlert type="info" :title="t('docs.sync.sections.softDelete.resync.title')">
+        {{ t('docs.sync.sections.softDelete.resync.description') }}
+      </DocsAlert>
     </DocsSection>
 
-    <!-- Events -->
-    <DocsSection id="events" :title="t('docs.sync.sections.events.title')" :icon="Zap">
+    <!-- Discovery -->
+    <DocsSection id="discovery" :title="t('docs.sync.sections.discovery.title')" :icon="Radio">
       <p class="text-muted-foreground mb-6">
-        {{ t('docs.sync.sections.events.intro') }}
+        {{ t('docs.sync.sections.discovery.intro') }}
       </p>
 
-      <DocsAlert type="info" :title="t('docs.sync.sections.events.automatic.title')" class="mb-6">
-        {{ t('docs.sync.sections.events.automatic.description') }}
-      </DocsAlert>
+      <div class="space-y-4">
+        <Card>
+          <CardHeader class="pb-2">
+            <CardTitle class="text-base">{{ t('docs.sync.sections.discovery.nostr.title') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.discovery.nostr.description') }}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader class="pb-2">
+            <CardTitle class="text-base">{{ t('docs.sync.sections.discovery.nostrSees.title') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.discovery.nostrSees.description') }}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader class="pb-2">
+            <CardTitle class="text-base">{{ t('docs.sync.sections.discovery.iroh.title') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.discovery.iroh.description') }}</p>
+          </CardContent>
+        </Card>
+      </div>
+    </DocsSection>
 
-      <Card class="mb-6">
-        <CardHeader>
-          <CardTitle class="text-base">{{ t('docs.sync.sections.events.twoEvents.title') }}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div class="space-y-4 text-sm">
-            <div class="flex gap-4">
-              <code class="font-mono text-primary shrink-0">sync:tables-updated</code>
-              <span class="text-muted-foreground">{{ t('docs.sync.sections.events.twoEvents.internal') }}</span>
-            </div>
-            <div class="flex gap-4">
-              <code class="font-mono text-primary shrink-0">haextension:sync:tables-updated</code>
-              <span class="text-muted-foreground">{{ t('docs.sync.sections.events.twoEvents.extensions') }}</span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+    <!-- Offline -->
+    <DocsSection id="offline" :title="t('docs.sync.sections.offline.title')" :icon="WifiOff">
+      <p class="text-muted-foreground mb-6">
+        {{ t('docs.sync.sections.offline.intro') }}
+      </p>
 
-      <!-- Event Filtering -->
-      <h3 id="event-filtering" class="font-semibold mt-8 mb-4 scroll-mt-20">{{ t('docs.sync.sections.events.filtering.title') }}</h3>
-      <p class="text-muted-foreground mb-4">{{ t('docs.sync.sections.events.filtering.intro') }}</p>
-      <p class="text-muted-foreground mb-4">{{ t('docs.sync.sections.events.filtering.description') }}</p>
+      <div class="grid md:grid-cols-2 gap-4">
+        <Card v-for="card in offlineCards" :key="card.title">
+          <CardHeader class="pb-2">
+            <CardTitle class="text-base flex items-center gap-2">
+              <component :is="card.icon" class="w-4 h-4 text-primary" />
+              {{ card.title }}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p class="text-sm text-muted-foreground">{{ card.description }}</p>
+          </CardContent>
+        </Card>
+      </div>
+    </DocsSection>
 
-      <ul class="space-y-2 text-muted-foreground mb-6">
-        <li class="flex items-start gap-2">
-          <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2 shrink-0" />
-          <span>{{ t('docs.sync.sections.events.filtering.wildcard') }}</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2 shrink-0" />
-          <span>{{ t('docs.sync.sections.events.filtering.prefix') }}</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2 shrink-0" />
-          <span>{{ t('docs.sync.sections.events.filtering.exact') }}</span>
-        </li>
-      </ul>
+    <!-- Scope -->
+    <DocsSection id="scope" :title="t('docs.sync.sections.scope.title')" :icon="FolderSync">
+      <p class="text-muted-foreground mb-6">
+        {{ t('docs.sync.sections.scope.intro') }}
+      </p>
 
-      <DocsAlert type="info" :title="'Privacy'" class="mb-6">
-        {{ t('docs.sync.sections.events.filtering.privacy') }}
-      </DocsAlert>
-
-      <h3 class="font-semibold mt-8 mb-4">{{ t('docs.sync.sections.events.usage.title') }}</h3>
-      <p class="text-muted-foreground mb-4">{{ t('docs.sync.sections.events.usage.intro') }}</p>
-      <DocsCodeBlock :path="paths.syncEventListener" />
+      <div class="space-y-4">
+        <Card>
+          <CardHeader class="pb-2">
+            <CardTitle class="text-base">{{ t('docs.sync.sections.scope.fileSync.title') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.scope.fileSync.description') }}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader class="pb-2">
+            <CardTitle class="text-base">{{ t('docs.sync.sections.scope.storages.title') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.scope.storages.description') }}</p>
+          </CardContent>
+        </Card>
+      </div>
     </DocsSection>
 
     <!-- Next Links -->

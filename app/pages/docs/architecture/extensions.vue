@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Puzzle, Shield, Database, Monitor, Smartphone, Code, Zap, ChevronRight, RefreshCw } from 'lucide-vue-next'
+import { Puzzle, Shield, Database, Monitor, Code, Zap, ChevronRight, RefreshCw } from 'lucide-vue-next'
 
 definePageMeta({
   layout: 'docs'
@@ -9,13 +9,13 @@ const { t } = useI18n()
 
 useSeoMeta({
   title: 'Extension System Architecture - haex.space',
-  description: 'Deep dive into the haex-vault extension system. Learn about sandboxing, permissions, iframe vs WebView, and the extension lifecycle.',
+  description: 'How haex-vault runs extensions: sandboxed iframes, signed bundles, host-side permissions and the extension lifecycle.',
 })
 
 const tableOfContents = useState<Array<{ id: string; title: string; level?: number }>>('docs-toc')
 tableOfContents.value = [
   { id: 'overview', title: t('docs.extArch.toc.overview'), level: 2 },
-  { id: 'display-modes', title: t('docs.extArch.toc.displayModes'), level: 2 },
+  { id: 'sandbox', title: t('docs.extArch.toc.sandbox'), level: 2 },
   { id: 'lifecycle', title: t('docs.extArch.toc.lifecycle'), level: 2 },
   { id: 'permissions', title: t('docs.extArch.toc.permissions'), level: 2 },
   { id: 'communication', title: t('docs.extArch.toc.communication'), level: 2 },
@@ -25,20 +25,47 @@ tableOfContents.value = [
 
 // Content paths for code examples
 const paths = {
-  displayModeManifest: '/architecture/display-mode-manifest',
   permissionModel: '/architecture/permission-model',
   permissionEnforcement: '/architecture/permission-enforcement',
   iframeCommunication: '/architecture/iframe-communication',
-  webviewCommunication: '/architecture/webview-communication',
   extSyncEventListener: '/architecture/ext-sync-event-listener',
 }
 
+const features = computed(() => [
+  { icon: Shield, title: t('docs.extArch.sections.overview.features.sandbox.title'), description: t('docs.extArch.sections.overview.features.sandbox.description') },
+  { icon: Code, title: t('docs.extArch.sections.overview.features.sdk.title'), description: t('docs.extArch.sections.overview.features.sdk.description') },
+  { icon: Database, title: t('docs.extArch.sections.overview.features.database.title'), description: t('docs.extArch.sections.overview.features.database.description') },
+  { icon: RefreshCw, title: t('docs.extArch.sections.overview.features.sync.title'), description: t('docs.extArch.sections.overview.features.sync.description') },
+])
+
+const sandboxRows = computed(() => [
+  { aspect: t('docs.extArch.sections.sandbox.table.runtime'), value: t('docs.extArch.sections.sandbox.table.runtimeValue') },
+  { aspect: t('docs.extArch.sections.sandbox.table.files'), value: t('docs.extArch.sections.sandbox.table.filesValue') },
+  { aspect: t('docs.extArch.sections.sandbox.table.scripts'), value: t('docs.extArch.sections.sandbox.table.scriptsValue') },
+  { aspect: t('docs.extArch.sections.sandbox.table.network'), value: t('docs.extArch.sections.sandbox.table.networkValue') },
+  { aspect: t('docs.extArch.sections.sandbox.table.rights'), value: t('docs.extArch.sections.sandbox.table.rightsValue') },
+  { aspect: t('docs.extArch.sections.sandbox.table.identity'), value: t('docs.extArch.sections.sandbox.table.identityValue') },
+])
+
+const permissionBehavior = computed(() => [
+  t('docs.extArch.sections.permissions.behavior.confirmed'),
+  t('docs.extArch.sections.permissions.behavior.ask'),
+  t('docs.extArch.sections.permissions.behavior.scope'),
+])
+
+const devSteps = computed(() => [
+  t('docs.extArch.sections.devMode.steps.step1'),
+  t('docs.extArch.sections.devMode.steps.step2'),
+  t('docs.extArch.sections.devMode.steps.step3'),
+])
+
 const lifecycleDiagram = `flowchart LR
-    A["<b>Extension Installation</b>"]
-    --> B["<b>1. preview_extension(fileBytes)</b><br><div style='text-align:left'>- Extract ZIP to temp dir<br>- Validate manifest.json<br>- Verify public_key & signature<br>- Return ExtensionPreview for review</div>"]
-    --> C["<b>2. User reviews &amp;<br>grants permissions</b>"]
-    --> D["<b>3. install_extension_with_permissions()</b><br><div style='text-align:left'>- INSERT into haex_extensions (CRDT)<br>- INSERT into haex_extension_permissions<br>- Extract ZIP to app_data_dir/extensions/<br>- Load into ExtensionManager (memory)<br>- Run database migrations</div>"]
-    --> E["<b>4. Extension ready</b><br><div style='text-align:left'>- Tables synced via CRDT<br>- User can open extension</div>"]`
+    A["<b>Open a .xt bundle</b><br><div style='text-align:left'>from a file or a marketplace</div>"]
+    --> B["<b>Preview</b><br><div style='text-align:left'>- Verify the signature<br>- Read manifest and permissions</div>"]
+    --> C["<b>You confirm</b><br><div style='text-align:left'>the declared permissions</div>"]
+    --> D["<b>Install</b><br><div style='text-align:left'>- Bundle stored in the vault database<br>- Permissions saved</div>"]
+    --> E["<b>Vault sync</b><br><div style='text-align:left'>delivers it to your other devices</div>"]
+    --> F["<b>First start on each device</b><br><div style='text-align:left'>- Verify the bundle again<br>- Run the extension's migrations</div>"]`
 </script>
 
 <template>
@@ -65,57 +92,24 @@ const lifecycleDiagram = `flowchart LR
       </p>
 
       <div class="grid md:grid-cols-2 gap-4 mb-6">
-        <Card>
+        <Card v-for="feature in features" :key="feature.title">
           <CardHeader class="pb-2">
             <CardTitle class="text-base flex items-center gap-2">
-              <Shield class="w-4 h-4 text-primary" />
-              {{ t('docs.extArch.sections.overview.features.sandbox.title') }}
+              <component :is="feature.icon" class="w-4 h-4 text-primary" />
+              {{ feature.title }}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p class="text-sm text-muted-foreground">{{ t('docs.extArch.sections.overview.features.sandbox.description') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base flex items-center gap-2">
-              <Code class="w-4 h-4 text-primary" />
-              {{ t('docs.extArch.sections.overview.features.sdk.title') }}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p class="text-sm text-muted-foreground">{{ t('docs.extArch.sections.overview.features.sdk.description') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base flex items-center gap-2">
-              <Database class="w-4 h-4 text-primary" />
-              {{ t('docs.extArch.sections.overview.features.database.title') }}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p class="text-sm text-muted-foreground">{{ t('docs.extArch.sections.overview.features.database.description') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base flex items-center gap-2">
-              <RefreshCw class="w-4 h-4 text-primary" />
-              {{ t('docs.extArch.sections.overview.features.sync.title') }}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p class="text-sm text-muted-foreground">{{ t('docs.extArch.sections.overview.features.sync.description') }}</p>
+            <p class="text-sm text-muted-foreground">{{ feature.description }}</p>
           </CardContent>
         </Card>
       </div>
     </DocsSection>
 
-    <!-- Display Modes -->
-    <DocsSection id="display-modes" :title="t('docs.extArch.sections.displayModes.title')" :icon="Monitor">
+    <!-- Runtime & Sandbox -->
+    <DocsSection id="sandbox" :title="t('docs.extArch.sections.sandbox.title')" :icon="Monitor">
       <p class="text-muted-foreground mb-6">
-        {{ t('docs.extArch.sections.displayModes.intro') }}
+        {{ t('docs.extArch.sections.sandbox.intro') }}
       </p>
 
       <Card class="mb-6">
@@ -124,46 +118,14 @@ const lifecycleDiagram = `flowchart LR
             <table class="w-full text-sm">
               <thead>
                 <tr class="border-b">
-                  <th class="text-left py-2 pr-4">{{ t('docs.extArch.sections.displayModes.table.aspect') }}</th>
-                  <th class="text-left py-2 px-4">
-                    <div class="flex items-center gap-2">
-                      <Monitor class="w-4 h-4" />
-                      <code>window</code>
-                    </div>
-                  </th>
-                  <th class="text-left py-2 pl-4">
-                    <div class="flex items-center gap-2">
-                      <Smartphone class="w-4 h-4" />
-                      <code>iframe</code>
-                    </div>
-                  </th>
+                  <th class="text-left py-2 pr-4">{{ t('docs.extArch.sections.sandbox.table.aspect') }}</th>
+                  <th class="text-left py-2 pl-4">{{ t('docs.extArch.sections.sandbox.table.meaning') }}</th>
                 </tr>
               </thead>
               <tbody class="text-muted-foreground">
-                <tr class="border-b">
-                  <td class="py-2 pr-4 font-medium">{{ t('docs.extArch.sections.displayModes.table.runtime') }}</td>
-                  <td class="py-2 px-4">Tauri WebviewWindow</td>
-                  <td class="py-2 pl-4">HTML iframe</td>
-                </tr>
-                <tr class="border-b">
-                  <td class="py-2 pr-4 font-medium">{{ t('docs.extArch.sections.displayModes.table.platform') }}</td>
-                  <td class="py-2 px-4">Desktop (auto-picked)</td>
-                  <td class="py-2 pl-4">Mobile (auto-picked)</td>
-                </tr>
-                <tr class="border-b">
-                  <td class="py-2 pr-4 font-medium">{{ t('docs.extArch.sections.displayModes.table.isolation') }}</td>
-                  <td class="py-2 px-4">Native window + Webview</td>
-                  <td class="py-2 pl-4">Browser sandbox (parent origin checked)</td>
-                </tr>
-                <tr class="border-b">
-                  <td class="py-2 pr-4 font-medium">{{ t('docs.extArch.sections.displayModes.table.communication') }}</td>
-                  <td class="py-2 px-4">Tauri invoke / events</td>
-                  <td class="py-2 pl-4">postMessage</td>
-                </tr>
-                <tr>
-                  <td class="py-2 pr-4 font-medium">{{ t('docs.extArch.sections.displayModes.table.debugging') }}</td>
-                  <td class="py-2 px-4">Webview DevTools</td>
-                  <td class="py-2 pl-4">Host DevTools</td>
+                <tr v-for="row in sandboxRows" :key="row.aspect" class="border-b last:border-0">
+                  <td class="py-2 pr-4 font-medium align-top">{{ row.aspect }}</td>
+                  <td class="py-2 pl-4">{{ row.value }}</td>
                 </tr>
               </tbody>
             </table>
@@ -171,8 +133,9 @@ const lifecycleDiagram = `flowchart LR
         </CardContent>
       </Card>
 
-      <h3 class="font-semibold mb-4">{{ t('docs.extArch.sections.displayModes.manifest.title') }}</h3>
-      <DocsCodeBlock :path="paths.displayModeManifest" />
+      <DocsAlert type="info" :title="t('docs.extArch.sections.sandbox.displayMode.title')">
+        {{ t('docs.extArch.sections.sandbox.displayMode.description') }}
+      </DocsAlert>
     </DocsSection>
 
     <!-- Lifecycle -->
@@ -187,9 +150,20 @@ const lifecycleDiagram = `flowchart LR
         </CardContent>
       </Card>
 
-      <DocsAlert type="info" :title="t('docs.extArch.sections.lifecycle.sync.title')">
-        {{ t('docs.extArch.sections.lifecycle.sync.description') }}
-      </DocsAlert>
+      <div class="space-y-4">
+        <Card>
+          <CardHeader class="pb-2">
+            <CardTitle class="text-base">{{ t('docs.extArch.sections.lifecycle.signature.title') }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p class="text-sm text-muted-foreground">{{ t('docs.extArch.sections.lifecycle.signature.description') }}</p>
+          </CardContent>
+        </Card>
+
+        <DocsAlert type="info" :title="t('docs.extArch.sections.lifecycle.sync.title')">
+          {{ t('docs.extArch.sections.lifecycle.sync.description') }}
+        </DocsAlert>
+      </div>
     </DocsSection>
 
     <!-- Permissions -->
@@ -208,11 +182,8 @@ const lifecycleDiagram = `flowchart LR
           </CardHeader>
           <CardContent>
             <ul class="text-sm text-muted-foreground space-y-1">
-              <li><code class="text-primary">read</code> - SELECT only</li>
-              <li><code class="text-primary">readWrite</code> - SELECT + INSERT/UPDATE</li>
-              <li><code class="text-primary">create</code> - CREATE TABLE</li>
-              <li><code class="text-primary">delete</code> - DELETE rows</li>
-              <li><code class="text-primary">alterDrop</code> - ALTER / DROP TABLE</li>
+              <li><code class="text-primary">read</code> - {{ t('docs.extArch.sections.permissions.types.databaseRead') }}</li>
+              <li><code class="text-primary">readWrite</code> - {{ t('docs.extArch.sections.permissions.types.databaseWrite') }}</li>
             </ul>
           </CardContent>
         </Card>
@@ -222,8 +193,8 @@ const lifecycleDiagram = `flowchart LR
           </CardHeader>
           <CardContent>
             <ul class="text-sm text-muted-foreground space-y-1">
-              <li><code class="text-primary">read</code> - Read files</li>
-              <li><code class="text-primary">readWrite</code> - Read + Write files</li>
+              <li><code class="text-primary">read</code> - {{ t('docs.extArch.sections.permissions.types.filesRead') }}</li>
+              <li><code class="text-primary">readWrite</code> - {{ t('docs.extArch.sections.permissions.types.filesWrite') }}</li>
             </ul>
           </CardContent>
         </Card>
@@ -233,7 +204,7 @@ const lifecycleDiagram = `flowchart LR
           </CardHeader>
           <CardContent>
             <ul class="text-sm text-muted-foreground space-y-1">
-              <li><code class="text-primary">(URL pattern)</code> - HTTP method parsed but not enforced</li>
+              <li><code class="text-primary">GET, POST, … or *</code> - {{ t('docs.extArch.sections.permissions.types.web') }}</li>
             </ul>
           </CardContent>
         </Card>
@@ -243,13 +214,24 @@ const lifecycleDiagram = `flowchart LR
           </CardHeader>
           <CardContent>
             <ul class="text-sm text-muted-foreground space-y-1">
-              <li><code class="text-primary">execute</code> - Run a configured shell command</li>
+              <li><code class="text-primary">execute</code> - {{ t('docs.extArch.sections.permissions.types.shell') }}</li>
             </ul>
           </CardContent>
         </Card>
       </div>
+      <p class="text-sm text-muted-foreground mb-8">{{ t('docs.extArch.sections.permissions.types.more') }}</p>
+
+      <h3 class="font-semibold mb-4">{{ t('docs.extArch.sections.permissions.behavior.title') }}</h3>
+      <ul class="text-sm text-muted-foreground space-y-2 mb-8">
+        <li v-for="item in permissionBehavior" :key="item" class="flex items-start gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2 shrink-0" />
+          <span>{{ item }}</span>
+        </li>
+      </ul>
 
       <h3 class="font-semibold mb-4">{{ t('docs.extArch.sections.permissions.enforcement.title') }}</h3>
+      <p class="text-muted-foreground mb-4">{{ t('docs.extArch.sections.permissions.enforcement.host') }}</p>
+      <p class="text-muted-foreground mb-6">{{ t('docs.extArch.sections.permissions.enforcement.sql') }}</p>
       <DocsCodeBlock :path="paths.permissionEnforcement" />
     </DocsSection>
 
@@ -262,8 +244,8 @@ const lifecycleDiagram = `flowchart LR
       <h3 class="font-semibold mb-4">{{ t('docs.extArch.sections.communication.iframe.title') }}</h3>
       <DocsCodeBlock :path="paths.iframeCommunication" class="mb-6" />
 
-      <h3 class="font-semibold mb-4">{{ t('docs.extArch.sections.communication.webview.title') }}</h3>
-      <DocsCodeBlock :path="paths.webviewCommunication" />
+      <h3 class="font-semibold mb-4">{{ t('docs.extArch.sections.communication.tools.title') }}</h3>
+      <p class="text-muted-foreground">{{ t('docs.extArch.sections.communication.tools.description') }}</p>
     </DocsSection>
 
     <!-- Dev Mode -->
@@ -271,6 +253,10 @@ const lifecycleDiagram = `flowchart LR
       <p class="text-muted-foreground mb-6">
         {{ t('docs.extArch.sections.devMode.intro') }}
       </p>
+
+      <ol class="text-sm text-muted-foreground space-y-2 mb-6 list-decimal pl-5">
+        <li v-for="step in devSteps" :key="step">{{ step }}</li>
+      </ol>
 
       <div class="space-y-4 mb-6">
         <Card>
@@ -304,8 +290,8 @@ const lifecycleDiagram = `flowchart LR
 
       <DocsCodeBlock :path="paths.extSyncEventListener" class="mb-6" />
 
-      <DocsAlert type="info" :title="t('docs.extArch.sections.syncEvents.automatic.title')">
-        {{ t('docs.extArch.sections.syncEvents.automatic.description') }}
+      <DocsAlert type="info" :title="t('docs.extArch.sections.syncEvents.filtered.title')">
+        {{ t('docs.extArch.sections.syncEvents.filtered.description') }}
       </DocsAlert>
     </DocsSection>
 

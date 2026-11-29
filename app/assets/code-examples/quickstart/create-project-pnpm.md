@@ -12,5 +12,5 @@ pnpm install
 pnpm add @haex-space/vault-sdk
 
 # Initialize extension structure
-pnpm dlx haex init
+pnpm exec haex init
 ```

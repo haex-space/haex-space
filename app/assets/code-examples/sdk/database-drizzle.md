@@ -1,14 +1,19 @@
 ```typescript
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
-import { eq, and, desc } from 'drizzle-orm'
+import { sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { eq, desc } from 'drizzle-orm'
+import { getTableName } from '@haex-space/vault-sdk'
+import manifest from '../haextension/manifest.json'
+import pkg from '../package.json'
 
-// Define schema
-const users = sqliteTable('users', {
+// Define schema: table names must carry your extension's prefix
+const tableName = (name: string) => getTableName(manifest.publicKey, pkg.name, name)
+
+const users = sqliteTable(tableName('users'), {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   email: text('email').unique(),
   role: text('role').default('user'),
-  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+  createdAt: text('created_at')
 })
 
 // Initialize Drizzle

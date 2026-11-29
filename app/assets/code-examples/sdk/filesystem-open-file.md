@@ -1,24 +1,18 @@
 ```typescript
-// openFileAsync(options: OpenFileOptions): Promise<OpenFileResult>
+// selectFile(options?: SelectFileOptions): Promise<string[] | null>
+// Shows the file dialog and returns the chosen paths, or null if the user cancelled
 
-// Open a text file
-const result = await client.filesystem.openFileAsync({
+const paths = await client.filesystem.selectFile({
+  title: 'Open a note',
   filters: [
-    { name: 'Text Files', extensions: ['txt', 'md'] },
-    { name: 'All Files', extensions: ['*'] }
-  ],
-  multiple: false
+    ['Text Files', ['txt', 'md']],
+    ['All Files', ['*']]
+  ]
 })
 
-if (result.files.length > 0) {
-  const file = result.files[0]
-  console.log('File path:', file.path)
-  console.log('File name:', file.name)
-  console.log('File size:', file.size)
-
-  // Read content
-  const decoder = new TextDecoder()
-  const content = decoder.decode(file.data)
-  console.log('Content:', content)
+if (paths) {
+  // A path chosen in a dialog can be read without another prompt
+  const bytes = await client.filesystem.readFile(paths[0])
+  console.log('Content:', new TextDecoder().decode(bytes))
 }
 ```

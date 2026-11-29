@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Shield, Database, FolderOpen, Globe, Terminal, CheckCircle, XCircle, HelpCircle } from 'lucide-vue-next'
+import { Shield, Database, FolderOpen, Globe, CheckCircle, XCircle, HelpCircle } from 'lucide-vue-next'
 
 definePageMeta({
   layout: 'docs'
@@ -24,141 +24,73 @@ const code = {
   manifestPermissions: `{
   "permissions": {
     "database": [
-      { "target": "MCowBQYDK2Vw...__password-manager__credentials", "operation": "read" },
-      { "target": "MCowBQYDK2Vw...__password-manager__categories", "operation": "readWrite" }
+      { "target": "<publicKey>__other-extension__items", "operation": "read" }
     ],
     "filesystem": [
-      { "target": "/exports/**", "operation": "readWrite" }
+      { "target": "/srv/exports", "operation": "readWrite" }
     ],
     "http": [
-      { "target": "https://api.example.com/**" }
+      { "target": "https://api.example.com/*", "operation": "GET" }
     ],
-    "shell": null
+    "shell": []
   }
 }`,
 
-  databasePermissions: `// Access another extension's table.
-// Format: {publicKey}__{extensionName}__{tableName}
-{ "target": "MCowBQYDK2Vw...__password-manager__credentials", "operation": "read" }
+  databasePermissions: `// All tables of another extension: <publicKey>__<name>__*
+{ "target": "<publicKey>__other-extension__*", "operation": "read" }
 
-// Read + write on another extension's table:
-{ "target": "MCowBQYDK2Vw...__password-manager__categories", "operation": "readWrite" }
+// One table, read and write:
+{ "target": "<publicKey>__other-extension__items", "operation": "readWrite" }
 
-// Allowed manifest operations for database:
-//   "read" | "readWrite" | "create" | "delete" | "alterDrop"
-//
-// The SDK's permission check API uses a simplified pair:
-//   "read" | "write"
-// where "write" subsumes readWrite/create/delete/alterDrop.`,
+// Operations for database: "read" | "readWrite"
+// The SDK's permission check uses a simplified pair: "read" | "write"`,
 
-  databaseAccess: `import { useHaexVaultSdk } from '@haex-space/vault-sdk/vue'
-
-const { client } = useHaexVaultSdk()
-
-// Access another extension's table using getDependencyTableName
-const depTable = client.getDependencyTableName(
-  'MCowBQYDK2VwAyEA7x8Z9Kq3mN2pL5tR8vW4yB6cE1fH3gJ9kM7nP0qS2uV',
-  'password-manager',
-  'credentials'
+  databaseAccess: `// Table name of another extension
+const otherTable = client.getDependencyTableName(
+  '<publicKey of the other extension>',
+  'other-extension',
+  'items'
 )
 
-// Query the dependency table (requires the permission entry shown above)
-const credentials = await client.query(\`SELECT * FROM \${depTable}\`)`,
+// Needs the permission entry shown above
+const rows = await client.query(\`SELECT id FROM "\${otherTable}"\`)`,
 
-  filesystemPermissions: `// Filesystem manifest operations: "read" | "readWrite"
+  filesystemPermissions: `// A folder and everything below it
+{ "target": "/srv/exports", "operation": "readWrite" }
 
-// Read text files anywhere
-{ "target": "**/*.txt", "operation": "read" }
+// The same folder, with an optional trailing /*
+{ "target": "/srv/exports/*", "operation": "read" }
 
-// Read and write in a specific directory
-{ "target": "/exports/**", "operation": "readWrite" }
+// A single file
+{ "target": "/srv/exports/report.json", "operation": "read" }
 
-// Full access to JSON files in documents
-{ "target": "/documents/*.json", "operation": "readWrite" }`,
+// Every file (highlighted as a warning in the install dialog)
+{ "target": "*", "operation": "read" }`,
 
-  httpPermissions: `// HTTP permissions are URL-based only.
-// The runtime check (PermissionManager::check_web_permission) only
-// matches the URL / domain - HTTP methods are NOT enforced today.
+  httpPermissions: `// Every path below a prefix, GET only
+{ "target": "https://api.example.com/v1/*", "operation": "GET" }
 
-// Allow all requests to a specific API
-{ "target": "https://api.example.com/**" }
+// One exact path, every method (no operation = "*")
+{ "target": "https://api.example.com/v1/status" }
 
-// Specific path pattern
-{ "target": "https://api.github.com/users/*/repos" }
+// A domain and all its subdomains, any scheme and port
+{ "target": "example.org" }
 
-// Bare domain target (matches the host)
-{ "target": "api.example.com" }`,
-
-  checkPermission: `import { useHaexVaultSdk } from '@haex-space/vault-sdk/vue'
-
-const { client } = useHaexVaultSdk()
-
-// Check database permission ("read" | "write" only at the SDK boundary)
-const canReadUsers  = await client.permissions.checkDatabaseAsync(usersTable, 'read')
-const canWriteUsers = await client.permissions.checkDatabaseAsync(usersTable, 'write')
-
-// Check filesystem permission
-const canReadExports = await client.permissions.checkFilesystemAsync('/exports/data.json', 'read')
-
-// Check HTTP permission (URL must match a manifest http target)
-const canFetchApi = await client.permissions.checkWebAsync('https://api.example.com/data')
-
-if (canWriteUsers) {
-  await client.database.insert(usersTable, { name: 'John', email: 'john@example.com' })
-} else {
-  console.warn('No write permission for users table')
-}`,
-
-  requestPermission: `import { useHaexVaultSdk } from '@haex-space/vault-sdk/vue'
-
-const { client } = useHaexVaultSdk()
-
-// Request a database permission at runtime (prompts the user)
-const response = await client.requestDatabasePermission({
-  resource: usersTable,
-  operation: 'write',
-  reason: 'Required to save your profile changes',
-})
-
-if (response.status === 'granted') {
-  await client.database.insert(usersTable, userData)
-} else if (response.status === 'denied') {
-  showError('Permission denied. Cannot save data.')
-}`,
-
-  permissionStatus: `// Permission status values (manifest + runtime)
-type PermissionStatus = 'granted' | 'denied' | 'ask'
-
-interface PermissionResponse {
-  status: PermissionStatus
-}`
+// Only the subdomains
+{ "target": "*.example.org" }`
 }
 
-const permissionTypes = computed(() => [
-  {
-    icon: Database,
-    name: t('docs.permissions.types.database.name'),
-    description: t('docs.permissions.types.database.description'),
-    operations: ['read', 'readWrite', 'create', 'delete', 'alterDrop']
-  },
-  {
-    icon: FolderOpen,
-    name: t('docs.permissions.types.filesystem.name'),
-    description: t('docs.permissions.types.filesystem.description'),
-    operations: ['read', 'readWrite']
-  },
-  {
-    icon: Globe,
-    name: t('docs.permissions.types.http.name'),
-    description: t('docs.permissions.types.http.description'),
-    operations: ['(URL pattern only)']
-  },
-  {
-    icon: Terminal,
-    name: t('docs.permissions.types.shell.name'),
-    description: t('docs.permissions.types.shell.description'),
-    operations: ['execute']
-  }
+const kinds = computed(() => [
+  { category: 'database', actions: 'read, readWrite', target: t('docs.permissions.kinds.database') },
+  { category: 'filesystem', actions: 'read, readWrite', target: t('docs.permissions.kinds.filesystem') },
+  { category: 'http', actions: t('docs.permissions.kinds.httpActions'), target: t('docs.permissions.kinds.http') },
+  { category: 'notifications', actions: 'show', target: '*' },
+  { category: 'passwords', actions: 'read, readWrite', target: t('docs.permissions.kinds.passwords') },
+  { category: 'remoteStorage', actions: 'read, readWrite, add', target: t('docs.permissions.kinds.remoteStorage') },
+  { category: 'mail', actions: 'fetch, send, poll', target: t('docs.permissions.kinds.mail') },
+  { category: 'shell', actions: 'execute', target: t('docs.permissions.kinds.shell') },
+  { category: 'contacts', actions: 'read', target: t('docs.permissions.kinds.contacts') },
+  { category: 'peers', actions: 'connect', target: '*' }
 ])
 
 const bestPractices = computed(() => [
@@ -169,10 +101,6 @@ const bestPractices = computed(() => [
   {
     title: t('docs.permissions.bestPractices.specific.title'),
     description: t('docs.permissions.bestPractices.specific.description')
-  },
-  {
-    title: t('docs.permissions.bestPractices.explain.title'),
-    description: t('docs.permissions.bestPractices.explain.description')
   },
   {
     title: t('docs.permissions.bestPractices.graceful.title'),
@@ -224,29 +152,39 @@ const bestPractices = computed(() => [
         </Card>
       </div>
 
-      <DocsCodeBlock :code="code.manifestPermissions" language="json" />
+      <DocsCodeBlock :code="code.manifestPermissions" language="json" class="mb-6" />
+
+      <DocsAlert type="info">
+        {{ t('docs.permissions.sections.overview.installNote') }}
+      </DocsAlert>
     </DocsSection>
 
     <!-- Permission Types -->
     <DocsSection id="permission-types" :title="t('docs.permissions.sections.types.title')">
-      <div class="grid md:grid-cols-2 gap-4 mb-8">
-        <Card v-for="type in permissionTypes" :key="type.name">
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base flex items-center gap-2">
-              <component :is="type.icon" class="w-4 h-4 text-primary" />
-              {{ type.name }}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p class="text-sm text-muted-foreground mb-2">{{ type.description }}</p>
-            <div class="flex gap-2">
-              <Badge v-for="op in type.operations" :key="op" variant="secondary" class="text-xs">
-                {{ op }}
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
+      <p class="text-muted-foreground mb-6">{{ t('docs.permissions.sections.types.intro') }}</p>
+
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b">
+              <th class="text-left py-3 px-4 font-medium">{{ t('docs.permissions.sections.types.category') }}</th>
+              <th class="text-left py-3 px-4 font-medium">{{ t('docs.permissions.sections.types.actions') }}</th>
+              <th class="text-left py-3 px-4 font-medium">{{ t('docs.permissions.sections.types.target') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="kind in kinds" :key="kind.category" class="border-b last:border-0">
+              <td class="py-3 px-4"><code class="text-primary">{{ kind.category }}</code></td>
+              <td class="py-3 px-4 text-muted-foreground font-mono text-xs">{{ kind.actions }}</td>
+              <td class="py-3 px-4 text-muted-foreground">{{ kind.target }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+
+      <DocsAlert type="info" class="mb-8">
+        {{ t('docs.permissions.sections.types.note') }}
+      </DocsAlert>
 
       <!-- Database Permissions -->
       <div id="database-permissions" class="mb-8">
@@ -292,8 +230,9 @@ const bestPractices = computed(() => [
         <div class="mt-4 p-4 bg-muted rounded-lg">
           <h4 class="font-medium mb-2">{{ t('docs.permissions.sections.http.patterns') }}</h4>
           <ul class="text-sm text-muted-foreground space-y-1">
-            <li><code class="text-primary">**</code> - {{ t('docs.permissions.sections.http.patternMultiple') }}</li>
-            <li><code class="text-primary">*</code> - {{ t('docs.permissions.sections.http.patternSingle') }}</li>
+            <li><code class="text-primary">*</code> - {{ t('docs.permissions.sections.http.patternPrefix') }}</li>
+            <li><code class="text-primary">*.</code> - {{ t('docs.permissions.sections.http.patternSubdomains') }}</li>
+            <li>{{ t('docs.permissions.sections.http.patternPort') }}</li>
           </ul>
         </div>
       </div>
@@ -302,16 +241,18 @@ const bestPractices = computed(() => [
     <!-- Checking Permissions -->
     <DocsSection id="checking-permissions" :title="t('docs.permissions.sections.checking.title')" :icon="CheckCircle">
       <p class="text-muted-foreground mb-6">{{ t('docs.permissions.sections.checking.intro') }}</p>
-      <DocsCodeBlock :code="code.checkPermission" language="typescript" />
+      <DocsCodeBlock path="/extensions/permissions-check" />
     </DocsSection>
 
-    <!-- Requesting Permissions -->
+    <!-- Runtime requests -->
     <DocsSection id="requesting-permissions" :title="t('docs.permissions.sections.requesting.title')" :icon="HelpCircle">
-      <p class="text-muted-foreground mb-6">{{ t('docs.permissions.sections.requesting.intro') }}</p>
-      <DocsCodeBlock :code="code.requestPermission" language="typescript" class="mb-6" />
-
-      <h4 class="font-medium mb-3">{{ t('docs.permissions.sections.requesting.statusTitle') }}</h4>
-      <DocsCodeBlock :code="code.permissionStatus" language="typescript" />
+      <p class="text-muted-foreground mb-4">{{ t('docs.permissions.sections.requesting.intro') }}</p>
+      <ul class="list-disc ml-6 space-y-2 text-sm text-muted-foreground">
+        <li>{{ t('docs.permissions.sections.requesting.prompt') }}</li>
+        <li>{{ t('docs.permissions.sections.requesting.retry') }}</li>
+        <li>{{ t('docs.permissions.sections.requesting.denied') }}</li>
+        <li>{{ t('docs.permissions.sections.requesting.settings') }}</li>
+      </ul>
     </DocsSection>
 
     <!-- Best Practices -->

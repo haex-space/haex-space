@@ -2,99 +2,98 @@
   "docs": {
     "permissions": {
       "title": "Berechtigungen",
-      "subtitle": "Verstehe, wie das Berechtigungssystem funktioniert und wie du Berechtigungen in deiner Extension deklarierst.",
+      "subtitle": "So funktioniert das Berechtigungssystem und so erklärst du Berechtigungen in deiner Extension.",
       "toc": {
         "overview": "Übersicht",
-        "permissionTypes": "Berechtigungstypen",
+        "permissionTypes": "Berechtigungsarten",
         "database": "Datenbank",
         "filesystem": "Dateisystem",
         "http": "HTTP",
         "checking": "Berechtigungen prüfen",
-        "requesting": "Berechtigungen anfordern",
+        "requesting": "Abfragen zur Laufzeit",
         "bestPractices": "Best Practices"
       },
       "status": {
         "granted": "Erteilt",
         "grantedDesc": "Berechtigung ist genehmigt",
-        "denied": "Abgelehnt",
+        "denied": "Verweigert",
         "deniedDesc": "Berechtigung wurde abgelehnt",
-        "ask": "Nachfragen",
-        "askDesc": "Wird den Benutzer fragen"
+        "ask": "Fragen",
+        "askDesc": "Der Nutzer wird gefragt"
       },
-      "types": {
-        "database": {
-          "name": "Datenbank",
-          "description": "Daten in SQLite-Tabellen lesen und schreiben"
-        },
-        "filesystem": {
-          "name": "Dateisystem",
-          "description": "Dateien über native Dialoge speichern und öffnen"
-        },
-        "http": {
-          "name": "HTTP",
-          "description": "Web-Anfragen an externe APIs stellen"
-        },
-        "shell": {
-          "name": "Shell",
-          "description": "Systembefehle ausführen (eingeschränkt)"
-        }
+      "kinds": {
+        "database": "alle Tabellen einer Extension (publicKey__name__*) oder eine Tabelle (publicKey__name__table)",
+        "filesystem": "* oder ein absoluter Pfad; ein Ordner umfasst alles darunter",
+        "httpActions": "eine HTTP-Methode wie GET oder * (Standard)",
+        "http": "*, ein URL-Muster oder eine Domain",
+        "passwords": "ein Tag oder *",
+        "remoteStorage": "eine Speicher-ID oder *; bei add der Host des Endpunkts",
+        "mail": "*, host:port oder host (alle Ports)",
+        "shell": "absoluter Pfad eines Programms oder *; nur Desktop, gilt pro Gerät",
+        "contacts": "* oder der Name einer Gruppe"
       },
       "sections": {
         "overview": {
           "title": "Übersicht",
-          "intro": "Extensions müssen alle erforderlichen Berechtigungen in ihrer manifest.json deklarieren. Benutzer überprüfen und genehmigen diese Berechtigungen während der Installation. Dies gewährleistet Transparenz und gibt Benutzern Kontrolle darüber, worauf Extensions zugreifen können."
+          "intro": "Erkläre die Berechtigungen, die deine Extension braucht, im permissions-Objekt ihres Manifests. Der Nutzer prüft sie bei der Installation, alles andere wird bei der ersten Nutzung abgefragt.",
+          "installNote": "Der Installationsdialog listet jede erklärte Berechtigung, standardmäßig angehakt; eine abgehakte bleibt auf „Fragen“. Außer bei shell, das nur auf dem Gerät gilt, auf dem es erteilt wurde, gilt eine gemerkte Berechtigung auf allen Geräten des Nutzers. Bei einem Update werden nur neu erklärte Berechtigungen angezeigt."
         },
         "types": {
-          "title": "Berechtigungstypen"
+          "title": "Berechtigungsarten",
+          "intro": "Ein Eintrag nennt ein Ziel und eine Operation (action funktioniert ebenfalls). Diese Kategorien kannst du erklären:",
+          "category": "Kategorie",
+          "actions": "Operationen",
+          "target": "Ziel",
+          "note": "Auch Tools im tools-Block des Manifests werden zu Berechtigungen. Zugriff auf verschlüsselte Ordner und auf Modelle erteilt der Nutzer zur Laufzeit; beides lässt sich nie im Manifest erklären, ein Manifest mit verschlüsselten Ordnern wird abgelehnt. Kategorien, die haex-vault nicht anbietet, etwa spaces, listet der Installationsdialog als nicht unterstützt auf und speichert sie nie."
         },
         "database": {
           "title": "Datenbank-Berechtigungen",
-          "intro": "Datenbank-Berechtigungen kontrollieren den Zugriff auf Tabellen anderer Extensions. Das Ziel muss der vollständige Tabellenname im Format {publicKey}__{extensionName}__{tableName} sein:",
-          "ownTablesNote": "Extensions können ihre eigenen Tabellen innerhalb ihres Namespaces ohne Berechtigungen erstellen, lesen und ändern. Berechtigungen sind nur erforderlich, wenn auf Tabellen anderer Extensions zugegriffen wird.",
-          "accessTitle": "Zugriff auf Dependency-Tabellen"
+          "intro": "Eine Datenbank-Berechtigung gibt Zugriff auf die Tabellen einer anderen Extension. Das Ziel ist der Tabellenname in der Form publicKey__name__table oder publicKey__name__* für alle Tabellen dieser Extension. readWrite schließt read ein.",
+          "ownTablesNote": "Für deine eigenen Tabellen brauchst du keine Berechtigung. Für die Tabellen einer anderen Extension schon, und diese Extension muss installiert sein. Tabellen von haex-vault selbst sind nie erreichbar.",
+          "accessTitle": "Auf Tabellen einer anderen Extension zugreifen"
         },
         "filesystem": {
           "title": "Dateisystem-Berechtigungen",
-          "intro": "Dateisystem-Berechtigungen verwenden Glob-Patterns, um anzugeben, auf welche Dateien deine Extension zugreifen kann:",
-          "note": "Alle Dateisystemoperationen zeigen dem Benutzer native Dialoge und bieten eine zusätzliche Sicherheitsebene."
+          "intro": "Eine Dateisystem-Berechtigung nennt einen absoluten Pfad oder *. Ein Ordner umfasst alles darunter. Glob-Muster wie ** gibt es nicht.",
+          "note": "Eine Datei oder einen Ordner, die der Nutzer in einem Dialog auswählt, kannst du ohne weitere Berechtigung verwenden. Dateien des Vaults und App-Daten sind immer gesperrt. Auf Android und iOS funktionieren nur Dialog-Auswahlen."
         },
         "http": {
           "title": "HTTP-Berechtigungen",
-          "intro": "HTTP-Berechtigungen geben an, an welche URLs deine Extension Anfragen stellen kann:",
-          "patterns": "Pattern-Syntax",
-          "patternMultiple": "Matched beliebige Pfadsegmente",
-          "patternSingle": "Matched ein einzelnes Pfadsegment"
+          "intro": "Eine http-Berechtigung nennt ein Ziel und optional eine HTTP-Methode. Anfragen laufen über die Web-API; jedes Weiterleitungsziel wird erneut geprüft.",
+          "patterns": "Zielformen",
+          "patternPrefix": "am Ende einer URL: jeder Pfad, der mit dem Text davor beginnt",
+          "patternSubdomains": "am Anfang einer Domain: nur die Subdomains",
+          "patternPort": "Eine URL ohne Port umfasst nur den Standardport ihres Schemas."
         },
         "checking": {
           "title": "Berechtigungen prüfen",
-          "intro": "Vor dem Ausführen einer Operation kannst du prüfen, ob die Berechtigung erteilt wurde:"
+          "intro": "Prüfe, ob eine Berechtigung erteilt ist, bevor du eine Operation startest. Eine Prüfung meldet nur den Zustand und erteilt nie etwas:"
         },
         "requesting": {
-          "title": "Berechtigungen anfordern",
-          "intro": "Du kannst Berechtigungen zur Laufzeit anfordern, was den Benutzer auffordert:",
-          "statusTitle": "Berechtigungsstatus-Werte"
+          "title": "Abfragen zur Laufzeit",
+          "intro": "Eine Berechtigung, die du nicht erklärt hast oder die auf „Fragen“ steht, wird abgefragt, sobald eine Operation sie zum ersten Mal braucht:",
+          "prompt": "haex-vault fragt den Nutzer, ob er erlaubt oder verweigert, mit der Option, die Entscheidung zu merken.",
+          "retry": "Das SDK wartet auf die Antwort und wiederholt deinen Aufruf, dein Code braucht also keinen zusätzlichen Schritt.",
+          "denied": "Verweigert der Nutzer, wird der Aufruf mit dem Code 1002 abgelehnt; erkenne das mit isPermissionDeniedError(). Eine Verweigerung hat Vorrang vor einer Erteilung.",
+          "settings": "Gemerkte Entscheidungen lassen sich je Extension unter Einstellungen → Erweiterungen ändern oder widerrufen."
         },
         "bestPractices": {
           "title": "Best Practices",
-          "warning": "Extensions, die übermäßige Berechtigungen anfordern, können während der Marketplace-Überprüfung markiert werden."
+          "warning": "Ein Ziel * und die http-Operation * werden im Installationsdialog und in der Berechtigungsabfrage als Warnung hervorgehoben."
         }
       },
       "bestPractices": {
         "minimal": {
           "title": "Minimale Berechtigungen anfordern",
-          "description": "Fordere nur Berechtigungen an, die deine Extension tatsächlich benötigt. Benutzer installieren eher Extensions mit weniger Berechtigungsanfragen."
+          "description": "Erkläre nur Berechtigungen, die deine Extension wirklich braucht. Nutzer installieren eher Extensions mit weniger Berechtigungen."
         },
         "specific": {
-          "title": "Sei spezifisch",
-          "description": "Verwende spezifische Tabellennamen und URL-Patterns anstelle von Wildcards. Das macht das Verhalten deiner Extension vorhersehbarer und vertrauenswürdiger."
-        },
-        "explain": {
-          "title": "Erkläre warum",
-          "description": "Wenn du Berechtigungen zur Laufzeit anforderst, gib einen klaren Grund an, warum die Berechtigung benötigt wird."
+          "title": "Sei konkret",
+          "description": "Nenne genaue Tabellen, Ordner und URLs statt Platzhalter. Das macht das Verhalten deiner Extension vorhersehbarer und vertrauenswürdiger."
         },
         "graceful": {
-          "title": "Ablehnungen elegant behandeln",
-          "description": "Wenn eine Berechtigung abgelehnt wird, biete eine gute Benutzererfahrung. Zeige eine hilfreiche Nachricht und biete wenn möglich Alternativen an."
+          "title": "Verweigerungen sauber behandeln",
+          "description": "Wird eine Berechtigung verweigert, zeige eine hilfreiche Meldung und biete nach Möglichkeit Alternativen an."
         }
       }
     }

@@ -13,40 +13,50 @@
       "sections": {
         "overview": {
           "title": "Overview",
-          "intro": "In this guide, you'll create a simple extension that demonstrates the core SDK features. By the end, you'll have a working extension ready for development.",
+          "intro": "In this guide, you'll create a simple extension that demonstrates the core SDK features, run it in developer mode and package it.",
           "minutes": "minutes to complete",
           "commands": "Just a few commands"
         },
         "prerequisites": {
           "title": "Prerequisites",
           "intro": "Before you begin, make sure you have the following installed:",
-          "node": "JavaScript runtime for building extensions",
-          "vault": "Required for testing your extension",
+          "node": "A current LTS release, to build extensions",
+          "vault": "Required for testing your extension. Developer mode is available in the desktop app.",
           "download": "Download"
         },
         "createProject": {
           "title": "Create Your Project",
-          "intro": "We'll use Vite with Vue, but you can use any framework (React, Svelte, or vanilla JS).",
+          "intro": "We'll use Vite with Vue. The SDK also provides adapters for React, Svelte and Nuxt, and a client for plain JavaScript.",
           "step1": {
             "title": "Initialize Project",
-            "description": "Create a new Vite project and install the SDK:"
+            "description": "Create a new Vite project, install the SDK and run haex init:"
           },
           "step2": {
-            "title": "Configure the Plugin",
-            "description": "Update your main.ts to use the haex plugin:"
+            "title": "Add the Vite Plugin",
+            "description": "The plugin adds polyfills for browser APIs that do not work in haex-vault and enables CORS on the dev server. The base option makes asset URLs relative, because your extension is served below its own path:"
           },
           "step3": {
-            "title": "Use the SDK",
-            "description": "Replace your App.vue with this example:"
+            "title": "Connect the SDK",
+            "description": "haex init does not write name and version into manifest.json, so merge them from package.json. Then create the SDK once in its own module:"
           },
-          "note": "The haex init command creates your manifest.json, keypair, and icon files in the haextension folder."
+          "note": "haex init creates a haextension folder with manifest.json and a keypair (public.key and private.key), a haextension.config.json and the npm scripts ext:dev and ext:build. It stops if the haextension folder already exists.",
+          "step4": {
+            "title": "Use the SDK",
+            "description": "Replace your App.vue with this example. isSetupComplete becomes true once the setup hook has run:"
+          }
         },
         "runExtension": {
           "title": "Run Your Extension",
-          "intro": "Start the development server and load your extension in haex-vault:",
+          "intro": "Start the development server and load the project in haex-vault:",
           "dev": "Development Mode",
-          "loadInVault": "Open haex-vault and load your extension from the development URL (usually http://localhost:5173).",
+          "devSteps": {
+            "intro": "In haex-vault (desktop only):",
+            "enable": "Open Settings, then Extensions, and switch on Developer mode. It applies to this device only and reloads the haex-vault window.",
+            "load": "Choose Load project and pick your project folder, the one that contains haextension/manifest.json. haex-vault reads the dev server address from haextension.config.json.",
+            "confirm": "Confirm the dialog with Load. The extension runs unsigned and carries a Dev badge; its tables, permissions and storage stay on this device. Choose Unload to remove it."
+          },
           "build": "Build for Production",
+          "install": "To install the signed bundle, open Settings, then Extensions, and choose Install from file.",
           "warning": "Keep your private.key safe! Never commit it to version control."
         },
         "nextSteps": {

@@ -1,133 +1,184 @@
 {
   "docs": {
     "sync": {
-      "title": "Sync & CRDT System",
-      "subtitle": "Deep dive into how haex-vault synchronizes data across devices using Column-Level CRDTs and Hybrid Logical Clocks.",
+      "title": "Device Sync & CRDT",
+      "subtitle": "How your devices keep the vault in step without a central server: direct connections, a signed device list and column-level CRDTs.",
       "toc": {
         "overview": "Overview",
+        "devices": "Devices & Trust",
+        "linking": "Linking a Device",
         "crdtBasics": "CRDT Basics",
         "hlc": "Hybrid Logical Clocks",
-        "columnLevel": "Column-Level Sync",
-        "syncFlow": "Sync Flow",
-        "push": "Push Operation",
-        "pull": "Pull Operation",
-        "realtime": "Realtime Updates",
+        "columnLevel": "Column-Level Merging",
+        "syncFlow": "How Changes Travel",
         "softDelete": "Deletes",
-        "events": "Sync Events",
-        "eventFiltering": "Event Filtering"
+        "discovery": "Finding Each Other",
+        "offline": "Offline Behavior",
+        "scope": "What Is Not Vault Sync"
       },
       "sections": {
         "overview": {
           "title": "Sync Overview",
-          "intro": "haex-vault uses a CRDT (Conflict-free Replicated Data Type) based sync system that enables seamless offline-first operation with automatic conflict resolution.",
+          "intro": "Each device keeps a complete, encrypted copy of the vault. Linked devices exchange changes directly over authenticated, encrypted QUIC connections. No server is needed to store or sync your vault.",
           "features": {
             "offline": {
               "title": "Offline-First",
-              "description": "Work without internet. Changes sync when you're back online."
+              "description": "Read and change your data without a network. Changes sync when your devices can reach each other again."
             },
-            "realtime": {
-              "title": "Realtime Sync",
-              "description": "A shared WebSocket to haex-sync-server triggers a debounced pull whenever another device pushes."
+            "direct": {
+              "title": "Direct Sync",
+              "description": "Devices exchange changes with each other. There is no sync server in the middle."
             },
-            "e2e": {
-              "title": "E2E Encrypted",
-              "description": "Every column value is encrypted with the vault key before it leaves the device."
+            "secure": {
+              "title": "Authenticated & Encrypted",
+              "description": "Only devices on the vault's signed device list can connect, and the connection is encrypted."
             }
+          }
+        },
+        "devices": {
+          "title": "Devices & Trust",
+          "intro": "Every device of a vault holds all of its data. What differs is what a device may do with the list of devices.",
+          "main": {
+            "title": "Main device",
+            "description": "Holds the private key of the vault. Only main devices can sign the device list, so only they can add or remove devices. The first installation of a vault is a main device, and a vault can have several."
+          },
+          "linked": {
+            "title": "Linked device",
+            "description": "Reads and writes all vault data, but cannot add or remove devices."
+          },
+          "list": {
+            "title": "Signed device list",
+            "description": "The list of devices (key, role and name) is signed with the key of the vault. The valid list is the one with the highest generation, and devices accept each other only when both are on it. When a main device removes a device, the others close their connections to it at once and move to a new key generation that the removed device never receives."
+          }
+        },
+        "linking": {
+          "title": "Linking a Device",
+          "intro": "A new device joins a vault by being linked from a main device. The passphrase of the new device is never part of the process.",
+          "steps": {
+            "step1": {
+              "title": "Show the link",
+              "description": "On a main device you open the link sheet. It shows a QR code and a link text that contain a one-time code, valid for 10 minutes."
+            },
+            "step2": {
+              "title": "Scan or paste it",
+              "description": "On the new installation you scan the QR code or paste the link text. The new device finds the main device through Nostr relays and connects to it directly."
+            },
+            "step3": {
+              "title": "Prove and confirm",
+              "description": "Both devices prove that they know the code. The main device then shows the name of the new device and asks which role it gets, main or linked. No vault data has been transferred yet."
+            },
+            "step4": {
+              "title": "Transfer",
+              "description": "After you confirm, the main device sends a snapshot of the vault data over the direct connection. A device that becomes a main device also receives the private key of the vault this way. The new device creates its own vault file with its own passphrase and applies the snapshot. The main device then publishes the updated device list, and the other devices pick it up."
+            }
+          },
+          "note": {
+            "title": "Good to know",
+            "description": "Both devices must run compatible versions of haex-vault. If the transfer is interrupted before it is complete, the new device keeps nothing."
           }
         },
         "crdtBasics": {
           "title": "CRDT Fundamentals",
-          "intro": "CRDTs are data structures that can be replicated across multiple computers, modified independently, and merged without conflicts.",
+          "intro": "A CRDT (Conflict-free Replicated Data Type) lets every device change its own copy independently and merge the copies later without asking anyone. haex-vault uses the haex-crdt library for this.",
           "lww": {
             "title": "Last-Write-Wins (LWW)",
-            "description": "haex-vault uses LWW semantics with Hybrid Logical Clocks. The change with the highest HLC always wins, ensuring deterministic conflict resolution across all devices."
+            "description": "Each column of each row carries the HLC of its last write. When two devices disagree about a column, the value with the newer HLC wins on every device, so all devices end up in the same state."
           },
-          "columns": {
-            "title": "CRDT Columns",
-            "description": "Every synced table has two special columns that enable CRDT functionality:",
-            "comment": "All synced tables get these columns",
-            "auto": "added automatically",
-            "hlc": "Row-level HLC (max across all column HLCs, for efficient queries)",
-            "columnHlcs": "JSON object with HLC per column",
-            "deletesNote": "Deletes are tracked in a separate haex_deleted_rows table - there is no tombstone column."
-          }
+          "columns": "The extra columns that haex-crdt adds to every synced table are described on the Database Schema page."
         },
         "hlc": {
           "title": "Hybrid Logical Clocks",
-          "intro": "HLCs combine physical time with a stable node ID to create globally unique, monotonically increasing timestamps without requiring synchronized clocks.",
-          "format": "HLC Format: {ntp_time_hex}/{node_uuid_hex}",
-          "benefits": "Key benefits of HLCs:",
-          "benefit1": "Lexicographically sortable - can use simple string comparison",
-          "benefit2": "Globally unique - the 16-byte node ID prevents collisions",
-          "benefit3": "Causally ordered - respects happens-before relationships"
+          "intro": "A Hybrid Logical Clock (HLC) combines a physical time with the ID of the writing device. It orders changes from different devices without requiring perfectly synchronized clocks.",
+          "benefits": "Key properties:",
+          "benefit1": "Unique per device: the node part identifies the device that wrote the change.",
+          "benefit2": "Monotonic: the clock of a device moves past every timestamp it has seen, also after a restart.",
+          "benefit3": "Guarded: a change stamped more than 12 hours ahead of the receiving device's clock is refused, so a broken clock cannot drag the others far into the future."
         },
         "columnLevel": {
-          "title": "Column-Level Sync",
-          "intro": "Unlike row-level sync, haex-vault tracks changes at the column level. Concurrent edits to different columns of the same row merge automatically without data loss.",
+          "title": "Column-Level Merging",
+          "intro": "haex-vault tracks changes per column, not per row. Concurrent edits to different columns of the same row merge without losing either of them.",
           "example": {
             "title": "Conflict Resolution Example"
           },
           "important": {
-            "title": "No Data Loss",
-            "description": "With column-level tracking, two devices can edit different fields of the same record simultaneously, and both changes will be preserved."
+            "title": "Same Column, Same Time",
+            "description": "If two devices change the same column before they meet, the newer HLC wins and the other write is overwritten. Deletes follow the same rule: a row that was written after the delete marker survives."
           },
           "pkWarning": {
             "title": "Primary Keys Are NOT Tracked",
-            "description": "CRDT only tracks non-primary-key columns. If your table has a composite primary key (e.g., PRIMARY KEY (item_id, group_id)) and you update one of the PK columns, that change will NOT sync. Use a single-column PK and keep changeable fields as regular columns."
+            "description": "CRDT only tracks non-primary-key columns. If your table has a composite primary key (e.g., PRIMARY KEY (item_id, group_id)) and you change one of the key columns, that change will NOT sync. Use a single-column primary key and keep changeable fields as regular columns. Extension SQL cannot change the primary key of an existing row at all."
           },
           "hlcJson": {
             "title": "Column HLC Storage"
           }
         },
         "syncFlow": {
-          "title": "Sync Flow",
-          "intro": "The sync process has three pieces: push, pull, and a shared WebSocket that signals other devices.",
-          "push": {
-            "title": "Push Operation",
-            "description": "When you make changes locally, the sync orchestrator scans dirty tables, groups column-level changes by HLC, encrypts each value, and sends chunks (<= 2000 changes) to the server."
+          "title": "How Changes Travel",
+          "intro": "Devices do not push changes to a server. Each device remembers how far it has come for every author, tells its peers, and a peer that is behind pulls the rest.",
+          "cursors": {
+            "title": "Progress per origin device",
+            "description": "For every device that has written changes (the origin), a device stores the newest HLC it has fully applied. Connected devices exchange this progress, and a device that sees a peer ahead for any origin asks for everything after its own progress. Changes keep their original HLC when they are passed on, so a change can also reach you through a third device."
           },
-          "pull": {
-            "title": "Pull Operation",
-            "description": "Pull fetches server changes since the last HLC cursor. Each change is decrypted and applied with column-level HLC comparison; only newer values win."
-          }
-        },
-        "realtime": {
-          "title": "Realtime Updates",
-          "intro": "haex-vault opens a single shared WebSocket to haex-sync-server, authenticated with the device's DID. Incoming events are used purely as triggers - the authoritative data path is always the pull endpoint.",
-          "fallback": {
-            "title": "Fallback Polling",
-            "description": "If the WebSocket connection drops (mobile Doze mode, network changes, ...), the orchestrator falls back to periodic pulls and reconnects with exponential backoff."
+          "apply": {
+            "title": "Whole transactions",
+            "description": "Changes arrive in pages and are applied as whole transactions: columns that were written together arrive together. A device checks a transaction, applies it in one database transaction and only then advances its progress. If the connection drops halfway, it continues from the last committed progress."
           }
         },
         "softDelete": {
           "title": "Deletes",
-          "intro": "haex-vault deletes rows for real - but a BEFORE DELETE trigger logs the deleted row's table and primary keys into haex_deleted_rows so the deletion can be replicated.",
-          "why": "This means your queries don't need a `WHERE haex_tombstone = 0` filter. Rows that exist are alive; rows that were deleted are gone locally and propagate via haex_deleted_rows to other devices."
+          "intro": "haex-vault deletes rows for real. A BEFORE DELETE trigger first logs the table and the primary key of the deleted row in haex_deleted_rows, so the delete can be replicated.",
+          "why": "Your queries need no tombstone filter: rows that exist are alive. The delete log is a synced table, so a delete reaches the other devices like any other change.",
+          "resync": {
+            "title": "Retention and resync",
+            "description": "Delete markers are kept for 90 days. A device that was away for longer cannot rely on them, so it asks for a full snapshot instead of replaying changes."
+          }
         },
-        "events": {
-          "title": "Sync Events",
-          "intro": "After a successful pull, events are emitted automatically by the sync orchestrator to notify the application that data has changed. Extensions don't need to emit these events - they only need to listen and react to them.",
-          "automatic": {
-            "title": "Automatic Event Emission",
-            "description": "The sync orchestrator emits events after every successful pull. Extensions don't need to emit these events themselves - haex-vault handles it."
+        "discovery": {
+          "title": "Finding Each Other",
+          "intro": "Devices have to find each other before they can connect. For this they use Nostr relays, and for connections that cannot be made directly they can use iroh relays.",
+          "nostr": {
+            "title": "Presence through Nostr relays",
+            "description": "Each device regularly announces where it can be reached in a short-lived, encrypted message on Nostr relays, which do not store these messages. The message goes to a mailbox that only devices of the same vault can compute, and the mailbox changes every day. A device that hears a message from a device on the device list connects to it directly. The defaults are public relays, and you can change the list in the settings."
           },
-          "twoEvents": {
-            "title": "Two Event Types",
-            "internal": "For internal Pinia stores (registered via registerStoreForTables)",
-            "extensions": "For extensions via vault-sdk (use this in your extension)"
+          "nostrSees": {
+            "title": "What a Nostr relay can see",
+            "description": "It sees IP addresses and times of the connections, the size of the messages, a recipient mailbox that changes daily and a random sender per message. It does not see the identity of the vault, device keys, addresses or device names. Vault data never goes through Nostr relays."
           },
-          "filtering": {
-            "title": "Permission-Based Event Filtering",
-            "intro": "For security and privacy, sync events are filtered based on each extension's database permissions. Extensions only receive notifications about tables they have access to.",
-            "description": "When sync completes, haex-vault checks each extension's DB permissions and only includes table names that match:",
-            "wildcard": "Wildcard permission (*) - sees all tables",
-            "prefix": "Prefix match (e.g., publicKey__extName__*) - sees tables with that prefix",
-            "exact": "Exact match - sees only that specific table",
-            "privacy": "This prevents extensions from observing activity in other extensions' tables, ensuring data privacy between extensions."
+          "iroh": {
+            "title": "iroh relays",
+            "description": "When two devices cannot reach each other directly, an iroh relay forwards the encrypted connection between them. This list can be changed in the settings as well."
+          }
+        },
+        "offline": {
+          "title": "Offline Behavior",
+          "intro": "Your vault works without any network. What the network decides is only when your devices meet.",
+          "local": {
+            "title": "Local first",
+            "description": "Reading and writing always happen on the local database. A relay that cannot be reached never blocks your work."
           },
-          "usage": {
-            "title": "Handling Sync Events in Extensions",
-            "intro": "The event payload includes a list of table names that were updated (filtered to only tables your extension can access). Check if any of your tables are in the list and reload data accordingly."
+          "noMailbox": {
+            "title": "No store-and-forward",
+            "description": "No server holds changes for a device that is offline. Two devices converge when they can reach each other at the same time, or through a third device that has seen both states."
+          },
+          "android": {
+            "title": "Android: foreground only",
+            "description": "On Android, sync runs while haex-vault is in the foreground. When you open the app again, or when the network changes, it reconnects and catches up."
+          },
+          "versions": {
+            "title": "Compatible versions",
+            "description": "Two devices only sync when their app and database versions are compatible. Otherwise both show that a device needs to be updated."
+          }
+        },
+        "scope": {
+          "title": "What Is Not Vault Sync",
+          "intro": "Vault sync covers the data in the vault database. Two related features deal with files and are separate from it.",
+          "fileSync": {
+            "title": "File sync rules",
+            "description": "A sync rule keeps two folders of the file browser equal, one-way or both ways. A rule belongs to the device that created it, runs only there while the app is active and is not synced. The folders can be on this device, on another of your devices or on a storage."
+          },
+          "storages": {
+            "title": "Storage backends (S3, WebDAV, SFTP)",
+            "description": "Storages you configure hold files for the file browser, sync rules and encrypted folders, and extensions can use them with a permission. They are not used to carry vault data between your devices."
           }
         }
       }

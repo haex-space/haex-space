@@ -2,19 +2,20 @@
   "docs": {
     "sdk": {
       "title": "SDK-Übersicht",
-      "subtitle": "Vollständige Referenz für die haex-vault SDK APIs und Framework-Integrationen.",
+      "subtitle": "Referenz für die haex-vault SDK APIs und Framework-Integrationen.",
       "toc": {
         "overview": "Übersicht",
         "installation": "Installation",
         "frameworkSetup": "Framework-Einrichtung",
         "clientApi": "Client API",
         "context": "Kontext",
-        "events": "Events"
+        "events": "Events",
+        "moreApis": "Weitere APIs"
       },
       "modules": {
         "database": {
           "title": "Database API",
-          "description": "SQLite-Daten mit Migrationen und Drizzle ORM abfragen und mutieren"
+          "description": "SQLite-Daten mit Migrationen und Drizzle ORM abfragen und ändern"
         },
         "storage": {
           "title": "Storage API",
@@ -22,7 +23,7 @@
         },
         "filesystem": {
           "title": "Filesystem API",
-          "description": "Dateien über native Dialoge speichern und öffnen"
+          "description": "Dateien über Dialoge speichern und auswählen, mit Berechtigung lesen und schreiben"
         },
         "web": {
           "title": "Web API",
@@ -32,7 +33,7 @@
       "sections": {
         "overview": {
           "title": "Übersicht",
-          "intro": "Das haex-vault SDK bietet eine vollständige API zum Erstellen von Extensions. Es umfasst Datenbankzugriff, Storage, Dateisystemoperationen, Web-Anfragen und mehr."
+          "intro": "Das haex-vault SDK ({'@'}haex-space/vault-sdk, Version 6) ist der Weg, auf dem deine Extension mit haex-vault spricht: Datenbank, Storage, Dateisystem, Web-Anfragen und mehr. Extensions laufen in einer Sandbox, daher geht jeder Aufruf über haex-vault, das die Berechtigungen deiner Extension prüft."
         },
         "installation": {
           "title": "Installation",
@@ -40,7 +41,12 @@
         },
         "frameworkSetup": {
           "title": "Framework-Einrichtung",
-          "intro": "Das SDK bietet Adapter für beliebte Frameworks. Wähle unten dein Framework:",
+          "intro": "Das SDK bietet Adapter für Vue, React, Svelte und Nuxt, ein Vite-Plugin und einen Framework-unabhängigen Client. Wähle unten deine Einrichtung:",
+          "manifestTitle": "Manifest-Helper",
+          "manifestNote": "Das SDK erfährt die Identität deiner Extension aus ihrem Manifest. Das Nuxt-Modul liest es für dich; in jeder anderen Einrichtung übergibst du es dem SDK. haex init schreibt ein Manifest ohne Name und Version, daher ergänze beides aus der package.json:",
+          "hookNote": "Registriere den Setup-Hook, bevor du setupComplete() aufrufst. Die Adapter rufen es nicht für dich auf, und isSetupComplete wird erst true, nachdem der Hook gelaufen ist.",
+          "nuxtNote": "Das Nuxt-Modul liest haextension/manifest.json und package.json, stellt den Client als $haexVault bereit, injiziert Polyfills für Browser-APIs, die in eigenen Protokollen nicht funktionieren, und stellt Produktions-Builds auf relative Asset-Pfade um. Unsere eigenen Extensions nutzen es.",
+          "viteNote": "Das Vite-Plugin injiziert dieselben Polyfills (localStorage, sessionStorage, Cookies, History) und aktiviert CORS auf dem Dev-Server. Es funktioniert mit jedem Vite-basierten Framework.",
           "setup": "Einrichtung",
           "usage": "Verwendung"
         },
@@ -50,14 +56,43 @@
         },
         "context": {
           "title": "Anwendungskontext",
-          "intro": "Greife auf das aktuelle Theme, Locale und Plattform zu. Der Kontext wird automatisch aktualisiert, wenn der Benutzer Einstellungen ändert.",
+          "intro": "Greife auf das aktuelle Theme, Locale, Plattform und die Geräte-ID zu. Der Kontext wird automatisch aktualisiert, wenn der Benutzer Einstellungen ändert.",
           "themeDesc": "Aktuelles Theme: light, dark oder system",
           "localeDesc": "Aktueller Locale-Code (en, de, etc.)",
-          "platformDesc": "Betriebssystem: windows, macos, linux, ios, android"
+          "platformDesc": "Betriebssystem, zum Beispiel windows, macos, linux, ios oder android"
         },
         "events": {
           "title": "Events",
-          "intro": "Lausche auf Events von haex-vault:"
+          "intro": "Lausche mit client.on auf Events von haex-vault:"
+        },
+        "moreApis": {
+          "title": "Weitere APIs",
+          "intro": "Der Client hat mehr APIs als die mit eigener Seite. Die meisten brauchen eine Berechtigung, die du im Manifest deklarierst oder die der Benutzer zur Laufzeit erteilt.",
+          "columns": {
+            "accessor": "Zugriff",
+            "description": "Was sie tut",
+            "permission": "Berechtigung"
+          },
+          "permissions": {
+            "none": "Keine",
+            "runtime": "Vom Benutzer zur Laufzeit gewählt"
+          },
+          "rows": {
+            "passwords": "Einträge des Passwortmanagers lesen, anlegen, ändern und löschen, innerhalb der Tags, auf die du zugreifen darfst",
+            "contacts": "Das Adressbuch lesen (nur lesend)",
+            "mail": "Mails über IMAP und SMTP lesen und senden, Postfächer auf neue Mails überwachen",
+            "shell": "Terminal-Sitzungen (nur Desktop)",
+            "remoteStorage": "Objekte in den entfernten Speichern des Benutzers hochladen, herunterladen und auflisten",
+            "encryptedFolders": "Verschlüsselte Ordner lesen und schreiben; haex-vault ver- und entschlüsselt",
+            "models": "Aufträge auf Sprach- und Bildmodellen ausführen, die der Benutzer für deine Extension freigegeben hat",
+            "peers": "Kanäle zu deiner Extension in anderen Vaults, zum Beispiel für Multiplayer-Spiele",
+            "tools": "Dem Agenten von haex-vault Werkzeuge anbieten; im Manifest deklariert",
+            "openers": "Eine Art von Link übernehmen, zum Beispiel das Schreiben einer E-Mail aus einem mailto-Link",
+            "notifications": "Benachrichtigungen anzeigen und schließen",
+            "header": "Steuerelemente im Header des Fensters deiner Extension",
+            "tab": "Die Aufmerksamkeit des Benutzers auf den Tab deiner Extension lenken",
+            "dialog": "Bestätigungsdialoge, die haex-vault zeichnet; window.confirm funktioniert in der Sandbox nicht"
+          }
         }
       }
     }

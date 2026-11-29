@@ -1,13 +1,14 @@
 ```
-Device A: UPDATE passwords SET title = 'Gmail' WHERE id = 'abc'
-         (haex_column_hlcs.title = 7B7E2C800000000/<nodeA>)
+Device A: UPDATE notes SET title = 'Groceries' WHERE id = 'abc'
+          (column HLC of title = 7688412039106381824/<node A>)
 
-Device B: UPDATE passwords SET password = 'newpass' WHERE id = 'abc'
-         (haex_column_hlcs.password = 7B7E2C9E10000000/<nodeB>)
+Device B: UPDATE notes SET body = 'Milk, eggs' WHERE id = 'abc'
+          (column HLC of body  = 7688412061581208576/<node B>)
 
-Result after sync (column-level last-write-wins by HLC):
-- title    = 'Gmail'    (kept from Device A)
-- password = 'newpass'  (kept from Device B)
+Result on both devices after they met (newer HLC wins per column):
+- title = 'Groceries'   (from device A)
+- body  = 'Milk, eggs'  (from device B)
 
-Both changes are preserved.
+If both had changed the same column, the write with the newer HLC would
+win and the other one would be overwritten.
 ```

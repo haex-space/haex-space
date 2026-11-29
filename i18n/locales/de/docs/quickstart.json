@@ -13,40 +13,50 @@
       "sections": {
         "overview": {
           "title": "Übersicht",
-          "intro": "In dieser Anleitung erstellst du eine einfache Extension, die die wichtigsten SDK-Funktionen demonstriert. Am Ende hast du eine funktionsfähige Extension, die zur Entwicklung bereit ist.",
+          "intro": "In dieser Anleitung erstellst du eine einfache Extension, die die wichtigsten SDK-Funktionen demonstriert, führst sie im Entwicklermodus aus und packst sie.",
           "minutes": "Minuten bis zur Fertigstellung",
           "commands": "Nur wenige Befehle"
         },
         "prerequisites": {
           "title": "Voraussetzungen",
           "intro": "Stelle vor dem Start sicher, dass Folgendes installiert ist:",
-          "node": "JavaScript-Runtime zum Erstellen von Extensions",
-          "vault": "Zum Testen deiner Extension erforderlich",
+          "node": "Eine aktuelle LTS-Version, zum Erstellen von Extensions",
+          "vault": "Zum Testen deiner Extension erforderlich. Der Entwicklermodus ist in der Desktop-App verfügbar.",
           "download": "Download"
         },
         "createProject": {
           "title": "Projekt erstellen",
-          "intro": "Wir verwenden Vite mit Vue, aber du kannst jedes Framework nutzen (React, Svelte oder Vanilla JS).",
+          "intro": "Wir verwenden Vite mit Vue. Das SDK bietet außerdem Adapter für React, Svelte und Nuxt sowie einen Client für reines JavaScript.",
           "step1": {
             "title": "Projekt initialisieren",
-            "description": "Erstelle ein neues Vite-Projekt und installiere das SDK:"
+            "description": "Erstelle ein neues Vite-Projekt, installiere das SDK und führe haex init aus:"
           },
           "step2": {
-            "title": "Plugin konfigurieren",
-            "description": "Aktualisiere deine main.ts, um das haex-Plugin zu verwenden:"
+            "title": "Vite-Plugin hinzufügen",
+            "description": "Das Plugin ergänzt Polyfills für Browser-APIs, die in haex-vault nicht funktionieren, und aktiviert CORS auf dem Dev-Server. Die Option base macht Asset-URLs relativ, weil deine Extension unter ihrem eigenen Pfad ausgeliefert wird:"
           },
           "step3": {
-            "title": "SDK verwenden",
-            "description": "Ersetze deine App.vue mit diesem Beispiel:"
+            "title": "SDK verbinden",
+            "description": "haex init schreibt Name und Version nicht in die manifest.json, ergänze sie daher aus der package.json. Erstelle das SDK dann einmal in einem eigenen Modul:"
           },
-          "note": "Der haex init Befehl erstellt deine manifest.json, Schlüsselpaar und Icon-Dateien im haextension-Ordner."
+          "note": "haex init erstellt einen haextension-Ordner mit manifest.json und einem Schlüsselpaar (public.key und private.key), eine haextension.config.json und die npm-Skripte ext:dev und ext:build. Es bricht ab, wenn der haextension-Ordner schon existiert.",
+          "step4": {
+            "title": "SDK verwenden",
+            "description": "Ersetze deine App.vue mit diesem Beispiel. isSetupComplete wird true, sobald der Setup-Hook gelaufen ist:"
+          }
         },
         "runExtension": {
           "title": "Extension ausführen",
-          "intro": "Starte den Entwicklungsserver und lade deine Extension in haex-vault:",
+          "intro": "Starte den Entwicklungsserver und lade das Projekt in haex-vault:",
           "dev": "Entwicklungsmodus",
-          "loadInVault": "Öffne haex-vault und lade deine Extension von der Entwicklungs-URL (normalerweise http://localhost:5173).",
+          "devSteps": {
+            "intro": "In haex-vault (nur Desktop):",
+            "enable": "Öffne Einstellungen, dann Erweiterungen, und schalte den Entwicklermodus ein. Er gilt nur für dieses Gerät und lädt das haex-vault-Fenster neu.",
+            "load": "Wähle Projekt laden und such deinen Projektordner aus, den mit haextension/manifest.json. haex-vault liest die Adresse des Dev-Servers aus der haextension.config.json.",
+            "confirm": "Bestätige den Dialog mit Laden. Die Extension läuft unsigniert und trägt ein Dev-Badge; ihre Tabellen, Berechtigungen und ihr Storage bleiben auf diesem Gerät. Mit Entladen entfernst du sie wieder."
+          },
           "build": "Für Produktion bauen",
+          "install": "Um das signierte Bundle zu installieren, öffne Einstellungen, dann Erweiterungen, und wähle Aus Datei installieren.",
           "warning": "Bewahre deinen private.key sicher auf! Committe ihn niemals zur Versionskontrolle."
         },
         "nextSteps": {

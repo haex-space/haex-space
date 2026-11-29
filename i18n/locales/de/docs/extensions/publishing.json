@@ -1,101 +1,102 @@
 {
   "docs": {
     "publishing": {
-      "title": "Veröffentlichung",
-      "subtitle": "Signiere, paketiere und veröffentliche deine Extension im haex.space Marketplace.",
+      "title": "Veröffentlichen",
+      "subtitle": "Signiere, paketiere und veröffentliche deine Extension auf haex.space.",
       "toc": {
         "overview": "Übersicht",
-        "signing": "Signierung",
+        "signing": "Signieren",
         "building": "Bauen",
-        "packaging": "Paketierung",
-        "submitting": "Einreichen",
+        "packaging": "Paketieren",
+        "submitting": "Auf haex.space veröffentlichen",
         "updates": "Updates"
       },
       "steps": {
         "test": {
           "title": "Gründlich testen",
-          "description": "Auf allen Zielplattformen testen und Berechtigungen verifizieren"
+          "description": "Teste auf allen Zielplattformen und prüfe die Berechtigungen"
         },
-        "prepare": {
-          "title": "Assets vorbereiten",
-          "description": "Screenshots, Icon und Beschreibung erstellen"
+        "sign": {
+          "title": "Signieren",
+          "description": "Baue deine Extension und paketiere sie in eine signierte .xt-Datei"
         },
-        "submit": {
-          "title": "Einreichen",
-          "description": "Deine .xt Datei im Marketplace hochladen"
+        "upload": {
+          "title": "Hochladen",
+          "description": "Lade die .xt-Datei im Entwicklerbereich von haex.space hoch"
         },
-        "review": {
-          "title": "Review",
-          "description": "Auf Sicherheits- und Qualitätsprüfung warten (2-3 Tage)"
+        "update": {
+          "title": "Aktualisieren",
+          "description": "Veröffentliche neue Versionen, die mit demselben Schlüssel signiert sind"
         }
       },
       "sections": {
         "overview": {
           "title": "Übersicht",
-          "intro": "Die Veröffentlichung deiner Extension im Marketplace umfasst das Signieren mit deinem Private Key, das Paketieren in eine .xt Datei und das Einreichen zur Überprüfung."
+          "intro": "Zum Veröffentlichen signierst du deine Build-Ausgabe mit deinem Private Key und erhältst ein .xt-Bundle. Das Bundle kannst du auf haex.space hochladen oder die Datei an andere weitergeben."
         },
         "signing": {
           "title": "Kryptographische Signierung",
-          "intro": "Jede Extension muss mit einem Ed25519-Schlüsselpaar signiert werden. Dies stellt sicher, dass Benutzer verifizieren können, dass die Extension von dir stammt und nicht manipuliert wurde.",
+          "intro": "Jedes Extension-Bundle wird mit einem Ed25519-Schlüsselpaar signiert. haex-vault prüft die Signatur vor der Installation der Extension und vor jedem Start, sodass Nutzer wissen, dass die Dateien von dir stammen und unverändert sind.",
           "keygen": "Schlüsselpaar generieren",
-          "keygenDesc": "Falls noch nicht geschehen, generiere ein Schlüsselpaar:",
+          "keygenDesc": "haex init hat bereits ein Schlüsselpaar erstellt. Falls du ein weiteres brauchst:",
           "protect": "Deinen Private Key schützen",
           "warning": {
             "title": "Kritisch",
-            "description": "Committe niemals private.key zur Versionskontrolle. Wenn du diesen Schlüssel verlierst, kannst du deine Extension nicht aktualisieren und musst als neue Extension mit einer anderen Identität veröffentlichen."
+            "description": "Committe private.key niemals in die Versionskontrolle. Wenn du diesen Schlüssel verlierst, kannst du keine Updates veröffentlichen: Eine Extension wird über ihren Public Key und ihren Namen identifiziert, ein neuer Schlüssel bedeutet also eine neue Extension."
           },
           "about": {
-            "title": "Über Ed25519",
-            "algorithm": "Algorithmus: Ed25519 (elliptische Kurve)",
-            "publicKey": "Public Key: 64 Hex-Zeichen (im Manifest enthalten)",
-            "privateKey": "Private Key: 256 Hex-Zeichen (geheim halten!)",
-            "signature": "Signatur: 128 Hex-Zeichen (wird beim Signieren hinzugefügt)"
+            "title": "Über die Schlüssel",
+            "algorithm": "Algorithmus: Ed25519",
+            "publicKey": "Public Key: 64 Hex-Zeichen (publicKey im Manifest)",
+            "privateKey": "Private Key: PKCS#8, 96 Hex-Zeichen (geheim halten!)",
+            "signature": "Signatur: 128 Hex-Zeichen, gespeichert in haextension/signature.json"
           }
         },
         "building": {
           "title": "Bauen",
-          "intro": "Baue deine Extension für die Produktion und signiere sie:",
+          "intro": "Baue deine Extension für die Produktion und signiere die Build-Ausgabe:",
           "npm": "NPM-Skripte",
-          "npmDesc": "Füge praktische Skripte zu deiner package.json hinzu:"
+          "npmDesc": "haex init fügt deiner package.json Skripte wie diese hinzu:"
         },
         "packaging": {
           "title": "Paketinhalt",
-          "intro": "Der Signierungsprozess erstellt eine .xt Datei (ZIP-Archiv) mit:",
+          "intro": "haex sign erstellt eine .xt-Datei, ein ZIP-Archiv mit höchstens 64 MiB. haex verify prüft sie so, wie es haex-vault tut:",
           "contents": "Paketinhalt",
-          "note": "Der private.key ist niemals im Paket enthalten."
+          "note": "private.key, public.key und haextension.config.json gelangen nie in ein Bundle, und haex-vault lehnt ein Bundle ab, das sie enthält. Wenn du nach dem Signieren eine Datei änderst, hinzufügst, umbenennst oder entfernst, wird die Signatur ungültig."
         },
         "submitting": {
-          "title": "Im Marketplace einreichen",
-          "intro": "Folge diesen Schritten, um deine Extension einzureichen:",
+          "title": "Auf haex.space veröffentlichen",
+          "intro": "Gehe im Entwicklerbereich von haex.space so vor:",
           "step1": {
             "title": "Entwicklerkonto erstellen",
-            "description": "Registriere dich oder melde dich an unter haex.space/developers"
+            "description": "Registriere dich oder melde dich an unter haex.space/developer und erstelle ein Publisher-Profil."
           },
           "step2": {
-            "title": "Dein Listing vorbereiten",
-            "description": "Schreibe eine überzeugende Beschreibung, erstelle Screenshots und bereite dein Icon vor (256x256 PNG empfohlen)"
+            "title": "Manifest vorbereiten",
+            "description": "Der Upload liest Name, Beschreibung und Icon aus dem Manifest in deinem Bundle. Trage Beschreibung und Icon also dort ein."
           },
           "step3": {
-            "title": "Extension hochladen",
-            "description": "Lade deine .xt Datei hoch und fülle die Listing-Details aus"
+            "title": "Bundle hochladen",
+            "description": "Lege im Entwicklerbereich eine neue Extension an und lade deine signierte .xt-Datei hoch."
           },
           "step4": {
-            "title": "Zur Überprüfung einreichen",
-            "description": "Reiche ein und warte auf unsere Sicherheitsüberprüfung (typischerweise 2-3 Werktage)"
+            "title": "Neue Versionen hochladen",
+            "description": "Eine neue Version braucht denselben Publisher-Key wie die Extension und eine höhere Versionsnummer."
           },
           "checklist": {
-            "title": "Checkliste vor dem Einreichen",
+            "title": "Checkliste vor dem Veröffentlichen",
             "item1": "Extension auf allen Zielplattformen getestet",
-            "item2": "Alle Berechtigungen sind notwendig und dokumentiert",
-            "item3": "Icon und Screenshots sind hochwertig",
+            "item2": "Alle erklärten Berechtigungen sind notwendig",
+            "item3": "Icon ist ein PNG-, JPEG- oder WebP-Bild",
             "item4": "Beschreibung ist klar und genau",
             "item5": "Private Key ist sicher gesichert"
-          }
+          },
+          "alternatives": "Du musst nicht veröffentlichen, um ein Bundle zu nutzen: Installiere die .xt-Datei in haex-vault unter Einstellungen → Erweiterungen → Aus Datei installieren. haex-vault kann außerdem jeden anderen Marketplace nutzen, der dem offenen Marketplace-Protokoll folgt, auch einen, den du selbst betreibst."
         },
         "updates": {
           "title": "Updates veröffentlichen",
-          "intro": "Um deine Extension zu aktualisieren, erhöhe die Version in manifest.json und signiere erneut:",
-          "warning": "Du musst denselben Private Key verwenden, der die ursprüngliche Extension signiert hat. Benutzer erhalten nur Updates vom selben Publisher."
+          "intro": "Um ein Update zu veröffentlichen, erhöhe die Version (in der manifest.json, wenn sie dort steht, sonst in der package.json) und signiere erneut:",
+          "warning": "Signiere mit demselben Private Key. Eine Extension wird über ihren Public Key und ihren Namen identifiziert; ein mit einem anderen Schlüssel signiertes Bundle ist eine andere Extension."
         }
       }
     }

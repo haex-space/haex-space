@@ -1,18 +1,17 @@
 ```sql
 -- haex-vault does NOT add a tombstone column to your tables.
--- Instead, a BEFORE DELETE trigger logs deletions to a
--- dedicated table so they can be synced like any other change.
+DELETE FROM notes WHERE id = 'abc-123';
 
-DELETE FROM haex_passwords WHERE id = 'abc-123';
+-- A BEFORE DELETE trigger records the delete in haex_deleted_rows first.
+-- That table is synced, so the delete travels like any other change:
+--   table_name        = 'notes'
+--   row_pks           = '{"id":"abc-123"}'
+--   haex_hlc_no_sync  = '<current HLC>'
 
--- The trigger writes a row into haex_deleted_rows:
---   table_name  = 'haex_passwords'
---   row_pks     = '{"id":"abc-123"}'
---   haex_hlc    = '<current HLC>'
+-- Rows that exist are alive: no "WHERE deleted = 0" filter is needed.
+-- A device that receives the marker deletes the row, unless the row has a
+-- newer HLC than the marker (it was written after the delete).
 
--- Active rows are simply rows that still exist in their
--- original table. No `WHERE haex_tombstone = 0` filter is needed.
-
--- An age-based cleanup job prunes haex_deleted_rows
--- entries whose haex_hlc is older than the retention window.
+-- Markers older than 90 days are removed. A device that was away for longer
+-- takes a full snapshot instead of replaying changes.
 ```

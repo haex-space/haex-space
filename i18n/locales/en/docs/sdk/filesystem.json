@@ -2,38 +2,44 @@
   "docs": {
     "sdkFilesystem": {
       "title": "Filesystem API",
-      "subtitle": "Save and open files through native system dialogs.",
+      "subtitle": "Save and pick files through dialogs, and read and write files with permission.",
       "toc": {
         "overview": "Overview",
         "saveFile": "Save File",
-        "openFile": "Open File",
-        "showImage": "Show Image",
+        "openFile": "Pick Files and Folders",
+        "directAccess": "Direct Access",
+        "showImage": "Viewers",
         "types": "Types"
       },
       "sections": {
         "overview": {
           "title": "Overview",
-          "intro": "The Filesystem API allows your extension to save and open files through native system dialogs. All operations require user interaction, ensuring security and transparency.",
-          "note": "All filesystem operations show native dialogs to the user. There is no silent file access."
+          "intro": "The Filesystem API has three parts: dialogs in which the user chooses a file or folder, direct access by absolute path, and helpers that show data in the system viewer.",
+          "note": "Direct access (readFile, writeFile, readDir and the like) needs the filesystem permission, read or readWrite, for the target path. A path that the user picked in a dialog can be used by your page without another prompt. Files of haex-vault itself are always blocked. On Android and iOS only paths from dialogs work."
         },
         "saveFile": {
           "title": "Save File",
-          "intro": "Save data to a file using the native save dialog:",
+          "intro": "Save data through the save dialog. The result is null if the user cancels:",
           "text": "Save Text File",
           "json": "Save JSON File",
           "binary": "Save Binary Data"
         },
         "openFile": {
-          "title": "Open File",
-          "intro": "Open files using the native file picker:",
-          "single": "Open Single File",
-          "multiple": "Open Multiple Files",
-          "json": "Open and Parse JSON"
+          "title": "Pick Files and Folders",
+          "intro": "Let the user pick files or folders. The dialogs return paths, and you read the content with readFile:",
+          "single": "Pick a File",
+          "multiple": "Pick Multiple Files",
+          "json": "Pick and Parse JSON",
+          "folder": "Pick a Folder"
+        },
+        "directAccess": {
+          "title": "Direct Access",
+          "intro": "With the filesystem permission your extension works with files by absolute path. knownPaths returns well-known folders such as documents and downloads:"
         },
         "showImage": {
-          "title": "Image Picker",
-          "intro": "Open an image picker with optional resizing:",
-          "note": "No permissions are required for showImageAsync since it uses a system dialog."
+          "title": "Viewers",
+          "intro": "Two helpers show data to the user: showImageAsync displays an image from a data URL, and openFileAsync opens data in the system's default viewer for its file type:",
+          "note": "openFileAsync only opens documents, images and media files."
         },
         "types": {
           "title": "Type Definitions",

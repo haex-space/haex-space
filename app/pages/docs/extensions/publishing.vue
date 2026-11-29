@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Rocket, Key, Package, Upload, CheckCircle, Shield, FileArchive, Terminal } from 'lucide-vue-next'
+import { Rocket, Key, Package, Upload, CheckCircle, FileArchive, Terminal } from 'lucide-vue-next'
 
 definePageMeta({
   layout: 'docs'
@@ -19,11 +19,11 @@ tableOfContents.value = [
 ]
 
 const code = {
-  keygen: `# Generate a new keypair
+  keygen: `# haex init already created a keypair. To generate another one:
 npx haex keygen -o ./haextension
 
 # This creates:
-# - haextension/public.key   (share this)
+# - haextension/public.key   (copy it into "publicKey" in manifest.json)
 # - haextension/private.key  (keep secret!)`,
 
   gitignore: `# Add to .gitignore
@@ -32,41 +32,30 @@ haextension/private.key`,
   buildAndSign: `# Build your extension (e.g., with Vite)
 npm run build
 
-# Sign + package the build output
-npx haex sign ./dist -k ./haextension/private.key
+# Sign and package the build output (run from the project root)
+npx haex sign dist -k haextension/private.key
 
-# Output:  my-extension-1.0.0.xt`,
+# Output: my-extension-1.0.0.xt`,
 
   packageJson: `{
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "ext:sign": "haex sign dist -k ./haextension/private.key",
-    "ext:build": "npm run build && npm run ext:sign"
+    "ext:dev": "vite",
+    "ext:build": "vite build && haex sign dist -k ./haextension/private.key"
   }
 }`,
 
-  signOutput: `$ npx haex sign ./dist -k ./haextension/private.key
+  signOutput: `$ npx haex sign dist -k haextension/private.key
+✓ Adding migrations from src/database/migrations as database/migrations
+✓ Extension packaged: my-extension-1.0.0.xt (42 files)
 
-✓ Reading manifest from ./dist/haextension/manifest.json
-✓ Loading private key
-✓ Deriving public key
-✓ Creating content hash
-✓ Signing extension
-✓ Packaging extension
+✓ Extension signed and packaged: my-extension-1.0.0.xt
 
-Success! Created my-extension-1.0.0.xt
-
-Extension Details:
-  Name: my-extension
-  Version: 1.0.0
-  Public Key: a1b2c3d4e5f6...
-  Signature: 7a8b9c0d1e2f...`,
+$ npx haex verify my-extension-1.0.0.xt
+valid: my-extension 1.0.0, 41 files, key <publicKey>`,
 
   manifestVersion: `{
   "name": "my-extension",
-  "version": "1.1.0",  // Increment version for updates
-  ...
+  "version": "1.1.0"
 }`
 }
 
@@ -77,21 +66,25 @@ const publishingSteps = computed(() => [
     description: t('docs.publishing.steps.test.description')
   },
   {
-    icon: FileArchive,
-    title: t('docs.publishing.steps.prepare.title'),
-    description: t('docs.publishing.steps.prepare.description')
+    icon: Key,
+    title: t('docs.publishing.steps.sign.title'),
+    description: t('docs.publishing.steps.sign.description')
   },
   {
     icon: Upload,
-    title: t('docs.publishing.steps.submit.title'),
-    description: t('docs.publishing.steps.submit.description')
+    title: t('docs.publishing.steps.upload.title'),
+    description: t('docs.publishing.steps.upload.description')
   },
   {
-    icon: Shield,
-    title: t('docs.publishing.steps.review.title'),
-    description: t('docs.publishing.steps.review.description')
+    icon: Rocket,
+    title: t('docs.publishing.steps.update.title'),
+    description: t('docs.publishing.steps.update.description')
   }
 ])
+
+const aboutItems = ['algorithm', 'publicKey', 'privateKey', 'signature']
+const checklistItems = ['item1', 'item2', 'item3', 'item4', 'item5']
+const submitSteps = ['step1', 'step2', 'step3', 'step4']
 </script>
 
 <template>
@@ -149,10 +142,7 @@ const publishingSteps = computed(() => [
       <div class="mt-6 p-4 bg-muted rounded-lg">
         <h4 class="font-medium mb-2">{{ t('docs.publishing.sections.signing.about.title') }}</h4>
         <ul class="text-sm text-muted-foreground space-y-2">
-          <li>{{ t('docs.publishing.sections.signing.about.algorithm') }}</li>
-          <li>{{ t('docs.publishing.sections.signing.about.publicKey') }}</li>
-          <li>{{ t('docs.publishing.sections.signing.about.privateKey') }}</li>
-          <li>{{ t('docs.publishing.sections.signing.about.signature') }}</li>
+          <li v-for="item in aboutItems" :key="item">{{ t(`docs.publishing.sections.signing.about.${item}`) }}</li>
         </ul>
       </div>
     </DocsSection>
@@ -182,11 +172,12 @@ const publishingSteps = computed(() => [
             <span>my-extension-1.0.0.xt</span>
             <span class="text-muted-foreground text-xs">(zip archive)</span>
           </li>
-          <li class="pl-6 text-muted-foreground">├── index.html</li>
-          <li class="pl-6 text-muted-foreground">├── assets/</li>
+          <li class="pl-6 text-muted-foreground">├── index.html, assets/ ...</li>
+          <li class="pl-6 text-muted-foreground">├── database/migrations/ ...</li>
           <li class="pl-6 text-muted-foreground">└── haextension/</li>
-          <li class="pl-12 text-muted-foreground">├── manifest.json <span class="text-green-500">(signed)</span></li>
-          <li class="pl-12 text-muted-foreground">└── public.key</li>
+          <li class="pl-12 text-muted-foreground">├── manifest.json</li>
+          <li class="pl-12 text-muted-foreground">├── signature.json</li>
+          <li class="pl-12 text-muted-foreground">└── icon.png</li>
         </ul>
       </div>
 
@@ -200,48 +191,24 @@ const publishingSteps = computed(() => [
       <p class="text-muted-foreground mb-6">{{ t('docs.publishing.sections.submitting.intro') }}</p>
 
       <div class="space-y-4">
-        <DocsStep :number="1" :title="t('docs.publishing.sections.submitting.step1.title')">
-          <p class="text-sm text-muted-foreground">{{ t('docs.publishing.sections.submitting.step1.description') }}</p>
-        </DocsStep>
-
-        <DocsStep :number="2" :title="t('docs.publishing.sections.submitting.step2.title')">
-          <p class="text-sm text-muted-foreground">{{ t('docs.publishing.sections.submitting.step2.description') }}</p>
-        </DocsStep>
-
-        <DocsStep :number="3" :title="t('docs.publishing.sections.submitting.step3.title')">
-          <p class="text-sm text-muted-foreground">{{ t('docs.publishing.sections.submitting.step3.description') }}</p>
-        </DocsStep>
-
-        <DocsStep :number="4" :title="t('docs.publishing.sections.submitting.step4.title')">
-          <p class="text-sm text-muted-foreground">{{ t('docs.publishing.sections.submitting.step4.description') }}</p>
+        <DocsStep v-for="(step, index) in submitSteps" :key="step" :number="index + 1" :title="t(`docs.publishing.sections.submitting.${step}.title`)">
+          <p class="text-sm text-muted-foreground">{{ t(`docs.publishing.sections.submitting.${step}.description`) }}</p>
         </DocsStep>
       </div>
 
       <div class="mt-8 p-6 bg-primary/5 border border-primary/20 rounded-lg">
         <h4 class="font-semibold mb-2">{{ t('docs.publishing.sections.submitting.checklist.title') }}</h4>
         <ul class="text-sm space-y-2">
-          <li class="flex items-center gap-2">
+          <li v-for="item in checklistItems" :key="item" class="flex items-center gap-2">
             <CheckCircle class="w-4 h-4 text-green-500" />
-            {{ t('docs.publishing.sections.submitting.checklist.item1') }}
-          </li>
-          <li class="flex items-center gap-2">
-            <CheckCircle class="w-4 h-4 text-green-500" />
-            {{ t('docs.publishing.sections.submitting.checklist.item2') }}
-          </li>
-          <li class="flex items-center gap-2">
-            <CheckCircle class="w-4 h-4 text-green-500" />
-            {{ t('docs.publishing.sections.submitting.checklist.item3') }}
-          </li>
-          <li class="flex items-center gap-2">
-            <CheckCircle class="w-4 h-4 text-green-500" />
-            {{ t('docs.publishing.sections.submitting.checklist.item4') }}
-          </li>
-          <li class="flex items-center gap-2">
-            <CheckCircle class="w-4 h-4 text-green-500" />
-            {{ t('docs.publishing.sections.submitting.checklist.item5') }}
+            {{ t(`docs.publishing.sections.submitting.checklist.${item}`) }}
           </li>
         </ul>
       </div>
+
+      <DocsAlert type="info" class="mt-6">
+        {{ t('docs.publishing.sections.submitting.alternatives') }}
+      </DocsAlert>
     </DocsSection>
 
     <!-- Updates -->

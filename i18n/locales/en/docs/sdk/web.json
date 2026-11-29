@@ -15,13 +15,14 @@
         "overview": {
           "title": "Overview",
           "intro": "The Web API allows your extension to make HTTP requests to external APIs and open URLs in the user's browser.",
-          "warning": "All URLs must be declared in your manifest permissions. Requests to undeclared URLs will fail."
+          "warning": "Requests need a web permission for the target. Targets that are not declared in the manifest make haex-vault ask the user; if the user denies, the call is rejected."
         },
         "fetch": {
           "title": "Making Requests",
-          "intro": "The fetchAsync method provides full control over HTTP requests:",
+          "intro": "The fetchAsync method provides full control over HTTP requests. The response body is an ArrayBuffer:",
           "basic": "Basic Request",
-          "headers": "Request with Headers"
+          "headers": "Request with Headers",
+          "limits": "Only http and https URLs work. haex-vault follows at most 10 redirects and checks each target against your permissions. It drops the Authorization and Cookie headers when a redirect leaves the origin, and it sets headers such as Host and Content-Length itself."
         },
         "convenienceMethods": {
           "title": "Convenience Methods",
@@ -33,7 +34,7 @@
         },
         "permissions": {
           "title": "HTTP Permissions",
-          "intro": "All URLs must be declared in your manifest. Check permissions before making requests:",
+          "intro": "A web permission has a target and an action, which is an HTTP method or * for every method; the manifest category is http or web. A target is *, a domain such as example.org (including subdomains), *.example.org (subdomains only), or a URL pattern such as https://api.example.com/* with a single * at the end of the path. Without an action, every method is allowed:",
           "note": "For detailed permission information, see the",
           "learnMore": "Permissions Guide"
         },

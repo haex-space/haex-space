@@ -1,19 +1,26 @@
 ```typescript
-// showImageAsync(options: ShowImageOptions): Promise<ShowImageResult>
-// Opens an image picker and returns the selected image
+// showImageAsync(options: { dataUrl: string }): Promise<{ success: boolean }>
+// Shows an image, given as a data URL
 
-const result = await client.filesystem.showImageAsync({
-  maxWidth: 800,
-  maxHeight: 600,
-  quality: 0.8  // JPEG quality (0-1)
+const bytes = await client.filesystem.readFile(imagePath)
+
+const dataUrl = await new Promise<string>((resolve) => {
+  const reader = new FileReader()
+  reader.onload = () => resolve(reader.result as string)
+  reader.readAsDataURL(new Blob([bytes], { type: 'image/png' }))
 })
 
-if (result.data) {
-  // Use the image data
-  const blob = new Blob([result.data], { type: result.mimeType })
-  const url = URL.createObjectURL(blob)
+await client.filesystem.showImageAsync({ dataUrl })
+```
 
-  // Display in img element
-  imageElement.src = url
-}
+```typescript
+// openFileAsync(data: Uint8Array, options: { fileName: string; mimeType?: string }): Promise<{ success: boolean }>
+// Opens the data in the system's default viewer
+
+const pdf = await client.filesystem.readFile(pdfPath)
+
+await client.filesystem.openFileAsync(pdf, {
+  fileName: 'report.pdf',
+  mimeType: 'application/pdf'
+})
 ```

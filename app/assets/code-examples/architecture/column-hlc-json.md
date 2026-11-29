@@ -1,12 +1,10 @@
 ```json
-// haex_column_hlcs JSON structure
+// haex_column_hlcs_no_sync of one row: the HLC of the last write to each column
 {
-  "id":       "7B7E2C800000000/8a4e23f76b0a4d9faabbccddeeff0011",
-  "title":    "7B7E2C850000000/8a4e23f76b0a4d9faabbccddeeff0011",
-  "username": "7B7E2C870000000/c44d11a4d772490e8d61dbf1b22933ee",
-  "password": "7B7E2C9E10000000/c44d11a4d772490e8d61dbf1b22933ee"
+  "title": "7688412039106381824/1100ffeeddccbbaa9f4d0a6bf7234e8a",
+  "body":  "7688412061581208576/ee3329b2f1db618d0e4972d7a4114dc4"
 }
 
-// haex_hlc = max(all column HLCs)
-// = "7B7E2C9E10000000/c44d11a4d772490e8d61dbf1b22933ee"
+// Primary key columns are not listed, they are never tracked.
+// haex_hlc_no_sync holds the HLC of the transaction that last wrote the row.
 ```

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderOpen, Save, FileUp, Image, Code } from 'lucide-vue-next'
+import { FolderOpen, Save, FileUp, Image, Code, HardDrive } from 'lucide-vue-next'
 
 definePageMeta({
   layout: 'docs'
@@ -13,6 +13,7 @@ tableOfContents.value = [
   { id: 'overview', title: t('docs.sdkFilesystem.toc.overview'), level: 2 },
   { id: 'save-file', title: t('docs.sdkFilesystem.toc.saveFile'), level: 2 },
   { id: 'open-file', title: t('docs.sdkFilesystem.toc.openFile'), level: 2 },
+  { id: 'direct-access', title: t('docs.sdkFilesystem.toc.directAccess'), level: 2 },
   { id: 'show-image', title: t('docs.sdkFilesystem.toc.showImage'), level: 2 },
   { id: 'types', title: t('docs.sdkFilesystem.toc.types'), level: 2 },
 ]
@@ -57,7 +58,7 @@ tableOfContents.value = [
       <DocsCodeBlock path="/sdk/filesystem-save-binary" />
     </DocsSection>
 
-    <!-- Open File -->
+    <!-- Pick files and folders -->
     <DocsSection id="open-file" :title="t('docs.sdkFilesystem.sections.openFile.title')" :icon="FileUp">
       <p class="text-muted-foreground mb-6">{{ t('docs.sdkFilesystem.sections.openFile.intro') }}</p>
 
@@ -68,10 +69,19 @@ tableOfContents.value = [
       <DocsCodeBlock path="/sdk/filesystem-open-multiple" class="mb-6" />
 
       <h3 class="font-semibold mb-3">{{ t('docs.sdkFilesystem.sections.openFile.json') }}</h3>
-      <DocsCodeBlock path="/sdk/filesystem-open-json" />
+      <DocsCodeBlock path="/sdk/filesystem-open-json" class="mb-6" />
+
+      <h3 class="font-semibold mb-3">{{ t('docs.sdkFilesystem.sections.openFile.folder') }}</h3>
+      <DocsCodeBlock path="/sdk/filesystem-select-folder" />
     </DocsSection>
 
-    <!-- Show Image -->
+    <!-- Direct access -->
+    <DocsSection id="direct-access" :title="t('docs.sdkFilesystem.sections.directAccess.title')" :icon="HardDrive">
+      <p class="text-muted-foreground mb-6">{{ t('docs.sdkFilesystem.sections.directAccess.intro') }}</p>
+      <DocsCodeBlock path="/sdk/filesystem-direct" />
+    </DocsSection>
+
+    <!-- Viewers -->
     <DocsSection id="show-image" :title="t('docs.sdkFilesystem.sections.showImage.title')" :icon="Image">
       <p class="text-muted-foreground mb-6">{{ t('docs.sdkFilesystem.sections.showImage.intro') }}</p>
       <DocsCodeBlock path="/sdk/filesystem-show-image" />

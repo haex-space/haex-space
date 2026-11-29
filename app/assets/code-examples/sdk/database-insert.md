@@ -1,10 +1,10 @@
 ```typescript
-// insert(table: string, data: Record<string, unknown>): Promise<number>
-// Helper for inserting a record, returns last insert ID
+// client.database.insert(table: string, data: Record<string, unknown>): Promise<number>
+// Helper for inserting a record, returns the last insert ID
 
 const tableName = client.getTableName('users')
 
-const id = await client.insert(tableName, {
+const id = await client.database.insert(tableName, {
   id: crypto.randomUUID(),
   name: 'John Doe',
   email: 'john@example.com',
