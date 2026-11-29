@@ -48,17 +48,15 @@
     "updateNote": "Updates:",
     "assetMissing": "In diesem Release nicht verfügbar",
     "direct": {
-      "title": "Direkter Download"
+      "title": "Oder direkt herunterladen"
     },
     "macos": {
       "brew": {
         "title": "Homebrew",
         "description": "Unseren Homebrew-Cask hinzufügen. Läuft auf Apple Silicon und Intel — Homebrew wählt automatisch die passende Variante."
-      },
-      "direct": "Signierte DMG für Apple Silicon oder Intel."
+      }
     },
     "linux": {
-      "direct": "Eigenständige Pakete. Updates manuell (neu herunterladen).",
       "appimageHint": "Das AppImage braucht keine Installation — ausführbar machen und starten:"
     },
     "windows": {

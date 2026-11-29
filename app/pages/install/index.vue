@@ -117,11 +117,22 @@ const macosDownloads = computed(() => resolveDownloads([
   { label: 'macOS Intel (.dmg)', patterns: ['macos-x86_64.dmg', 'x64.dmg'] },
 ]))
 
-const linuxDownloads = computed(() => resolveDownloads([
+const linuxAppImage = computed(() => resolveDownloads([
   { label: 'AppImage (x64)', patterns: ['linux-x86_64.AppImage', 'amd64.AppImage'] },
-  { label: 'Debian/Ubuntu (.deb)', patterns: ['linux-x86_64.deb', 'amd64.deb'] },
-  { label: 'Fedora/RHEL (.rpm)', patterns: ['linux-x86_64.rpm', 'x86_64.rpm'] },
 ]))
+const linuxDeb = computed(() => resolveDownloads([
+  { label: 'Debian/Ubuntu (.deb)', patterns: ['linux-x86_64.deb', 'amd64.deb'] },
+]))
+const linuxRpm = computed(() => resolveDownloads([
+  { label: 'Fedora/RHEL/openSUSE (.rpm)', patterns: ['linux-x86_64.rpm', 'x86_64.rpm'] },
+]))
+
+/** Direct downloads that belong to a package-manager card (pacman has none) */
+const linuxMethodDownloads = computed<Record<string, DownloadItem[]>>(() => ({
+  apt: linuxDeb.value,
+  dnf: linuxRpm.value,
+  zypper: linuxRpm.value,
+}))
 
 const windowsDownloads = computed(() => resolveDownloads([
   { label: 'Windows Installer (.exe)', patterns: ['windows-x86_64.exe', 'x64-setup.exe'] },
@@ -236,22 +247,16 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
               <CardTitle>{{ t('download.macos.brew.title') }}</CardTitle>
               <CardDescription>{{ t('download.macos.brew.description') }}</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent class="space-y-4">
               <DocsCodeBlock language="bash" :code="brewCmd" />
-              <p class="text-sm text-muted-foreground mt-4">
+              <p class="text-sm text-muted-foreground">
                 {{ t('download.updateNote') }}
                 <code class="text-xs bg-muted px-1.5 py-0.5 rounded">brew upgrade --cask haex-vault</code>
               </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>{{ t('download.direct.title') }}</CardTitle>
-              <CardDescription>{{ t('download.macos.direct') }} · {{ versionLabel }}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <DownloadLinks :items="macosDownloads" :pending="currentPending" :has-release="!!currentRelease" />
+              <div class="pt-4 border-t border-border space-y-2">
+                <p class="text-sm font-medium">{{ t('download.direct.title') }} · {{ versionLabel }}</p>
+                <DownloadLinks :items="macosDownloads" :pending="currentPending" :has-release="!!currentRelease" />
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -266,25 +271,33 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
               <CardTitle>{{ t(`${method.i18nBase}.title`) }}</CardTitle>
               <CardDescription>{{ t(`${method.i18nBase}.description`) }}</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent class="space-y-4">
               <DocsCodeBlock language="bash" :code="method.snippet" />
-              <p class="text-sm text-muted-foreground mt-4">
+              <p class="text-sm text-muted-foreground">
                 {{ t(`${method.i18nBase}.updateNote`) }}
                 <code class="text-xs bg-muted px-1.5 py-0.5 rounded">{{ method.updateCmd }}</code>
               </p>
+              <div v-if="linuxMethodDownloads[method.key]" class="pt-4 border-t border-border space-y-2">
+                <p class="text-sm font-medium">{{ t('download.direct.title') }} · {{ versionLabel }}</p>
+                <DownloadLinks
+                  :items="linuxMethodDownloads[method.key]!"
+                  :pending="currentPending"
+                  :has-release="!!currentRelease"
+                />
+              </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>{{ t('download.direct.title') }}</CardTitle>
-              <CardDescription>{{ t('download.linux.direct') }} · {{ versionLabel }}</CardDescription>
+              <CardTitle>AppImage</CardTitle>
+              <CardDescription>{{ t('download.linux.appimageHint') }}</CardDescription>
             </CardHeader>
             <CardContent class="space-y-4">
-              <DownloadLinks :items="linuxDownloads" :pending="currentPending" :has-release="!!currentRelease" />
-              <div>
-                <p class="text-sm text-muted-foreground mb-2">{{ t('download.linux.appimageHint') }}</p>
-                <DocsCodeBlock language="bash" :code="appimageCmd" />
+              <DocsCodeBlock language="bash" :code="appimageCmd" />
+              <div class="pt-4 border-t border-border space-y-2">
+                <p class="text-sm font-medium">{{ t('download.direct.title') }} · {{ versionLabel }}</p>
+                <DownloadLinks :items="linuxAppImage" :pending="currentPending" :has-release="!!currentRelease" />
               </div>
             </CardContent>
           </Card>
@@ -294,7 +307,7 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
         <TabsContent value="windows" class="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>{{ t('download.direct.title') }}</CardTitle>
+              <CardTitle>Windows</CardTitle>
               <CardDescription>{{ t('download.windows.direct') }} · {{ versionLabel }}</CardDescription>
             </CardHeader>
             <CardContent>
