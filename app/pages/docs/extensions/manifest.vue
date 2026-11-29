@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Code, FileJson, Key, Settings, Eye, Puzzle } from 'lucide-vue-next'
+import { Code, FileJson, Key, Settings, Puzzle } from 'lucide-vue-next'
 
 definePageMeta({
   layout: 'docs'
@@ -13,7 +13,6 @@ tableOfContents.value = [
   { id: 'overview', title: t('docs.manifest.toc.overview'), level: 2 },
   { id: 'required-fields', title: t('docs.manifest.toc.requiredFields'), level: 2 },
   { id: 'optional-fields', title: t('docs.manifest.toc.optionalFields'), level: 2 },
-  { id: 'display-modes', title: t('docs.manifest.toc.displayModes'), level: 2 },
   { id: 'permissions', title: t('docs.manifest.toc.permissions'), level: 2 },
   { id: 'complete-example', title: t('docs.manifest.toc.completeExample'), level: 2 },
 ]
@@ -22,61 +21,49 @@ const code = {
   simpleManifest: `{
   "name": "my-extension",
   "version": "1.0.0",
-  "publicKey": "a1b2c3d4e5f6..."
+  "publicKey": "b4401f13f65e576b8a30ff9fd83df82a8bb707e1994d40c99996fe88603cefca"
 }`,
 
   fullManifest: `{
-  "name": "password-manager",
+  "name": "notes",
   "version": "1.0.0",
-  "author": "John Doe",
-  "description": "Securely store and manage your passwords",
-  "homepage": "https://example.com/password-manager",
+  "publicKey": "b4401f13f65e576b8a30ff9fd83df82a8bb707e1994d40c99996fe88603cefca",
+  "displayName": "Notes",
+  "description": "Notes that sync between your devices",
+  "author": "Jane Doe",
+  "homepage": "https://example.com/notes",
 
   "entry": "index.html",
-  "icon": "icon.png",
-  "displayMode": "window",
+  "icon": "haextension/icon.png",
   "singleInstance": true,
-
   "migrationsDir": "database/migrations",
 
-  "publicKey": "MCowBQYDK2VwAyEA...",
-  "signature": "",
-
   "permissions": {
-    "database": null,
+    "database": [],
     "filesystem": [
-      { "target": "**/*.json", "operation": "readWrite" }
+      { "target": "/srv/exports", "operation": "readWrite" }
     ],
     "http": [
-      { "target": "https://api.haveibeenpwned.com/**" }
+      { "target": "https://api.example.com/*", "operation": "GET" }
     ],
-    "shell": null
+    "shell": []
   },
 
   "i18n": {
-    "de": { "name": "Passwort-Manager", "description": "Passwörter sicher speichern" },
-    "en": { "name": "Password Manager", "description": "Securely store passwords" }
+    "de": { "name": "Notizen", "description": "Notizen, die zwischen deinen Geräten synchronisiert werden" },
+    "en": { "name": "Notes", "description": "Notes that sync between your devices" }
   }
 }`,
 
-  permissionsDatabase: `"permissions": {
+  permissions: `"permissions": {
   "database": [
-    { "target": "MCowBQYDK2Vw...__other-extension__users",    "operation": "read" },
-    { "target": "MCowBQYDK2Vw...__other-extension__settings", "operation": "readWrite" }
-  ]
-}`,
-
-  permissionsFilesystem: `"permissions": {
+    { "target": "<publicKey>__other-extension__*", "operation": "read" }
+  ],
   "filesystem": [
-    { "target": "**/*.txt",     "operation": "read" },
-    { "target": "/exports/**",  "operation": "readWrite" }
-  ]
-}`,
-
-  permissionsHttp: `"permissions": {
+    { "target": "/srv/exports", "operation": "readWrite" }
+  ],
   "http": [
-    { "target": "https://api.example.com/**" },
-    { "target": "https://*.github.com/api/*" }
+    { "target": "https://api.example.com/*", "operation": "GET" }
   ]
 }`
 }
@@ -103,77 +90,19 @@ const requiredFields = computed(() => [
 ])
 
 const optionalFields = computed(() => [
-  {
-    name: 'author',
-    type: 'string | null',
-    description: t('docs.manifest.fields.author')
-  },
-  {
-    name: 'description',
-    type: 'string | null',
-    description: t('docs.manifest.fields.description')
-  },
-  {
-    name: 'homepage',
-    type: 'string | null',
-    description: t('docs.manifest.fields.homepage')
-  },
-  {
-    name: 'entry',
-    type: 'string | null',
-    default: '"index.html"',
-    description: t('docs.manifest.fields.entry')
-  },
-  {
-    name: 'icon',
-    type: 'string | null',
-    default: '"icon.png"',
-    description: t('docs.manifest.fields.icon')
-  },
-  {
-    name: 'displayMode',
-    type: '"auto" | "window" | "iframe"',
-    default: '"auto"',
-    description: t('docs.manifest.fields.displayMode')
-  },
-  {
-    name: 'singleInstance',
-    type: 'boolean | null',
-    default: 'false',
-    description: t('docs.manifest.fields.singleInstance')
-  },
-  {
-    name: 'migrationsDir',
-    type: 'string | null',
-    default: '-',
-    description: t('docs.manifest.fields.migrationsDir')
-  },
-  {
-    name: 'i18n',
-    type: 'Record<string, { name?: string; description?: string }> | null',
-    default: '-',
-    description: t('docs.manifest.fields.i18n')
-  },
-  {
-    name: 'signature',
-    type: 'string',
-    description: t('docs.manifest.fields.signature')
-  }
-])
-
-const displayModes = computed(() => [
-  {
-    mode: 'auto',
-    description: t('docs.manifest.displayModes.auto')
-  },
-  {
-    mode: 'window',
-    description: t('docs.manifest.displayModes.window')
-  },
-  {
-    mode: 'iframe',
-    description: t('docs.manifest.displayModes.iframe')
-  }
+  { name: 'displayName', type: 'string | null', default: 'name', description: t('docs.manifest.fields.displayName') },
+  { name: 'author', type: 'string | null', description: t('docs.manifest.fields.author') },
+  { name: 'description', type: 'string | null', description: t('docs.manifest.fields.description') },
+  { name: 'homepage', type: 'string | null', description: t('docs.manifest.fields.homepage') },
+  { name: 'entry', type: 'string | null', default: '"index.html"', description: t('docs.manifest.fields.entry') },
+  { name: 'icon', type: 'string | null', description: t('docs.manifest.fields.icon') },
+  { name: 'singleInstance', type: 'boolean | null', default: 'false', description: t('docs.manifest.fields.singleInstance') },
+  { name: 'migrationsDir', type: 'string | null', description: t('docs.manifest.fields.migrationsDir') },
+  { name: 'i18n', type: 'Record<string, { name?: string; description?: string }> | null', description: t('docs.manifest.fields.i18n') },
+  { name: 'permissions', type: 'object', default: t('docs.manifest.fields.permissionsDefault'), description: t('docs.manifest.fields.permissions') },
+  { name: 'openers', type: 'string[] | null', description: t('docs.manifest.fields.openers') },
+  { name: 'tools', type: 'ManifestTool[] | null', description: t('docs.manifest.fields.tools') },
+  { name: 'displayMode', type: '"auto" | "window" | "iframe" | null', description: t('docs.manifest.fields.displayMode') }
 ])
 </script>
 
@@ -247,39 +176,16 @@ const displayModes = computed(() => [
           </tbody>
         </table>
       </div>
-    </DocsSection>
 
-    <!-- Display Modes -->
-    <DocsSection id="display-modes" :title="t('docs.manifest.sections.displayModes.title')" :icon="Eye">
-      <p class="text-muted-foreground mb-6">{{ t('docs.manifest.sections.displayModes.intro') }}</p>
-
-      <div class="grid gap-4">
-        <Card v-for="mode in displayModes" :key="mode.mode">
-          <CardContent class="pt-6">
-            <div class="flex items-start gap-4">
-              <code class="px-2 py-1 bg-primary/10 text-primary rounded text-sm font-mono">{{ mode.mode }}</code>
-              <p class="text-sm text-muted-foreground">{{ mode.description }}</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <DocsAlert type="info" class="mt-6">
+        {{ t('docs.manifest.sections.optionalFields.signatureNote') }}
+      </DocsAlert>
     </DocsSection>
 
     <!-- Permissions -->
     <DocsSection id="permissions" :title="t('docs.manifest.sections.permissions.title')" :icon="Key">
       <p class="text-muted-foreground mb-6">{{ t('docs.manifest.sections.permissions.intro') }}</p>
-
-      <h3 class="font-semibold mb-3">{{ t('docs.manifest.sections.permissions.database') }}</h3>
-      <p class="text-sm text-muted-foreground mb-3">{{ t('docs.manifest.sections.permissions.databaseDesc') }}</p>
-      <DocsCodeBlock :code="code.permissionsDatabase" language="json" class="mb-6" />
-
-      <h3 class="font-semibold mb-3">{{ t('docs.manifest.sections.permissions.filesystem') }}</h3>
-      <p class="text-sm text-muted-foreground mb-3">{{ t('docs.manifest.sections.permissions.filesystemDesc') }}</p>
-      <DocsCodeBlock :code="code.permissionsFilesystem" language="json" class="mb-6" />
-
-      <h3 class="font-semibold mb-3">{{ t('docs.manifest.sections.permissions.http') }}</h3>
-      <p class="text-sm text-muted-foreground mb-3">{{ t('docs.manifest.sections.permissions.httpDesc') }}</p>
-      <DocsCodeBlock :code="code.permissionsHttp" language="json" />
+      <DocsCodeBlock :code="code.permissions" language="json" />
 
       <DocsAlert type="info" class="mt-6">
         {{ t('docs.manifest.sections.permissions.note') }}

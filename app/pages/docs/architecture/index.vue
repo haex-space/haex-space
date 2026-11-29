@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Layers, Server, Database, Shield, RefreshCw, Puzzle, Smartphone, Monitor, ChevronRight } from 'lucide-vue-next'
+import { Layers, Server, Database, Shield, RefreshCw, Puzzle, Monitor, Globe, ChevronRight } from 'lucide-vue-next'
 
 definePageMeta({
   layout: 'docs'
@@ -9,7 +9,7 @@ const { t } = useI18n()
 
 useSeoMeta({
   title: 'Architecture Overview - Developer Documentation - haex.space',
-  description: 'Comprehensive architecture documentation for haex-vault. Learn about the system design, components, and how they work together.',
+  description: 'Architecture of haex-vault: a local encrypted vault on every device, synchronized directly between your devices, with sandboxed extensions.',
 })
 
 const tableOfContents = useState<Array<{ id: string; title: string; level?: number }>>('docs-toc')
@@ -17,41 +17,73 @@ tableOfContents.value = [
   { id: 'overview', title: t('docs.architecture.toc.overview'), level: 2 },
   { id: 'tech-stack', title: t('docs.architecture.toc.techStack'), level: 2 },
   { id: 'repositories', title: t('docs.architecture.toc.repositories'), level: 2 },
-  { id: 'project-structure', title: t('docs.architecture.toc.projectStructure'), level: 2 },
   { id: 'data-flow', title: t('docs.architecture.toc.dataFlow'), level: 2 },
   { id: 'security', title: t('docs.architecture.toc.security'), level: 2 },
+  { id: 'services', title: t('docs.architecture.toc.services'), level: 2 },
 ]
 
 const techStack = computed(() => [
   {
     icon: Monitor,
     title: t('docs.architecture.techStack.frontend.title'),
-    items: ['Vue 3 + TypeScript', 'Pinia State Management', 'Drizzle ORM', 'shadcn-vue / Tailwind']
+    items: ['Nuxt 4 + Vue 3 + TypeScript', 'Pinia state management', 'Tailwind CSS']
   },
   {
     icon: Server,
     title: t('docs.architecture.techStack.backend.title'),
-    items: ['Tauri 2 (Rust)', 'SQLite + SQLCipher', 'CRDT Engine (UHLC)', 'Extension Runtime']
+    items: ['Tauri 2 (Rust)', 'SQLite + SQLCipher', 'haex-crdt (column-level CRDT)', 'Extension host']
   },
   {
     icon: RefreshCw,
     title: t('docs.architecture.techStack.sync.title'),
-    items: ['haex-sync-server (HTTP + WebSocket)', 'DID-based auth', 'Column-Level HLC', 'E2E Encryption (AES-256-GCM)']
+    items: ['iroh (QUIC) between your devices', 'Nostr relays for presence', 'Signed device list', 'Column-level HLC']
   },
   {
     icon: Puzzle,
     title: t('docs.architecture.techStack.extensions.title'),
-    items: ['Iframe / Tauri WebviewWindow', '@haex-space/vault-sdk', 'Permission System', 'Hot Reload (Dev)']
+    items: ['Sandboxed iframe in a tab', '@haex-space/vault-sdk', 'Host-side permissions', 'Signed bundles']
   }
 ])
 
-const repositories = [
-  { name: 'haex-vault', description: t('docs.architecture.repos.vault'), stack: 'Tauri 2 + Vue 3' },
-  { name: 'haex-sync-server', description: t('docs.architecture.repos.syncServer'), stack: 'Custom HTTP + WS' },
-  { name: 'haex-marketplace', description: t('docs.architecture.repos.marketplace'), stack: 'Hono' },
-  { name: 'haex-vault-sdk', description: t('docs.architecture.repos.sdk'), stack: 'TypeScript' },
-  { name: 'haex-space', description: t('docs.architecture.repos.website'), stack: 'Nuxt 3' },
-]
+const repositories = computed(() => [
+  { name: 'haex-vault', url: 'https://github.com/haex-space/haex-vault', description: t('docs.architecture.repos.vault'), stack: 'Tauri 2 + Nuxt + Rust' },
+  { name: 'vault-sdk', url: 'https://github.com/haex-space/vault-sdk', description: t('docs.architecture.repos.sdk'), stack: 'TypeScript + Rust' },
+  { name: 'haextension', url: 'https://github.com/haex-space/haextension', description: t('docs.architecture.repos.extensions'), stack: 'Monorepo' },
+  { name: 'haex-crdt', url: 'https://github.com/haexmas/haex-crdt', description: t('docs.architecture.repos.crdt'), stack: 'Rust' },
+])
+
+const dataFlowSteps = computed(() => [
+  { title: t('docs.architecture.sections.dataFlow.steps.step1.title'), description: t('docs.architecture.sections.dataFlow.steps.step1.description') },
+  { title: t('docs.architecture.sections.dataFlow.steps.step2.title'), description: t('docs.architecture.sections.dataFlow.steps.step2.description') },
+  { title: t('docs.architecture.sections.dataFlow.steps.step3.title'), description: t('docs.architecture.sections.dataFlow.steps.step3.description') },
+  { title: t('docs.architecture.sections.dataFlow.steps.step4.title'), description: t('docs.architecture.sections.dataFlow.steps.step4.description') },
+])
+
+const securityCards = computed(() => [
+  { title: t('docs.architecture.sections.security.encryption.title'), description: t('docs.architecture.sections.security.encryption.description') },
+  { title: t('docs.architecture.sections.security.devices.title'), description: t('docs.architecture.sections.security.devices.description') },
+  { title: t('docs.architecture.sections.security.transport.title'), description: t('docs.architecture.sections.security.transport.description') },
+  { title: t('docs.architecture.sections.security.secrets.title'), description: t('docs.architecture.sections.security.secrets.description') },
+])
+
+const services = computed(() => [
+  { title: t('docs.architecture.sections.services.relays.title'), description: t('docs.architecture.sections.services.relays.description') },
+  { title: t('docs.architecture.sections.services.marketplace.title'), description: t('docs.architecture.sections.services.marketplace.description') },
+  { title: t('docs.architecture.sections.services.storages.title'), description: t('docs.architecture.sections.services.storages.description') },
+  { title: t('docs.architecture.sections.services.models.title'), description: t('docs.architecture.sections.services.models.description') },
+])
+
+const overviewDiagram = `graph TD
+    subgraph device["Each of your devices"]
+        UI["Nuxt / Vue frontend<br>(views, Pinia stores, extension frames)"]
+        Backend["Rust backend (Tauri 2)<br>extension host, haex-crdt, sync service"]
+        DB[("vault.db<br>SQLite + SQLCipher")]
+        UI -->|"Tauri commands"| Backend
+        Backend --> DB
+    end
+    Backend <-->|"QUIC, device to device"| Other["Your other devices"]
+    Backend -.->|"presence messages"| Nostr["Nostr relays"]
+    Backend -.->|"if no direct path"| Relay["iroh relays"]`
 </script>
 
 <template>
@@ -75,26 +107,9 @@ const repositories = [
         {{ t('docs.architecture.sections.overview.intro') }}
       </p>
 
-      <!-- Architecture Diagram -->
       <Card class="mb-6 overflow-hidden">
         <CardContent class="pt-6">
-          <MermaidDiagram diagram="graph TD
-    subgraph vault[&quot;haex-vault&quot;]
-        subgraph fe[&quot;Vue 3 Frontend&quot;]
-            Stores[&quot;Stores (Pinia)&quot;]
-            Composables[&quot;Composables (Handlers)&quot;]
-            Components[&quot;Components (shadcn-vue)&quot;]
-        end
-        Stores & Composables & Components --> IPC[&quot;Tauri IPC&quot;]
-        subgraph rust[&quot;Tauri Backend (Rust)&quot;]
-            CRDT[&quot;CRDT Engine&quot;]
-            Ext[&quot;Extension Runtime&quot;]
-            DB[&quot;Database (SQLite/SQLCipher)&quot;]
-        end
-        IPC --> CRDT & Ext & DB
-    end
-    CRDT -->|&quot;HTTPS/WSS&quot;| SyncServer[&quot;haex-sync-server (HTTP + WebSocket)&quot;]
-    DB -->|&quot;Encrypted&quot;| LocalDB[&quot;Local SQLite DB (SQLCipher Vault)&quot;]" />
+          <MermaidDiagram :diagram="overviewDiagram" />
         </CardContent>
       </Card>
 
@@ -141,8 +156,9 @@ const repositories = [
             <div v-for="repo in repositories" :key="repo.name" class="flex items-start gap-4 pb-4 border-b last:border-0 last:pb-0">
               <div class="flex-1">
                 <a
-                  :href="`https://github.com/haex-space/${repo.name}`"
+                  :href="repo.url"
                   target="_blank"
+                  rel="noopener"
                   class="font-mono text-primary hover:underline"
                 >
                   {{ repo.name }}
@@ -156,96 +172,20 @@ const repositories = [
       </Card>
     </DocsSection>
 
-    <!-- Project Structure -->
-    <DocsSection id="project-structure" :title="t('docs.architecture.sections.projectStructure.title')" :icon="Layers">
-      <p class="text-muted-foreground mb-6">
-        {{ t('docs.architecture.sections.projectStructure.intro') }}
-      </p>
-
-      <Card>
-        <CardContent class="pt-6">
-          <pre class="text-sm leading-relaxed overflow-x-auto"><code>haex-vault/
-├── src/                      # Vue Frontend
-│   ├── components/           # Vue Components (shadcn-vue)
-│   ├── stores/               # Pinia Stores
-│   │   ├── vault/            # Vault Management
-│   │   ├── sync/             # Sync Engine & Orchestrator
-│   │   │   ├── orchestrator/ # Push/Pull/Realtime Logic
-│   │   │   ├── engine.ts     # Key Management
-│   │   │   ├── backends.ts   # Backend Configuration
-│   │   │   └── syncEvents.ts # Event Bus for Updates
-│   │   └── extensions/       # Extension Store
-│   ├── composables/          # IPC Handlers & Utilities
-│   │   └── handlers/         # Tauri Command Wrappers
-│   ├── database/             # Drizzle Schemas
-│   └── utils/crypto/         # Encryption Utilities
-├── src-tauri/                # Rust Backend
-│   ├── src/
-│   │   ├── crdt/             # CRDT Implementation
-│   │   │   ├── commands.rs   # Tauri Commands
-│   │   │   ├── trigger.rs    # SQL Trigger Generation
-│   │   │   └── hlc.rs        # Hybrid Logical Clock
-│   │   ├── extension/        # Extension Runtime
-│   │   │   ├── core/         # Manager, Manifest, Protocol
-│   │   │   ├── database/     # SQL Execution & Validation
-│   │   │   ├── permissions/  # Permission Enforcement
-│   │   │   └── webview/      # Multi-Window Management
-│   │   ├── database/         # SQLite Connection & Migrations
-│   │   └── lib.rs            # Tauri Command Registration
-│   └── migrations/           # SQL Migrations
-└── .claude/                  # Knowledge Database</code></pre>
-        </CardContent>
-      </Card>
-    </DocsSection>
-
     <!-- Data Flow -->
     <DocsSection id="data-flow" :title="t('docs.architecture.sections.dataFlow.title')" :icon="RefreshCw">
       <p class="text-muted-foreground mb-6">
         {{ t('docs.architecture.sections.dataFlow.intro') }}
       </p>
 
-      <Card class="mb-6">
-        <CardContent class="pt-6">
-          <MermaidDiagram diagram="flowchart LR
-    UA[&quot;User Action&quot;] --> VC[&quot;Vue Component&quot;] --> PS[&quot;Pinia Store&quot;] --> IPC[&quot;Tauri IPC&quot;] --> RB[&quot;Rust Backend&quot;] --> DB[&quot;SQLite&quot;]" />
-        </CardContent>
-      </Card>
-
       <div class="space-y-4">
-        <div class="flex items-start gap-4">
+        <div v-for="(step, index) in dataFlowSteps" :key="index" class="flex items-start gap-4">
           <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-            <span class="text-primary font-bold">1</span>
+            <span class="text-primary font-bold">{{ index + 1 }}</span>
           </div>
           <div>
-            <h4 class="font-medium">{{ t('docs.architecture.sections.dataFlow.steps.step1.title') }}</h4>
-            <p class="text-sm text-muted-foreground">{{ t('docs.architecture.sections.dataFlow.steps.step1.description') }}</p>
-          </div>
-        </div>
-        <div class="flex items-start gap-4">
-          <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-            <span class="text-primary font-bold">2</span>
-          </div>
-          <div>
-            <h4 class="font-medium">{{ t('docs.architecture.sections.dataFlow.steps.step2.title') }}</h4>
-            <p class="text-sm text-muted-foreground">{{ t('docs.architecture.sections.dataFlow.steps.step2.description') }}</p>
-          </div>
-        </div>
-        <div class="flex items-start gap-4">
-          <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-            <span class="text-primary font-bold">3</span>
-          </div>
-          <div>
-            <h4 class="font-medium">{{ t('docs.architecture.sections.dataFlow.steps.step3.title') }}</h4>
-            <p class="text-sm text-muted-foreground">{{ t('docs.architecture.sections.dataFlow.steps.step3.description') }}</p>
-          </div>
-        </div>
-        <div class="flex items-start gap-4">
-          <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-            <span class="text-primary font-bold">4</span>
-          </div>
-          <div>
-            <h4 class="font-medium">{{ t('docs.architecture.sections.dataFlow.steps.step4.title') }}</h4>
-            <p class="text-sm text-muted-foreground">{{ t('docs.architecture.sections.dataFlow.steps.step4.description') }}</p>
+            <h4 class="font-medium">{{ step.title }}</h4>
+            <p class="text-sm text-muted-foreground">{{ step.description }}</p>
           </div>
         </div>
       </div>
@@ -258,43 +198,37 @@ const repositories = [
       </p>
 
       <div class="space-y-4">
-        <Card>
+        <Card v-for="card in securityCards" :key="card.title">
           <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.architecture.sections.security.encryption.title') }}</CardTitle>
+            <CardTitle class="text-base">{{ card.title }}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p class="text-sm text-muted-foreground">{{ t('docs.architecture.sections.security.encryption.description') }}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.architecture.sections.security.twoPassword.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p class="text-sm text-muted-foreground mb-4">{{ t('docs.architecture.sections.security.twoPassword.description') }}</p>
-            <ul class="text-sm text-muted-foreground space-y-2">
-              <li class="flex items-start gap-2">
-                <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2" />
-                <span><strong>{{ t('docs.architecture.sections.security.twoPassword.vault') }}:</strong> {{ t('docs.architecture.sections.security.twoPassword.vaultDesc') }}</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2" />
-                <span><strong>{{ t('docs.architecture.sections.security.twoPassword.server') }}:</strong> {{ t('docs.architecture.sections.security.twoPassword.serverDesc') }}</span>
-              </li>
-            </ul>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.architecture.sections.security.e2e.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p class="text-sm text-muted-foreground">{{ t('docs.architecture.sections.security.e2e.description') }}</p>
+            <p class="text-sm text-muted-foreground">{{ card.description }}</p>
           </CardContent>
         </Card>
       </div>
+    </DocsSection>
+
+    <!-- Online services -->
+    <DocsSection id="services" :title="t('docs.architecture.sections.services.title')" :icon="Globe">
+      <p class="text-muted-foreground mb-6">
+        {{ t('docs.architecture.sections.services.intro') }}
+      </p>
+
+      <div class="grid md:grid-cols-2 gap-4 mb-6">
+        <Card v-for="service in services" :key="service.title">
+          <CardHeader class="pb-2">
+            <CardTitle class="text-base">{{ service.title }}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p class="text-sm text-muted-foreground">{{ service.description }}</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <DocsAlert type="info" :title="t('docs.architecture.sections.services.noAccount.title')">
+        {{ t('docs.architecture.sections.services.noAccount.description') }}
+      </DocsAlert>
     </DocsSection>
 
     <!-- Next Links -->

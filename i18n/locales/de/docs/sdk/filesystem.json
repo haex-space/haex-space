@@ -2,38 +2,44 @@
   "docs": {
     "sdkFilesystem": {
       "title": "Filesystem API",
-      "subtitle": "Dateien über native Systemdialoge speichern und öffnen.",
+      "subtitle": "Dateien über Dialoge speichern und auswählen, mit Berechtigung lesen und schreiben.",
       "toc": {
         "overview": "Übersicht",
         "saveFile": "Datei speichern",
-        "openFile": "Datei öffnen",
-        "showImage": "Bild anzeigen",
+        "openFile": "Dateien und Ordner auswählen",
+        "directAccess": "Direkter Zugriff",
+        "showImage": "Viewer",
         "types": "Typen"
       },
       "sections": {
         "overview": {
           "title": "Übersicht",
-          "intro": "Die Filesystem API ermöglicht deiner Extension, Dateien über native Systemdialoge zu speichern und zu öffnen. Alle Operationen erfordern Benutzerinteraktion und gewährleisten Sicherheit und Transparenz.",
-          "note": "Alle Dateisystemoperationen zeigen dem Benutzer native Dialoge. Es gibt keinen stillen Dateizugriff."
+          "intro": "Die Filesystem API hat drei Teile: Dialoge, in denen der Benutzer eine Datei oder einen Ordner wählt, direkten Zugriff über absolute Pfade und Helfer, die Daten im System-Viewer anzeigen.",
+          "note": "Direkter Zugriff (readFile, writeFile, readDir und Ähnliches) braucht die filesystem-Berechtigung, read oder readWrite, für den Zielpfad. Einen Pfad, den der Benutzer in einem Dialog gewählt hat, kann deine Seite ohne weitere Rückfrage nutzen. Dateien von haex-vault selbst sind immer gesperrt. Auf Android und iOS funktionieren nur Pfade aus Dialogen."
         },
         "saveFile": {
           "title": "Datei speichern",
-          "intro": "Speichere Daten in einer Datei mit dem nativen Speicherdialog:",
+          "intro": "Speichere Daten über den Speicherdialog. Das Ergebnis ist null, wenn der Benutzer abbricht:",
           "text": "Textdatei speichern",
           "json": "JSON-Datei speichern",
           "binary": "Binärdaten speichern"
         },
         "openFile": {
-          "title": "Datei öffnen",
-          "intro": "Öffne Dateien mit dem nativen Dateiauswahldialog:",
-          "single": "Einzelne Datei öffnen",
-          "multiple": "Mehrere Dateien öffnen",
-          "json": "JSON öffnen und parsen"
+          "title": "Dateien und Ordner auswählen",
+          "intro": "Lass den Benutzer Dateien oder Ordner auswählen. Die Dialoge liefern Pfade, den Inhalt liest du mit readFile:",
+          "single": "Eine Datei auswählen",
+          "multiple": "Mehrere Dateien auswählen",
+          "json": "JSON auswählen und parsen",
+          "folder": "Einen Ordner auswählen"
+        },
+        "directAccess": {
+          "title": "Direkter Zugriff",
+          "intro": "Mit der filesystem-Berechtigung arbeitet deine Extension über absolute Pfade mit Dateien. knownPaths liefert bekannte Ordner wie Dokumente und Downloads:"
         },
         "showImage": {
-          "title": "Bildauswahl",
-          "intro": "Öffne eine Bildauswahl mit optionaler Größenanpassung:",
-          "note": "Für showImageAsync sind keine Berechtigungen erforderlich, da es einen Systemdialog verwendet."
+          "title": "Viewer",
+          "intro": "Zwei Helfer zeigen dem Benutzer Daten: showImageAsync zeigt ein Bild aus einer Data-URL, und openFileAsync öffnet Daten im Standard-Viewer des Systems für ihren Dateityp:",
+          "note": "openFileAsync öffnet nur Dokumente, Bilder und Mediendateien."
         },
         "types": {
           "title": "Typdefinitionen",

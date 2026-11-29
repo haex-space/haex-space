@@ -1,11 +1,9 @@
 {
   "docs": {
     "title": "Entwickler-Dokumentation",
-    "breadcrumb": "Dokumentation",
     "badge": "Entwickler-Leitfaden",
     "navigation": "Navigation",
     "onThisPage": "Auf dieser Seite",
-    "tableOfContents": "Inhalt",
     "nav": {
       "gettingStarted": "Erste Schritte",
       "introduction": "Einführung",
@@ -75,7 +73,7 @@
             "title": "Was Extensions können:",
             "database": "Daten mit SQLite und CRDT-Sync speichern und abfragen",
             "storage": "Einstellungen und Präferenzen mit Key-Value-Storage speichern",
-            "filesystem": "Dateien über native Dialoge speichern und öffnen",
+            "filesystem": "Dateien über Dialoge speichern und auswählen, mit Berechtigung lesen und schreiben",
             "web": "HTTP-Anfragen an externe APIs stellen",
             "security": "Alle Operationen sind mit granularen Berechtigungen sandboxed"
           }
@@ -127,15 +125,6 @@
       "marketplace": {
         "title": "Extensions durchsuchen",
         "description": "Sieh, was andere zur Inspiration gebaut haben"
-      },
-      "examples": {
-        "title": "Beispielprojekte",
-        "description": "Fertige Starter-Templates für verschiedene Frameworks",
-        "nuxt": "Nuxt Starter",
-        "vite": "Vite + Vue Starter",
-        "react": "React Starter",
-        "svelte": "Svelte Starter",
-        "permissions": "Permissions Demo"
       }
     }
   }

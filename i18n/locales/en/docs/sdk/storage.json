@@ -14,7 +14,7 @@
         "overview": {
           "title": "Overview",
           "intro": "The Storage API provides a simple key-value store scoped to your extension. It's perfect for settings, preferences, and simple data that doesn't need the complexity of a database.",
-          "note": "Storage data is scoped to your extension and persists across sessions."
+          "note": "Storage data is scoped to your extension, stays on this device (it is not synced) and persists across sessions. A key can be up to 1 KiB, a value up to 1 MiB, and an extension can store up to 10 MiB per device."
         },
         "basicUsage": {
           "title": "Basic Usage",

@@ -2,28 +2,28 @@
   "docs": {
     "extensions": {
       "title": "Build an Extension for haex-vault",
-      "subtitle": "Learn how to create powerful extensions using the official SDK. This guide walks you through the complete process from setup to publishing."
+      "subtitle": "Learn how to create extensions using the official SDK. This guide walks you through the process from setup to publishing."
     },
     "sections": {
       "overview": {
         "title": "Overview",
-        "intro": "The haex-vault SDK provides a complete framework for building secure, cryptographically-signed extensions. Extensions run in sandboxed environments with granular permissions, ensuring user data stays protected while enabling powerful functionality.",
+        "intro": "Extensions are signed web apps that run in a sandboxed frame inside haex-vault. They reach the vault only through the SDK, and every operation is checked against the permissions the user granted.",
         "features": {
           "database": {
             "title": "Database Access",
-            "description": "Full SQLite database with migrations, CRDT sync support, and Drizzle ORM integration."
+            "description": "SQLite tables of your own, created by migrations, synced between devices, with Drizzle ORM support."
           },
           "security": {
             "title": "Cryptographic Security",
-            "description": "Ed25519 signing, permission-based access control, and sandboxed execution."
+            "description": "Ed25519 signed bundles, permission-based access control and a sandboxed frame."
           },
           "frameworks": {
             "title": "Framework Support",
-            "description": "Native adapters for Vue, React, Svelte, Nuxt, and vanilla JavaScript."
+            "description": "SDK entry points for Vue, React, Svelte, Nuxt and vanilla JavaScript."
           },
           "distribution": {
             "title": "Easy Distribution",
-            "description": "Sign, package, and publish to the marketplace with simple CLI commands."
+            "description": "Sign and package with the haex CLI, then install from a file or publish on haex.space."
           }
         }
       },
@@ -38,179 +38,163 @@
       },
       "quickstart": {
         "title": "Quick Start",
-        "intro": "Get a new extension up and running in just a few minutes. We'll use Vite with Vue, but you can use any framework.",
+        "intro": "Get a new extension up and running in a few minutes. We'll use Vite with Vue, but you can use any framework.",
         "step1": {
           "title": "Create Project & Install SDK",
-          "description": "This creates a new Vite project, installs the SDK, and initializes the extension structure including manifest and cryptographic keys."
+          "description": "This creates a Vite project, installs the SDK and runs haex init. The command writes a haextension/ folder with manifest.json, public.key and private.key, a haextension.config.json, .gitignore entries and the npm scripts ext:dev and ext:build.",
+          "note": {
+            "title": "Note",
+            "description": "haex init writes no name or version into manifest.json; when signing, the name always comes from package.json. Projects that import the manifest directly (all except Nuxt) need name and version in haextension/manifest.json as well. Use the same name as in package.json."
+          }
         },
         "step2": {
           "title": "Protect Your Private Key",
-          "description": "The haex init command creates a private.key file in the haextension folder. This key is used to sign your extension.",
+          "description": "haex init creates a private.key file in the haextension folder. This key signs your extension.",
           "warning": {
             "title": "Security Warning",
-            "description": "Never commit your private.key to version control. Add it to .gitignore immediately. If you lose this key, you'll need to generate a new one and your extension's identity will change."
+            "description": "Never commit your private.key to version control; haex init adds it to .gitignore. An extension is identified by its public key and name, so without the private key you cannot publish updates."
           }
         },
         "step3": {
           "title": "Start Development",
-          "description": "Start the Vite dev server and load your extension in haex-vault for live development."
+          "description": "Start the Vite dev server, then load the project in haex-vault as described below."
         }
       },
       "loadDevExtension": {
         "title": "Load Dev Extension in haex-vault",
-        "intro": "To test your extension during development, you can load it in development mode in haex-vault. This enables live development with hot-reload.",
-        "screenshotAlt": "haex-vault developer settings showing the add dev extension section",
+        "intro": "In developer mode haex-vault loads your unsigned extension from the dev server on your computer, so you can test it without building and signing.",
         "step1": {
-          "title": "Open Developer Settings",
-          "description": "Open haex-vault and go to Settings → Developer. Here you'll find the section for adding dev extensions."
+          "title": "Turn on Developer Mode",
+          "description": "Open haex-vault and go to Settings → Extensions → Developer mode. Turn the switch on. It applies to this device only, and switching reloads haex-vault's window."
         },
         "step2": {
-          "title": "Enter Extension Path",
-          "description": "Enter the path to your extension project or click \"Browse\" to select the directory.",
-          "hint": "The path should point to the root directory of your extension – the directory containing the haextension/ folder and haextension.config.json."
+          "title": "Load the Project",
+          "description": "Choose Load project and select the project folder, the folder that contains haextension/manifest.json. Confirm the dialog with Load.",
+          "hint": "haex-vault reads the address of your dev server from haextension.config.json. The server must run on localhost or 127.0.0.1."
         },
         "step3": {
-          "title": "Load Extension",
-          "description": "Click \"Load Extension\". The extension will be loaded in development mode and appear in the launcher with a DEV badge. Changes to your code will be automatically applied through hot-reload."
-        },
-        "hotReload": {
-          "title": "Hot-Reload",
-          "description": "In development mode, changes to your code are automatically applied without needing to reload the extension. Just start your Vite dev server and changes will be displayed live in haex-vault."
+          "title": "Open the Extension",
+          "description": "The extension appears with a Dev badge. Your dev server's hot reload keeps working inside haex-vault. Choose Unload to remove it again. Loading a project folder works on desktop only."
         },
         "localOnly": {
           "title": "Local Data Only",
-          "description": "Dev extensions store their data locally only and are not synced. This is intentional to avoid conflicts during development. For production data, you need to sign and install the extension."
+          "description": "A development version is unsigned and loaded from the dev server. Its tables, permissions and storage stay on this device and are removed when you unload it. It is refused while an installed extension with the same public key and name exists."
         },
         "config": {
           "title": "haextension.config.json",
-          "description": "The configuration file in your extension's root directory defines development and build settings. Make sure the port matches your Vite dev server."
+          "description": "haex-vault reads dev.host, dev.port and dev.haextension_dir from this file (defaults: localhost, 5173, haextension). The port must match your dev server. haex sign reads build.migrationsSourceDir."
         }
       },
       "projectStructure": {
         "title": "Project Structure",
-        "intro": "After initialization, your project will have the following structure:",
+        "intro": "After haex init and adding a database, your project looks like this. When you sign, the files of haextension/ except the keys go into the bundle.",
         "files": {
           "manifest": "Extension metadata and permissions",
-          "publicKey": "Your extension's public identity",
+          "publicKey": "Your public key (hex)",
           "privateKey": "Signing key (keep secret!)",
-          "icon": "Extension icon",
+          "icon": "Extension icon (optional)",
           "main": "Application entry point",
           "app": "Root component",
-          "config": "Build configuration"
+          "database": "Schema, migrations, migrate.ts",
+          "config": "Dev server and build settings"
         }
       },
       "manifest": {
         "title": "Extension Manifest",
-        "intro": "The manifest.json file defines your extension's metadata, permissions, and configuration. It's the heart of your extension.",
+        "intro": "haextension/manifest.json holds your extension's metadata and permissions. In a Vite project it needs at least:",
         "basic": "Basic Manifest",
-        "fields": {
-          "title": "Field Reference",
-          "name": "Unique identifier for your extension (lowercase, hyphens allowed)",
-          "version": "Semantic version (major.minor.patch)",
-          "publicKey": "Your Ed25519 public key (generated by haex init)",
-          "signature": "Cryptographic signature (added during build)",
-          "entry": "HTML entry point relative to the build output",
-          "displayMode": "How the extension displays: 'auto', 'window', or 'iframe'",
-          "singleInstance": "If true, only one instance can run at a time"
-        }
+        "reference": "Manifest reference"
       },
       "sdkSetup": {
         "title": "SDK Integration",
-        "intro": "The SDK provides framework-specific adapters for seamless integration. Choose your framework below to see the setup code.",
+        "intro": "The SDK ships entry points for Vue, React, Svelte and Nuxt, and a plain client for everything else. Choose your framework to see the setup code.",
         "tip": {
           "title": "Tip",
-          "description": "The SDK automatically handles communication with haex-vault, context changes, and error handling. Just import and use the composable/hook."
+          "description": "Register your setup hook with onSetup() and then call setupComplete(). isSetupComplete stays false until a hook has run. The SDK handles the communication with haex-vault and updates the context."
         }
       },
       "database": {
         "title": "Database",
-        "intro": "Extensions have access to a SQLite database with automatic table namespacing. Your tables are prefixed with your public key to prevent conflicts with other extensions.",
+        "intro": "Your extension gets its own SQLite tables. Their names start with your public key and extension name, so extensions never collide. Tables are created by migrations that you ship in the bundle; at runtime you can only read and write rows.",
         "migrations": {
           "title": "Migrations",
-          "description": "Define your database schema using migrations. Migrations run automatically and are tracked to prevent duplicate execution."
+          "description": "Generate migrations with drizzle-kit and set migrationsDir in the manifest. haex sign copies the files into the bundle and haex-vault applies pending migrations whenever the extension starts. The setup hook registers the same files; a migration that is not part of the installed bundle is refused."
         },
         "crdt": {
           "title": "Reserved Columns",
-          "description": "haex-vault automatically adds the CRDT sync columns haex_hlc and haex_column_hlcs to all tables. Do not create columns starting with 'haex_' - they are reserved by the CRDT layer. Deletes are tracked separately via haex_deleted_rows; there is no tombstone column."
+          "description": "haex-vault adds the sync columns haex_hlc_no_sync, haex_column_hlcs_no_sync and haex_column_sigs_no_sync to your tables. Do not create columns starting with haex_. Deletes are logged in haex_deleted_rows; there is no tombstone column."
         },
         "queries": {
-          "title": "Queries & Mutations"
+          "title": "Queries & Mutations",
+          "description": "Each call runs one SELECT, INSERT, UPDATE or DELETE statement. Rows come back as arrays of values in column order."
         },
         "drizzle": {
           "title": "Drizzle ORM Integration",
-          "description": "For type-safe queries, you can use Drizzle ORM with the SDK's built-in integration."
-        }
+          "description": "Drizzle returns typed objects. Build the table names with getTableName(), because Drizzle does not add the prefix."
+        },
+        "reference": "Database reference"
       },
       "storage": {
         "title": "Key-Value Storage",
-        "intro": "For simple data that doesn't need database features, use the Storage API. It provides a localStorage-like interface (getItem / setItem / removeItem / keys / clear) scoped to your extension."
+        "intro": "For simple data that doesn't need a table, use the Storage API. It offers getItem, setItem, removeItem, keys and clear for your extension. The data stays on the device and is not synced. A key can be 1 KiB, a value 1 MiB and everything together 10 MiB."
       },
       "filesystem": {
         "title": "Filesystem Access",
-        "intro": "Extensions can save and open files through the Filesystem API. All operations show native dialogs to the user for security."
+        "intro": "Save and open files through native dialogs, or read and write by path with a filesystem permission for the folder."
       },
       "webRequests": {
         "title": "HTTP Requests",
-        "intro": "Make HTTP requests to external APIs using the Web API. All requests must be to URLs declared in your manifest permissions."
+        "intro": "Extensions cannot use fetch() for external hosts. Make requests with the Web API; the host checks each request against the http permissions in your manifest."
       },
       "permissions": {
         "title": "Permissions",
-        "intro": "Extensions must declare all required permissions in the manifest. Users review and approve these permissions during installation.",
+        "intro": "Declare the permissions your extension needs in the manifest. The user confirms them when installing. For anything else, haex-vault asks on first use.",
         "manifest": {
           "title": "Declaring Permissions"
         },
-        "operations": {
-          "title": "Permission Types",
-          "database": "Database Operations",
-          "filesystem": "Filesystem Operations",
-          "fsRead": "Read files from specified paths",
-          "fsReadWrite": "Read and write files",
-          "http": "HTTP Requests",
-          "httpDescription": "URL-pattern based: declare each allowed URL/domain as a target (glob patterns ** / *). The HTTP method is not currently enforced; only the URL is checked.",
-          "shell": "Shell",
-          "shellExecute": "Run a shell command configured by the user"
-        },
         "checking": {
           "title": "Checking Permissions at Runtime"
-        }
+        },
+        "reference": "Permissions reference"
       },
       "context": {
         "title": "Application Context",
-        "intro": "Access the current theme, locale, and platform information. The context updates automatically when the user changes settings."
+        "intro": "Read the current theme, locale and platform. The SDK updates the context when the user changes a setting."
       },
       "buildSign": {
         "title": "Build & Sign",
-        "intro": "When you're ready to distribute your extension, build it and sign it with your private key. The CLI produces a .xt file.",
+        "intro": "To distribute your extension, build it and sign the build output with your private key. The haex CLI produces a .xt bundle.",
         "warning": {
           "title": "Important",
-          "description": "Keep your private key safe and backed up. If you lose it, you cannot update your extension and will need to publish as a new extension with a different identity."
+          "description": "Keep your private key safe and backed up. Updates must be signed with the same key; with a different key your extension is a different extension."
         }
       },
       "publish": {
         "title": "Publishing",
-        "intro": "Share your extension with the haex.space community through the marketplace.",
+        "intro": "Share your extension as a .xt file or publish it on haex.space.",
         "steps": {
           "step1": {
-            "title": "Test Thoroughly",
-            "description": "Test your extension on all platforms you want to support. Check permissions work correctly."
+            "title": "Sign In",
+            "description": "Sign in at haex.space/developer and create a publisher profile."
           },
           "step2": {
-            "title": "Prepare Assets",
-            "description": "Create screenshots, write a compelling description, and prepare your extension icon."
+            "title": "Build & Sign",
+            "description": "Run haex sign on your build output to create the .xt file."
           },
           "step3": {
-            "title": "Submit to Marketplace",
-            "description": "Upload your signed .xt file to the marketplace with your listing details."
+            "title": "Upload",
+            "description": "Upload the signed .xt file in the developer area."
           },
           "step4": {
-            "title": "Review Process",
-            "description": "Our team reviews extensions for security and quality. Typical review time is 2-3 business days."
+            "title": "Release Updates",
+            "description": "A new version needs the same publisher key and a higher version number."
           }
-        }
+        },
+        "reference": "Publishing guide"
       },
       "completeExample": {
         "title": "Complete Example",
-        "intro": "Here's a complete password manager extension showing all the concepts together:"
+        "intro": "A small notes extension with a shipped migration, Drizzle and the setup hook:"
       }
     }
   }

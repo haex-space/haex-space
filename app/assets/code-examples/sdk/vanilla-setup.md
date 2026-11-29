@@ -1,26 +1,22 @@
 ```typescript
 import { createHaexVaultSdk } from '@haex-space/vault-sdk'
-import manifest from '../haextension/manifest.json'
+import manifest from './manifest'
 
-const client = createHaexVaultSdk({ manifest, debug: true })
+const client = createHaexVaultSdk({ manifest })
 
-// Register setup hook for database initialization
+// Register the setup hook before calling setupComplete()
 client.onSetup(async () => {
-  const tableName = client.getTableName('users')
-  await client.execute(`CREATE TABLE IF NOT EXISTS ${tableName} (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL
-  )`)
+  // register your migrations here, see the Database API
 })
 
-// Wait for SDK and setup to complete
+// Wait for the SDK and the setup hook to finish
 await client.setupComplete()
 
 // Subscribe to context changes
 client.subscribe(() => {
   const ctx = client.context
   if (ctx) {
-    console.log('Theme:', ctx.theme)       // 'light' | 'dark'
+    console.log('Theme:', ctx.theme)       // 'light' | 'dark' | 'system'
     console.log('Locale:', ctx.locale)     // 'en', 'de', etc.
     console.log('Platform:', ctx.platform) // 'linux', 'windows', 'macos', etc.
   }

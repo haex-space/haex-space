@@ -23,7 +23,9 @@ const paths = {
   createProjectPnpm: '/quickstart/create-project-pnpm',
   createProjectYarn: '/quickstart/create-project-yarn',
   createProjectBun: '/quickstart/create-project-bun',
-  mainTs: '/quickstart/main-ts',
+  viteConfig: '/sdk/vite-setup',
+  manifestTs: '/sdk/manifest-ts',
+  haexTs: '/quickstart/haex-ts',
   appVue: '/quickstart/app-vue',
   runDev: '/quickstart/run-dev',
   buildSign: '/quickstart/build-sign'
@@ -72,7 +74,7 @@ const paths = {
                 <CheckCircle class="w-5 h-5 text-green-500" />
               </div>
               <div>
-                <h4 class="font-medium">Node.js 18+</h4>
+                <h4 class="font-medium">Node.js</h4>
                 <p class="text-sm text-muted-foreground">{{ t('docs.quickstart.sections.prerequisites.node') }}</p>
               </div>
             </div>
@@ -142,11 +144,17 @@ const paths = {
 
       <DocsStep :number="2" :title="t('docs.quickstart.sections.createProject.step2.title')" class="mt-6">
         <p class="text-sm text-muted-foreground mb-3">{{ t('docs.quickstart.sections.createProject.step2.description') }}</p>
-        <DocsCodeBlock :path="paths.mainTs" />
+        <DocsCodeBlock :path="paths.viteConfig" />
       </DocsStep>
 
       <DocsStep :number="3" :title="t('docs.quickstart.sections.createProject.step3.title')" class="mt-6">
         <p class="text-sm text-muted-foreground mb-3">{{ t('docs.quickstart.sections.createProject.step3.description') }}</p>
+        <DocsCodeBlock :path="paths.manifestTs" class="mb-4" />
+        <DocsCodeBlock :path="paths.haexTs" />
+      </DocsStep>
+
+      <DocsStep :number="4" :title="t('docs.quickstart.sections.createProject.step4.title')" class="mt-6">
+        <p class="text-sm text-muted-foreground mb-3">{{ t('docs.quickstart.sections.createProject.step4.description') }}</p>
         <DocsCodeBlock :path="paths.appVue" />
       </DocsStep>
 
@@ -162,10 +170,17 @@ const paths = {
       <h3 class="font-semibold mb-3">{{ t('docs.quickstart.sections.runExtension.dev') }}</h3>
       <DocsCodeBlock :path="paths.runDev" class="mb-6" />
 
-      <p class="text-muted-foreground mb-6">{{ t('docs.quickstart.sections.runExtension.loadInVault') }}</p>
+      <p class="text-muted-foreground mb-3">{{ t('docs.quickstart.sections.runExtension.devSteps.intro') }}</p>
+      <ol class="list-decimal list-inside space-y-2 mb-6 text-muted-foreground">
+        <li>{{ t('docs.quickstart.sections.runExtension.devSteps.enable') }}</li>
+        <li>{{ t('docs.quickstart.sections.runExtension.devSteps.load') }}</li>
+        <li>{{ t('docs.quickstart.sections.runExtension.devSteps.confirm') }}</li>
+      </ol>
 
       <h3 class="font-semibold mb-3">{{ t('docs.quickstart.sections.runExtension.build') }}</h3>
-      <DocsCodeBlock :path="paths.buildSign" />
+      <DocsCodeBlock :path="paths.buildSign" class="mb-6" />
+
+      <p class="text-muted-foreground">{{ t('docs.quickstart.sections.runExtension.install') }}</p>
 
       <DocsAlert type="warning" class="mt-6">
         {{ t('docs.quickstart.sections.runExtension.warning') }}

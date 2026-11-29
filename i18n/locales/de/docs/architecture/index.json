@@ -2,7 +2,7 @@
   "docs": {
     "architecture": {
       "title": "Architektur-Übersicht",
-      "subtitle": "Umfassende technische Dokumentation der haex-vault Architektur, Komponenten und deren Zusammenspiel.",
+      "subtitle": "So ist haex-vault aufgebaut: ein lokaler, verschlüsselter Vault auf jedem Gerät, direkt zwischen deinen Geräten synchronisiert.",
       "nav": {
         "sync": "Sync & CRDT",
         "extensions": "Extension-System",
@@ -12,16 +12,15 @@
         "overview": "Übersicht",
         "techStack": "Tech Stack",
         "repositories": "Repositories",
-        "projectStructure": "Projektstruktur",
         "dataFlow": "Datenfluss",
-        "security": "Sicherheit"
+        "security": "Sicherheit",
+        "services": "Online-Dienste"
       },
       "repos": {
-        "vault": "Hauptanwendung - Desktop / Mobile Client (Tauri 2 + Vue 3)",
-        "syncServer": "haex-sync-server: verschlüsseltes Spalten-Change-Log über HTTP + WebSocket",
-        "marketplace": "Extension-Marketplace und Distribution",
-        "sdk": "{'@'}haex-space/vault-sdk - SDK + CLI für Extension-Entwickler",
-        "website": "haex.space Website und Dokumentation"
+        "vault": "Die App: Tauri 2, Nuxt-Frontend und Rust-Backend",
+        "sdk": "{'@'}haex-space/vault-sdk: SDK und CLI für Extension-Entwickler sowie das Bundle-Format, das haex-vault liest",
+        "extensions": "Monorepo mit Extensions für haex-vault",
+        "crdt": "CRDT-Speicher auf Spaltenebene über SQLCipher, von haex-vault genutzt"
       },
       "techStack": {
         "frontend": {
@@ -31,7 +30,7 @@
           "title": "Backend (Rust)"
         },
         "sync": {
-          "title": "Sync-Server"
+          "title": "Geräte-Sync"
         },
         "extensions": {
           "title": "Extensions"
@@ -40,62 +39,81 @@
       "sections": {
         "overview": {
           "title": "Systemübersicht",
-          "intro": "haex-vault ist eine Tauri-basierte Desktop- und Mobile-Anwendung, die als sicherer Host für Extensions (haextensions) dient. Die Architektur basiert auf drei Kernprinzipien: Offline-First-Betrieb, Ende-zu-Ende-Verschlüsselung und Erweiterbarkeit.",
-          "description": "Ein Vue 3 Frontend kommuniziert über Tauris IPC-Layer mit einem Rust-Backend. Alle Benutzerdaten werden in einer verschlüsselten SQLite-Datenbank (SQLCipher) gespeichert, mit CRDT-basierter Replikation zum haex-sync-server."
+          "intro": "haex-vault ist eine Desktop- und Mobile-App, die deine Daten in einem lokalen, verschlüsselten Vault speichert und Extensions (haextensions) ausführt. Sie beruht auf drei Ideen: Jedes Gerät hält eine vollständige Kopie des Vaults, Geräte synchronisieren direkt miteinander ohne zentralen Server, und Extensions laufen in einer Sandbox mit Berechtigungen, die du kontrollierst.",
+          "description": "Das Nuxt-Frontend spricht über Tauri-Commands mit dem Rust-Backend. Alles liegt in einer SQLite-Datenbank pro Vault, verschlüsselt mit SQLCipher. Die Bibliothek haex-crdt hält jede Änderung fest, damit deine Geräte sie zusammenführen können, und deine Geräte tauschen diese Änderungen über authentifizierte, verschlüsselte QUIC-Verbindungen aus."
         },
         "techStack": {
           "title": "Technologie-Stack",
-          "intro": "haex-vault nutzt einen modernen Tech-Stack, optimiert für Sicherheit, Performance und Entwicklererfahrung."
+          "intro": "Die wichtigsten Bausteine von haex-vault 3."
         },
         "repositories": {
-          "title": "Repository-Struktur",
-          "intro": "Das haex-Ökosystem besteht aus mehreren Repositories, jedes mit einer spezifischen Verantwortlichkeit."
-        },
-        "projectStructure": {
-          "title": "Projektstruktur",
-          "intro": "Das haex-vault Hauptrepository folgt einer Standard-Tauri-Projektstruktur mit zusätzlicher Organisation für das CRDT-Sync-System und die Extension-Runtime."
+          "title": "Repositories",
+          "intro": "Das haex-Ökosystem besteht aus mehreren Repositories."
         },
         "dataFlow": {
           "title": "Datenfluss",
-          "intro": "Daten fließen durch das System in einem vorhersehbaren Muster, von der Benutzerinteraktion durch die Sync-Schicht.",
-          "diagram": "Benutzeraktion → Vue-Komponente → Pinia Store → Tauri IPC → Rust Backend → SQLite",
+          "intro": "Eine Änderung wandert von deinem Klick in die Datenbank und von dort zu deinen anderen Geräten.",
           "steps": {
             "step1": {
               "title": "Benutzerinteraktion",
-              "description": "Benutzer interagiert mit Vue-Komponenten. Änderungen werden an Pinia Stores dispatcht."
+              "description": "Du interagierst mit Vue-Komponenten. Der Zustand liegt in Pinia-Stores."
             },
             "step2": {
-              "title": "IPC-Kommunikation",
-              "description": "Stores rufen Tauri-Commands über Composable-Handler auf. Daten werden für IPC serialisiert."
+              "title": "Tauri-Commands",
+              "description": "Das Frontend ruft Tauri-Commands auf. Commands, die den Vault berühren, funktionieren nur, solange der Vault geöffnet ist."
             },
             "step3": {
-              "title": "Rust-Verarbeitung",
-              "description": "Rust-Backend validiert, verschlüsselt und speichert Daten in SQLite. CRDT-Trigger werden ausgelöst."
+              "title": "Rust und haex-crdt",
+              "description": "Das Rust-Backend schreibt über haex-crdt in die SQLCipher-Datenbank. Alle Schreibvorgänge einer Transaktion teilen sich einen HLC-Zeitstempel, und Datenbank-Trigger halten fest, welche Spalten sich geändert haben."
             },
             "step4": {
-              "title": "Sync-Orchestrierung",
-              "description": "Sync-Orchestrator erkennt dirty Tables und pusht zum haex-sync-server. Andere Geräte erhalten einen WebSocket-Stupser, der einen debounced Pull auslöst."
+              "title": "Sync",
+              "description": "Deine anderen Geräte erfahren, dass es etwas Neues gibt, und holen die Änderungen direkt von deinem Gerät. Das Frontend aktualisiert seine Ansichten über ein einziges Änderungs-Event, egal ob die Änderung von einer lokalen Bearbeitung oder von einem anderen Gerät stammt."
             }
           }
         },
         "security": {
           "title": "Sicherheitsarchitektur",
-          "intro": "Sicherheit ist in jede Schicht der haex-vault Architektur eingebaut.",
+          "intro": "Die Sicherheit hängt nicht von einem Server ab: Sie steckt in der Vault-Datei, den Geräteschlüsseln und den Verbindungen zwischen deinen Geräten.",
           "encryption": {
-            "title": "Verschlüsselte Speicherung",
-            "description": "Alle Benutzerdaten werden in einer SQLCipher-verschlüsselten SQLite-Datenbank gespeichert. Der Verschlüsselungsschlüssel wird aus dem Vault-Passwort abgeleitet."
+            "title": "Verschlüsselter Speicher",
+            "description": "Die gesamte Vault-Datenbank ist mit SQLCipher verschlüsselt. Der Schlüssel stammt aus deiner Vault-Passphrase (mindestens 8 Zeichen), die haex-vault nur zum Öffnen der Datenbank verwendet."
           },
-          "twoPassword": {
-            "title": "DID-basierte Authentifizierung",
-            "description": "haex-vault nutzt eine lokale kryptographische Identität (DID) zur Server-Authentifizierung und ein separates Vault-Passwort für die lokale Verschlüsselung:",
-            "vault": "Vault-Passwort",
-            "vaultDesc": "Wird zur Ableitung des SQLCipher-Keys und des Vault-Verschlüsselungs-Keys verwendet. Verlässt nie das Gerät.",
-            "server": "DID-Identität",
-            "serverDesc": "Jedes Gerät hält ein lokales Schlüsselpaar. Anfragen an den haex-sync-server werden mit dem privaten Schlüssel signiert."
+          "devices": {
+            "title": "Vertrauenswürdige Geräte",
+            "description": "Jedes Gerät hat eigene Schlüssel, die in der verschlüsselten Datenbank liegen. Auch der Vault selbst hat ein Schlüsselpaar: Der private Schlüssel existiert nur auf Hauptgeräten und signiert die Geräteliste. Ein Gerät synchronisiert nur mit Geräten, die auf dieser Liste stehen."
           },
-          "e2e": {
-            "title": "Ende-zu-Ende-Verschlüsselung",
-            "description": "Jeder Spaltenwert wird mit dem Vault-Key (AES-256-GCM) verschlüsselt, bevor er das Gerät verlässt. Der Sync-Server sieht nie Klartext."
+          "transport": {
+            "title": "Authentifizierter Transport",
+            "description": "Geräte verbinden sich über QUIC mit TLS. Bevor Vault-Daten fließen, beweisen beide Seiten, dass sie den Schlüssel eines Geräts auf der signierten Liste besitzen. Ein Konto oder Server ist an dieser Prüfung nicht beteiligt."
+          },
+          "secrets": {
+            "title": "Keine zweite Verschlüsselungsschicht",
+            "description": "Geheimnisse wie Passwörter liegen als gewöhnliche Werte in der verschlüsselten Datenbank. Geschützt sind sie durch die Vault-Verschlüsselung und durch Berechtigungsprüfungen: Extensions bekommen nur, was du erlaubt hast, und der integrierte KI-Assistent erhält nie ein Geheimnis."
+          }
+        },
+        "services": {
+          "title": "Online-Dienste",
+          "intro": "haex-vault braucht kein haex.space-Konto, und es gibt keinen Sync-Server. Je nachdem, was du nutzt, kann die App diese Dienste kontaktieren:",
+          "relays": {
+            "title": "Nostr- und iroh-Relays",
+            "description": "Nostr-Relays transportieren die kurzen Präsenznachrichten, mit denen Geräte sich finden, und, falls du den Chat nutzt, Nachrichten an Kontakte. iroh-Relays leiten verschlüsselte Verbindungen zwischen Geräten weiter, die sich nicht direkt erreichen können. Beide Listen kannst du in den Einstellungen ändern. Chat-Anhänge gehen an einen Blossom-Server deiner Wahl."
+          },
+          "marketplace": {
+            "title": "Extension-Marketplaces",
+            "description": "Extensions werden über HTTPS aus einem oder mehreren Marketplaces geladen. Die Voreinstellung zeigt auf marketplace.haex.space; du kannst sie ausschalten und eigene hinzufügen."
+          },
+          "storages": {
+            "title": "Dein eigener Speicher",
+            "description": "S3-, WebDAV- und SFTP-Speicher, die du einrichtest, dienen Dateien: dem Dateibrowser, Sync-Regeln und verschlüsselten Ordnern. Vault-Daten transportieren sie nie."
+          },
+          "models": {
+            "title": "Modelle und KI-Anbieter",
+            "description": "Lokale Modelle werden von huggingface.co heruntergeladen. KI-Anbieter, die du einrichtest, werden kontaktiert, wenn du sie benutzt."
+          },
+          "noAccount": {
+            "title": "Kein Konto, keine Telemetrie",
+            "description": "haex-vault hat kein haex.space-Konto und enthält keinen Telemetrie- oder Analytics-Code. Installer werden als GitHub-Releases veröffentlicht."
           }
         }
       }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Code, Database, HardDrive, FolderOpen, Globe, Settings, Palette, Languages } from 'lucide-vue-next'
+import { Code, Database, HardDrive, FolderOpen, Globe, Settings, Palette, Languages, Layers } from 'lucide-vue-next'
 
 definePageMeta({
   layout: 'docs'
@@ -16,6 +16,7 @@ tableOfContents.value = [
   { id: 'client-api', title: t('docs.sdk.toc.clientApi'), level: 2 },
   { id: 'context', title: t('docs.sdk.toc.context'), level: 2 },
   { id: 'events', title: t('docs.sdk.toc.events'), level: 2 },
+  { id: 'more-apis', title: t('docs.sdk.toc.moreApis'), level: 2 },
 ]
 
 const code = {
@@ -47,6 +48,24 @@ const apiModules = computed(() => [
     description: t('docs.sdk.modules.web.description'),
     href: '/docs/sdk/web'
   }
+])
+
+// permission: a manifest category or runtime permission kind; null means none is needed
+const otherApis = computed(() => [
+  { accessor: 'client.passwords', description: t('docs.sdk.sections.moreApis.rows.passwords'), permission: 'passwords' },
+  { accessor: 'client.contacts', description: t('docs.sdk.sections.moreApis.rows.contacts'), permission: 'contacts' },
+  { accessor: 'client.mail', description: t('docs.sdk.sections.moreApis.rows.mail'), permission: 'mail' },
+  { accessor: 'client.shell', description: t('docs.sdk.sections.moreApis.rows.shell'), permission: 'shell' },
+  { accessor: 'client.remoteStorage', description: t('docs.sdk.sections.moreApis.rows.remoteStorage'), permission: 'remoteStorage' },
+  { accessor: 'client.encryptedFolders', description: t('docs.sdk.sections.moreApis.rows.encryptedFolders'), permission: 'remoteStorage, encryptedFolder' },
+  { accessor: 'client.models', description: t('docs.sdk.sections.moreApis.rows.models'), permission: 'runtime' },
+  { accessor: 'client.peers', description: t('docs.sdk.sections.moreApis.rows.peers'), permission: 'peers' },
+  { accessor: 'client.tools', description: t('docs.sdk.sections.moreApis.rows.tools'), permission: 'tools (manifest)' },
+  { accessor: 'client.openers', description: t('docs.sdk.sections.moreApis.rows.openers'), permission: 'openers (manifest)' },
+  { accessor: 'client.notifications', description: t('docs.sdk.sections.moreApis.rows.notifications'), permission: 'notifications' },
+  { accessor: 'client.header', description: t('docs.sdk.sections.moreApis.rows.header'), permission: null },
+  { accessor: 'client.tab', description: t('docs.sdk.sections.moreApis.rows.tab'), permission: null },
+  { accessor: 'client.dialog', description: t('docs.sdk.sections.moreApis.rows.dialog'), permission: null }
 ])
 </script>
 
@@ -99,8 +118,16 @@ const apiModules = computed(() => [
     <DocsSection id="framework-setup" :title="t('docs.sdk.sections.frameworkSetup.title')" :icon="Settings">
       <p class="text-muted-foreground mb-6">{{ t('docs.sdk.sections.frameworkSetup.intro') }}</p>
 
+      <h4 class="font-medium mb-3">{{ t('docs.sdk.sections.frameworkSetup.manifestTitle') }}</h4>
+      <p class="text-sm text-muted-foreground mb-3">{{ t('docs.sdk.sections.frameworkSetup.manifestNote') }}</p>
+      <DocsCodeBlock path="/sdk/manifest-ts" class="mb-6" />
+
+      <DocsAlert type="info" class="mb-6">
+        {{ t('docs.sdk.sections.frameworkSetup.hookNote') }}
+      </DocsAlert>
+
       <Tabs default-value="vue" class="w-full">
-        <TabsList class="grid w-full grid-cols-4">
+        <TabsList class="grid w-full grid-cols-3 sm:grid-cols-6 h-auto">
           <TabsTrigger value="vue" class="flex items-center gap-2">
             <Icon name="simple-icons:vuedotjs" class="w-4 h-4" />
             Vue
@@ -112,6 +139,14 @@ const apiModules = computed(() => [
           <TabsTrigger value="svelte" class="flex items-center gap-2">
             <Icon name="simple-icons:svelte" class="w-4 h-4" />
             Svelte
+          </TabsTrigger>
+          <TabsTrigger value="nuxt" class="flex items-center gap-2">
+            <Icon name="simple-icons:nuxt" class="w-4 h-4" />
+            Nuxt
+          </TabsTrigger>
+          <TabsTrigger value="vite" class="flex items-center gap-2">
+            <Icon name="simple-icons:vite" class="w-4 h-4" />
+            Vite
           </TabsTrigger>
           <TabsTrigger value="vanilla" class="flex items-center gap-2">
             <Icon name="simple-icons:javascript" class="w-4 h-4" />
@@ -138,6 +173,20 @@ const apiModules = computed(() => [
           <DocsCodeBlock path="/sdk/svelte-setup" />
           <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.usage') }}</h4>
           <DocsCodeBlock path="/sdk/svelte-usage" />
+        </TabsContent>
+
+        <TabsContent value="nuxt" class="space-y-4">
+          <p class="text-sm text-muted-foreground">{{ t('docs.sdk.sections.frameworkSetup.nuxtNote') }}</p>
+          <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.setup') }}</h4>
+          <DocsCodeBlock path="/sdk/nuxt-setup" />
+          <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.usage') }}</h4>
+          <DocsCodeBlock path="/sdk/nuxt-usage" />
+        </TabsContent>
+
+        <TabsContent value="vite" class="space-y-4">
+          <p class="text-sm text-muted-foreground">{{ t('docs.sdk.sections.frameworkSetup.viteNote') }}</p>
+          <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.setup') }}</h4>
+          <DocsCodeBlock path="/sdk/vite-setup" />
         </TabsContent>
 
         <TabsContent value="vanilla" class="space-y-4">
@@ -193,6 +242,34 @@ const apiModules = computed(() => [
     <DocsSection id="events" :title="t('docs.sdk.sections.events.title')" :icon="Code">
       <p class="text-muted-foreground mb-6">{{ t('docs.sdk.sections.events.intro') }}</p>
       <DocsCodeBlock path="/sdk/events" />
+    </DocsSection>
+
+    <!-- More APIs -->
+    <DocsSection id="more-apis" :title="t('docs.sdk.sections.moreApis.title')" :icon="Layers">
+      <p class="text-muted-foreground mb-6">{{ t('docs.sdk.sections.moreApis.intro') }}</p>
+
+      <div class="overflow-x-auto rounded-lg border">
+        <table class="w-full text-sm">
+          <thead class="bg-muted/50 text-left">
+            <tr>
+              <th class="px-4 py-2 font-medium">{{ t('docs.sdk.sections.moreApis.columns.accessor') }}</th>
+              <th class="px-4 py-2 font-medium">{{ t('docs.sdk.sections.moreApis.columns.description') }}</th>
+              <th class="px-4 py-2 font-medium">{{ t('docs.sdk.sections.moreApis.columns.permission') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="api in otherApis" :key="api.accessor" class="border-t align-top">
+              <td class="px-4 py-2 whitespace-nowrap"><code>{{ api.accessor }}</code></td>
+              <td class="px-4 py-2 text-muted-foreground">{{ api.description }}</td>
+              <td class="px-4 py-2 text-muted-foreground">
+                <template v-if="api.permission === 'runtime'">{{ t('docs.sdk.sections.moreApis.permissions.runtime') }}</template>
+                <code v-else-if="api.permission">{{ api.permission }}</code>
+                <template v-else>{{ t('docs.sdk.sections.moreApis.permissions.none') }}</template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </DocsSection>
 
     <!-- Navigation -->

@@ -1,12 +1,12 @@
 ```typescript
-// Open multiple files
-const result = await client.filesystem.openFileAsync({
-  filters: [{ name: 'Images', extensions: ['png', 'jpg', 'gif'] }],
+// Pick multiple files
+const paths = await client.filesystem.selectFile({
+  filters: [['Images', ['png', 'jpg', 'gif']]],
   multiple: true
 })
 
-for (const file of result.files) {
-  console.log('Processing:', file.name)
-  // Process each file...
+for (const path of paths ?? []) {
+  const bytes = await client.filesystem.readFile(path)
+  console.log('Processing:', path, bytes.length)
 }
 ```

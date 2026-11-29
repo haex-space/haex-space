@@ -15,13 +15,14 @@
         "overview": {
           "title": "Übersicht",
           "intro": "Die Web API ermöglicht deiner Extension, HTTP-Anfragen an externe APIs zu stellen und URLs im Browser des Benutzers zu öffnen.",
-          "warning": "Alle URLs müssen in deinen Manifest-Berechtigungen deklariert sein. Anfragen an nicht deklarierte URLs werden fehlschlagen."
+          "warning": "Anfragen brauchen eine web-Berechtigung für das Ziel. Bei Zielen, die nicht im Manifest deklariert sind, fragt haex-vault den Benutzer; lehnt er ab, wird der Aufruf abgewiesen."
         },
         "fetch": {
           "title": "Anfragen stellen",
-          "intro": "Die fetchAsync-Methode bietet vollständige Kontrolle über HTTP-Anfragen:",
+          "intro": "Die fetchAsync-Methode bietet vollständige Kontrolle über HTTP-Anfragen. Der Body der Antwort ist ein ArrayBuffer:",
           "basic": "Einfache Anfrage",
-          "headers": "Anfrage mit Headers"
+          "headers": "Anfrage mit Headers",
+          "limits": "Es funktionieren nur http- und https-URLs. haex-vault folgt höchstens 10 Weiterleitungen und prüft jedes Ziel gegen deine Berechtigungen. Verlässt eine Weiterleitung den Origin, entfernt es die Header Authorization und Cookie, und Header wie Host und Content-Length setzt es selbst."
         },
         "convenienceMethods": {
           "title": "Convenience-Methoden",
@@ -33,7 +34,7 @@
         },
         "permissions": {
           "title": "HTTP-Berechtigungen",
-          "intro": "Alle URLs müssen in deinem Manifest deklariert sein. Prüfe Berechtigungen vor dem Stellen von Anfragen:",
+          "intro": "Eine web-Berechtigung hat ein Ziel und eine Action, das ist eine HTTP-Methode oder * für jede Methode; die Manifest-Kategorie heißt http oder web. Ein Ziel ist *, eine Domain wie example.org (inklusive Subdomains), *.example.org (nur Subdomains) oder ein URL-Muster wie https://api.example.com/* mit einem einzelnen * am Ende des Pfads. Ohne Action ist jede Methode erlaubt:",
           "note": "Für detaillierte Berechtigungsinformationen siehe den",
           "learnMore": "Berechtigungs-Leitfaden"
         },

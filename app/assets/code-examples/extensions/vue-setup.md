@@ -1,28 +1,21 @@
 ```vue
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { useHaexVaultSdk } from '@haex-space/vault-sdk/vue'
 import manifest from '../haextension/manifest.json'
+import { runMigrationsAsync } from './database/migrate'
 
-const {
-  client,           // HaexVaultSdk instance
-  extensionInfo,    // Ref<ExtensionInfo | null>
-  context,          // Ref<ApplicationContext | null>
-  isSetupComplete,  // Ref<boolean>
-  db,               // Drizzle ORM instance
-  storage,          // StorageAPI
-  getTableName      // (name: string) => string
-} = useHaexVaultSdk({ manifest, debug: true })
+const { client, extensionInfo, context, isSetupComplete } = useHaexVaultSdk({ manifest })
 
-// Wait for initialization
-onMounted(async () => {
-  await client.ready()
-  console.log('Extension loaded:', extensionInfo.value?.name)
-})
+// The setup hook runs once; isSetupComplete becomes true after it finished
+client.onSetup(() => runMigrationsAsync(client))
+onMounted(() => client.setupComplete())
 </script>
 
 <template>
   <div v-if="!isSetupComplete">Loading...</div>
   <div v-else>
+    <p>{{ extensionInfo?.name }}</p>
     <p>Theme: {{ context?.theme }}</p>
     <p>Platform: {{ context?.platform }}</p>
   </div>

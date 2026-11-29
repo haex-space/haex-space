@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Loader2, Upload, FileArchive, CheckCircle2, AlertCircle } from 'lucide-vue-next'
+import { ArrowLeft, Loader2, FileArchive, CheckCircle2, AlertCircle } from 'lucide-vue-next'
 import { useMarketplaceStore } from '~/stores/marketplace'
 import { useExtensionUpload } from '~/composables/useExtensionUpload'
 
@@ -19,9 +19,7 @@ const {
   iconUrl,
   parseError,
   isValid: isValidExtension,
-  dropZoneRef,
-  isOverDropZone,
-  handleFileInput,
+  processFile,
   clear: clearFile,
   getIconFile,
 } = useExtensionUpload()
@@ -63,7 +61,7 @@ async function handleSubmit() {
     }
 
     // Upload the bundle with version info and manifest
-    await store.uploadExtensionBundle(slug, file.value, manifest.value.version, manifest.value as unknown as Record<string, unknown>)
+    await store.uploadExtensionBundle(slug, file.value, manifest.value.version, manifest.value)
 
     // Upload icon if available
     const iconFile = await getIconFile()
@@ -78,7 +76,7 @@ async function handleSubmit() {
 
     await navigateTo(localePath(`/developer/extensions/${slug}`))
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
+    const message = err instanceof Error ? err.message : String(err)
     // Map API error messages to i18n keys
     if (message.includes('Version already exists')) {
       error.value = t('developer.extensions.new.upload.versionExists')
@@ -112,31 +110,7 @@ async function handleSubmit() {
       <Card>
         <CardContent class="pt-6">
           <div v-if="!manifest" class="space-y-4">
-            <!-- Dropzone -->
-            <div
-              ref="dropZoneRef"
-              class="border-2 border-dashed rounded-lg p-12 text-center transition-colors cursor-pointer"
-              :class="[
-                isOverDropZone ? 'border-primary bg-primary/5' : 'border-muted-foreground/25 hover:border-primary/50',
-                parseError ? 'border-destructive' : ''
-              ]"
-              @click="($refs.fileInput as HTMLInputElement).click()"
-            >
-              <input
-                ref="fileInput"
-                type="file"
-                accept=".xt"
-                class="hidden"
-                @change="handleFileInput"
-              />
-              <Upload class="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <p class="text-lg font-medium mb-1">
-                {{ t('developer.extensions.new.upload.dropzone') }}
-              </p>
-              <p class="text-sm text-muted-foreground">
-                {{ t('developer.extensions.new.upload.formats') }}
-              </p>
-            </div>
+            <DeveloperBundleDropzone :invalid="!!parseError" @select="processFile" />
 
             <!-- Parse Error -->
             <div v-if="parseError" class="flex items-center gap-2 text-sm text-destructive">
@@ -154,7 +128,7 @@ async function handleSubmit() {
               <div class="flex-1 min-w-0">
                 <p class="font-medium truncate">{{ file?.name }}</p>
                 <p class="text-sm text-muted-foreground">
-                  {{ (file?.size || 0 / 1024).toFixed(1) }} KB
+                  {{ formatBytes(file?.size ?? 0, 1) }}
                 </p>
               </div>
               <Button variant="ghost" size="sm" @click="clearFile">
@@ -190,7 +164,7 @@ async function handleSubmit() {
                   <span class="text-muted-foreground block mb-1">{{ t('developer.extensions.new.publicKey') }}</span>
                   <span class="font-mono text-xs break-all">{{ manifest.publicKey }}</span>
                 </div>
-                <div v-if="manifest.permissions.http?.length" class="py-2">
+                <div v-if="manifest.permissions?.http?.length" class="py-2">
                   <span class="text-muted-foreground block mb-1">{{ t('developer.extensions.new.upload.permissions') }}</span>
                   <div class="flex flex-wrap gap-1">
                     <Badge v-for="perm in manifest.permissions.http" :key="perm.target" variant="secondary">

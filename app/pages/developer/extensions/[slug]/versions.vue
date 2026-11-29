@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeft, Loader2, Package, Download, Calendar, FileArchive, History } from 'lucide-vue-next'
-import { useMarketplaceStore, type PublisherExtension } from '~/stores/marketplace'
+import { useMarketplaceStore } from '~/stores/marketplace'
+import type { PublisherExtension } from '~/types/marketplace'
 import type { ExtensionVersion } from '@haex-space/marketplace-sdk'
 
 const { t } = useI18n()
@@ -37,6 +38,8 @@ onMounted(async () => {
     } else {
       notFound.value = true
     }
+  } catch (error) {
+    console.error('Failed to load versions:', error)
   } finally {
     loading.value = false
   }
@@ -52,16 +55,16 @@ function formatDate(dateString: string) {
   })
 }
 
-function formatFileSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
-}
-
 async function downloadVersion(version: string) {
   if (!extension.value) return
-  const res = await store.getDownloadUrl(extension.value.slug, version)
-  window.open(res.downloadUrl, '_blank')
+  try {
+    const res = await store.getDownloadUrl(extension.value.slug, version)
+    // Not window.open: after the await the click no longer counts as a user
+    // gesture, so browsers block the new window as a popup.
+    window.location.assign(res.downloadUrl)
+  } catch (error) {
+    console.error('Failed to get download URL:', error)
+  }
 }
 </script>
 
@@ -152,7 +155,7 @@ async function downloadVersion(version: string) {
                   </td>
                   <td class="p-4 hidden md:table-cell">
                     <span class="text-sm text-muted-foreground">
-                      {{ formatFileSize(version.bundleSize) }}
+                      {{ formatBytes(version.bundleSize) }}
                     </span>
                   </td>
                   <td class="p-4 hidden lg:table-cell">

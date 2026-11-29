@@ -1,10 +1,13 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { getAssetFilePath } from "../../../utils/release-storage";
+import {
+  getAssetFilePath,
+  loadReleaseMetadata,
+} from "../../../utils/release-storage";
 
 export default defineEventHandler(async (event) => {
   // Path format: /api/releases/download/{tag_name}/{asset_name}
-  const pathParam = getRouterParam(event, "path");
+  const pathParam = getRouterParam(event, "path", { decode: true });
 
   if (!pathParam) {
     throw createError({
@@ -13,34 +16,20 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  // Split path into tag_name and asset_name
-  const parts = pathParam.split("/");
-  if (parts.length < 2) {
-    throw createError({
-      statusCode: 400,
-      message: "Invalid path format. Expected: {tag_name}/{asset_name}",
-    });
-  }
+  const separator = pathParam.indexOf("/");
+  const tagName = pathParam.slice(0, separator);
+  const assetName = pathParam.slice(separator + 1);
 
-  const tagName = parts[0]!;
-  const assetName = parts.slice(1).join("/"); // Handle potential nested paths
+  // Only assets recorded in the release metadata are served. Looking the
+  // request up there, instead of mapping it onto the file system, rules out
+  // directory traversal and half-downloaded files.
+  const asset = loadReleaseMetadata()
+    .find((r) => r.tag_name === tagName)
+    ?.assets.find((a) => a.name === assetName);
 
-  // Security: Prevent directory traversal
-  if (
-    tagName.includes("..") ||
-    assetName.includes("..") ||
-    assetName.includes("\\")
-  ) {
-    throw createError({
-      statusCode: 400,
-      message: "Invalid path",
-    });
-  }
+  const filePath = asset && getAssetFilePath(tagName, asset.name);
 
-  const filePath = getAssetFilePath(tagName, assetName);
-
-  // Check if file exists
-  if (!fs.existsSync(filePath)) {
+  if (!filePath || !fs.existsSync(filePath)) {
     throw createError({
       statusCode: 404,
       message: "Asset not found",
@@ -73,7 +62,7 @@ export default defineEventHandler(async (event) => {
   setHeader(
     event,
     "Content-Disposition",
-    `attachment; filename="${assetName}"`
+    `attachment; filename="${assetName.replaceAll('"', "")}"`
   );
   setHeader(event, "Cache-Control", "public, max-age=31536000, immutable");
 

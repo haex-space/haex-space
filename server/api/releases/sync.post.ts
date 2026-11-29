@@ -1,13 +1,10 @@
 import { Octokit } from "@octokit/rest";
 import {
-  downloadAsset,
-  upsertRelease,
-  getReleasePath,
+  syncRelease,
+  isReleaseMirrored,
+  isNightlyTag,
   getLatestStableRelease,
   getLatestNightlyRelease,
-  assetExists,
-  type StoredRelease,
-  type StoredAsset,
 } from "../../utils/release-storage";
 
 const REPO_OWNER = "haex-space";
@@ -57,23 +54,20 @@ export default defineEventHandler(async (event) => {
       (r) =>
         !r.draft &&
         !r.prerelease &&
-        !r.tag_name.startsWith("nightly-") &&
+        !isNightlyTag(r.tag_name) &&
         r.assets.length > 0
     );
     const latestNightly = releases.find(
-      (r) =>
-        !r.draft &&
-        r.tag_name.startsWith("nightly-") &&
-        r.assets.length > 0
+      (r) => !r.draft && isNightlyTag(r.tag_name) && r.assets.length > 0
     );
 
     const syncedReleases: string[] = [];
 
-    // Sync stable release if newer or not exists
+    // Sync stable release if newer, not mirrored yet, or mirrored incompletely
     if (latestStable) {
       if (
-        !existingStable ||
-        existingStable.tag_name !== latestStable.tag_name
+        existingStable?.tag_name !== latestStable.tag_name ||
+        !isReleaseMirrored(latestStable)
       ) {
         const synced = await syncRelease(latestStable);
         if (synced) syncedReleases.push(latestStable.tag_name);
@@ -84,11 +78,11 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    // Sync nightly release if newer or not exists
+    // Sync nightly release if newer, not mirrored yet, or mirrored incompletely
     if (latestNightly) {
       if (
-        !existingNightly ||
-        existingNightly.tag_name !== latestNightly.tag_name
+        existingNightly?.tag_name !== latestNightly.tag_name ||
+        !isReleaseMirrored(latestNightly)
       ) {
         const synced = await syncRelease(latestNightly);
         if (synced) syncedReleases.push(latestNightly.tag_name);
@@ -116,60 +110,3 @@ export default defineEventHandler(async (event) => {
     });
   }
 });
-
-async function syncRelease(release: {
-  tag_name: string;
-  prerelease: boolean;
-  published_at: string | null;
-  assets: Array<{
-    name: string;
-    browser_download_url: string;
-    size: number;
-  }>;
-}): Promise<boolean> {
-  console.log(`[Sync] Syncing release: ${release.tag_name}`);
-  const storedAssets: StoredAsset[] = [];
-  const releasePath = getReleasePath(release.tag_name);
-
-  for (const asset of release.assets) {
-    // Skip if asset already exists
-    if (assetExists(release.tag_name, asset.name)) {
-      console.log(`[Sync] Asset exists: ${asset.name}`);
-      storedAssets.push({
-        name: asset.name,
-        size: asset.size,
-        downloadUrl: `/api/releases/download/${release.tag_name}/${asset.name}`,
-      });
-      continue;
-    }
-
-    try {
-      console.log(`[Sync] Downloading: ${asset.name}`);
-      const destPath = `${releasePath}/${asset.name}`;
-      const size = await downloadAsset(asset.browser_download_url, destPath);
-
-      storedAssets.push({
-        name: asset.name,
-        size,
-        downloadUrl: `/api/releases/download/${release.tag_name}/${asset.name}`,
-      });
-    } catch (error) {
-      console.error(`[Sync] Failed to download ${asset.name}:`, error);
-    }
-  }
-
-  if (storedAssets.length === 0) {
-    console.error(`[Sync] No assets downloaded for ${release.tag_name}`);
-    return false;
-  }
-
-  const storedRelease: StoredRelease = {
-    tag_name: release.tag_name,
-    prerelease: release.prerelease,
-    published_at: release.published_at || new Date().toISOString(),
-    assets: storedAssets,
-  };
-
-  upsertRelease(storedRelease);
-  return true;
-}

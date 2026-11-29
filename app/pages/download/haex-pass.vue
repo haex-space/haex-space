@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Download, ExternalLink, Shield, Key, Fingerprint } from 'lucide-vue-next'
+import { ExternalLink, Shield, Key, Fingerprint } from 'lucide-vue-next'
+import type { DownloadItem } from '~/components/DownloadLinks.vue'
 
 const { t } = useI18n()
 
@@ -8,54 +9,20 @@ useSeoMeta({
   description: 'Download the haex-pass browser extension for Firefox and Chrome. Secure password management integrated with haex-vault.',
 })
 
-interface ReleaseAsset {
-  name: string
-  browser_download_url: string
-  size: number
+interface HaexPassRelease {
+  version: string
+  assets: Array<{ name: string, browser_download_url: string, size: number }>
 }
 
-interface Release {
-  tag_name: string
-  assets: ReleaseAsset[]
-}
+const { data: release, pending } = await useFetch<HaexPassRelease>('/api/releases/haex-pass')
 
-const { data: release, pending } = await useFetch<Release>(
-  'https://api.github.com/repos/haex-space/haextension/releases/latest',
-  {
-    transform: (data: Release) => ({
-      tag_name: data.tag_name,
-      assets: data.assets.map((a) => ({
-        name: a.name,
-        browser_download_url: a.browser_download_url,
-        size: a.size,
-      })),
-    }),
-  },
-)
+const version = computed(() => release.value?.version ?? '...')
 
-const version = computed(() => {
-  const tag = release.value?.tag_name || ''
-  return tag.replace('haex-pass-browser-v', '').replace('v', '') || '...'
-})
-
-function getAssetUrl(pattern: string): string {
-  if (!release.value?.assets) return '#'
-  const asset = release.value.assets.find((a) => a.name.includes(pattern))
-  return asset?.browser_download_url || '#'
-}
-
-function formatSize(bytes: number): string {
-  if (bytes === 0) return '0 B'
-  const k = 1024
-  const sizes = ['B', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return `${Number.parseFloat((bytes / k ** i).toFixed(1))} ${sizes[i]}`
-}
-
-function getAssetSize(pattern: string): string {
-  if (!release.value?.assets) return ''
-  const asset = release.value.assets.find((a) => a.name.includes(pattern))
-  return asset ? formatSize(asset.size) : ''
+function resolveDownload(label: string, extension: string): DownloadItem {
+  const asset = release.value?.assets.find((a) => a.name.endsWith(extension))
+  return asset
+    ? { label, url: asset.browser_download_url, size: formatBytes(asset.size, 1) }
+    : { label }
 }
 
 const browsers = computed(() => [
@@ -64,18 +31,14 @@ const browsers = computed(() => [
     name: 'Firefox',
     icon: 'simple-icons:firefox',
     description: t('downloadPass.firefox.description'),
-    downloads: [
-      { label: t('downloadPass.firefox.addon'), pattern: '.xpi' },
-    ],
+    downloads: [resolveDownload(t('downloadPass.firefox.addon'), '.xpi')],
   },
   {
     id: 'chrome',
     name: 'Chrome / Chromium',
     icon: 'simple-icons:googlechrome',
     description: t('downloadPass.chrome.description'),
-    downloads: [
-      { label: t('downloadPass.chrome.extension'), pattern: '.zip' },
-    ],
+    downloads: [resolveDownload(t('downloadPass.chrome.extension'), '.zip')],
   },
 ])
 
@@ -143,23 +106,8 @@ const features = computed(() => [
               {{ browser.description }}
             </CardDescription>
           </CardHeader>
-          <CardContent class="space-y-2">
-            <template v-if="pending">
-              <div class="h-12 rounded-lg bg-muted animate-pulse" />
-            </template>
-            <a
-              v-else
-              v-for="download in browser.downloads"
-              :key="download.pattern"
-              :href="getAssetUrl(download.pattern)"
-              class="flex items-center justify-between p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-muted/50 transition-colors group"
-            >
-              <div>
-                <span class="text-sm font-medium">{{ download.label }}</span>
-                <span class="text-xs text-muted-foreground ml-2">{{ getAssetSize(download.pattern) }}</span>
-              </div>
-              <Download class="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-            </a>
+          <CardContent>
+            <DownloadLinks :items="browser.downloads" :pending="pending" :has-release="!!release" />
           </CardContent>
         </Card>
       </div>

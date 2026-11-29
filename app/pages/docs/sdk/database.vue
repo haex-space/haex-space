@@ -37,7 +37,8 @@ tableOfContents.value = [
 
     <!-- Overview -->
     <DocsSection id="overview" :title="t('docs.sdkDatabase.sections.overview.title')" :icon="Database">
-      <p class="text-muted-foreground mb-6">{{ t('docs.sdkDatabase.sections.overview.intro') }}</p>
+      <p class="text-muted-foreground mb-4">{{ t('docs.sdkDatabase.sections.overview.intro') }}</p>
+      <p class="text-muted-foreground mb-6">{{ t('docs.sdkDatabase.sections.overview.sync') }}</p>
 
       <h3 class="font-semibold mb-3">{{ t('docs.sdkDatabase.sections.overview.tableName') }}</h3>
       <DocsCodeBlock path="/sdk/database-tablename" />
@@ -65,27 +66,21 @@ tableOfContents.value = [
 
       <h3 class="font-semibold mb-3 flex items-center gap-2">
         <PenLine class="w-4 h-4 text-primary" />
-        insert()
+        database.insert()
       </h3>
       <DocsCodeBlock path="/sdk/database-insert" class="mb-6" />
 
       <h3 class="font-semibold mb-3 flex items-center gap-2">
         <PenLine class="w-4 h-4 text-primary" />
-        update()
+        database.update()
       </h3>
       <DocsCodeBlock path="/sdk/database-update" class="mb-6" />
 
       <h3 class="font-semibold mb-3 flex items-center gap-2">
         <Trash2 class="w-4 h-4 text-primary" />
-        delete()
+        database.delete()
       </h3>
-      <DocsCodeBlock path="/sdk/database-delete" class="mb-6" />
-
-      <h3 class="font-semibold mb-3 flex items-center gap-2">
-        <Search class="w-4 h-4 text-primary" />
-        count()
-      </h3>
-      <DocsCodeBlock path="/sdk/database-count" />
+      <DocsCodeBlock path="/sdk/database-delete" />
     </DocsSection>
 
     <!-- Transactions -->
@@ -101,7 +96,11 @@ tableOfContents.value = [
     <!-- Migrations -->
     <DocsSection id="migrations" :title="t('docs.sdkDatabase.sections.migrations.title')" :icon="GitBranch">
       <p class="text-muted-foreground mb-6">{{ t('docs.sdkDatabase.sections.migrations.intro') }}</p>
-      <DocsCodeBlock path="/sdk/database-migrations" />
+      <DocsCodeBlock path="/sdk/database-migrations" class="mb-6" />
+
+      <DocsAlert type="info">
+        {{ t('docs.sdkDatabase.sections.migrations.rules') }}
+      </DocsAlert>
     </DocsSection>
 
     <!-- Drizzle ORM -->

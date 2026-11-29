@@ -12,5 +12,5 @@ yarn install
 yarn add @haex-space/vault-sdk
 
 # Initialize extension structure
-yarn dlx haex init
+yarn haex init
 ```

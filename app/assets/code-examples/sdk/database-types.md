@@ -1,5 +1,14 @@
 ```typescript
+// Result of client.execute()
 interface ExecuteResult {
+  rowsAffected: number
+  lastInsertId?: number
+}
+
+// Result of client.database.execute()
+interface DatabaseQueryResult {
+  rows: unknown[]
+  columns?: string[]
   rowsAffected: number
   lastInsertId?: number
 }
@@ -13,18 +22,5 @@ interface MigrationResult {
   appliedCount: number
   alreadyAppliedCount: number
   appliedMigrations: string[]
-}
-
-interface DatabaseTableInfo {
-  name: string
-  columns: DatabaseColumnInfo[]
-}
-
-interface DatabaseColumnInfo {
-  name: string
-  type: string  // 'TEXT', 'INTEGER', 'REAL', 'BLOB'
-  notNull: boolean
-  defaultValue?: unknown
-  primaryKey: boolean
 }
 ```

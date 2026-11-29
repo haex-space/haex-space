@@ -1,11 +1,11 @@
 {
   "docs": {
     "extArch": {
-      "title": "Extension-System Architektur",
-      "subtitle": "Tiefgehende Dokumentation, wie Extensions sandboxed werden, mit haex-vault kommunizieren und sich in das Sync-System integrieren.",
+      "title": "Extension-System-Architektur",
+      "subtitle": "Wie Extensions isoliert, geprüft und mit Berechtigungen versehen werden, wie sie mit haex-vault kommunizieren und wie sie am Sync teilnehmen.",
       "toc": {
         "overview": "Übersicht",
-        "displayModes": "Anzeigemodi",
+        "sandbox": "Laufzeit & Sandbox",
         "lifecycle": "Lebenszyklus",
         "permissions": "Berechtigungen",
         "communication": "Kommunikation",
@@ -15,93 +15,127 @@
       "sections": {
         "overview": {
           "title": "Extension-Übersicht",
-          "intro": "Extensions sind sandboxed Webanwendungen, die innerhalb von haex-vault laufen. Sie können über das SDK auf Vault-Daten zugreifen, während sie vom Host-System und voneinander isoliert sind.",
+          "intro": "Extensions sind Web-Apps, die innerhalb von haex-vault laufen. Sie erreichen Vault-Daten nur über das SDK und die Berechtigungen, die du erteilst, und sind vom Host und voneinander isoliert.",
           "features": {
             "sandbox": {
-              "title": "Sandboxed Isolation",
-              "description": "Extensions laufen in isolierten Umgebungen mit expliziten Berechtigungen für jede Aktion."
+              "title": "Isolation in der Sandbox",
+              "description": "Jede Extension läuft in einem Sandbox-iframe mit strenger Content-Security-Policy und kann nur das tun, was ihre Berechtigungen erlauben."
             },
             "sdk": {
               "title": "Einheitliches SDK",
-              "description": "Das {'@'}haex-space/vault-sdk bietet eine konsistente API unabhängig vom Anzeigemodus."
+              "description": "Das {'@'}haex-space/vault-sdk bietet Extensions eine API für alles, was der Host anbietet."
             },
             "database": {
-              "title": "Eigene Datenbank-Tabellen",
-              "description": "Extensions können eigene Tabellen erstellen und verwalten mit automatischem CRDT-Sync."
+              "title": "Eigene Datenbanktabellen",
+              "description": "Extensions legen eigene Tabellen an und verwalten sie, mit automatischem CRDT-Sync."
             },
             "sync": {
               "title": "Automatischer Sync",
-              "description": "Extension-Daten werden automatisch zwischen Geräten mit demselben CRDT-System synchronisiert."
+              "description": "Extension-Daten und die Extension selbst erreichen deine anderen Geräte über den Vault-Sync."
             }
           }
         },
-        "displayModes": {
-          "title": "Anzeigemodi",
-          "intro": "Extensions rendern entweder als Tauri WebviewWindow (`window`) oder eingebetteten HTML-iframe (`iframe`). Der Modus `auto` wählt pro Plattform - Window auf Desktop, iframe auf Mobile.",
+        "sandbox": {
+          "title": "Laufzeit & Sandbox",
+          "intro": "Eine Extension öffnet sich immer als Tab im eigenen Fenstermanager von haex-vault: Ein Arbeitsbereich enthält Fenster, ein Fenster enthält Tabs, und ein Tab zeigt eine App. Der Inhalt eines Extension-Tabs ist ein Sandbox-iframe.",
           "table": {
             "aspect": "Aspekt",
-            "runtime": "Runtime",
-            "platform": "Plattform",
-            "isolation": "Isolation",
-            "communication": "Kommunikation",
-            "debugging": "Debugging"
+            "meaning": "Was es bedeutet",
+            "runtime": "Laufzeit",
+            "runtimeValue": "Ein Sandbox-iframe in einem haex-vault-Tab, auf jeder Plattform",
+            "files": "Dateien",
+            "filesValue": "Werden aus dem geprüften Bundle über ein eigenes URL-Schema ausgeliefert, und nur an den Frame, den haex-vault für die Extension geöffnet hat",
+            "scripts": "Skripte",
+            "scriptsValue": "Nur die eigenen Dateien der Extension und Inline-Skripte, deren Hash haex-vault nach der Prüfung des Bundles berechnet hat. WebAssembly ist erlaubt, eval nicht",
+            "network": "Netzwerk",
+            "networkValue": "Keines aus dem Frame selbst. Anfragen laufen über den Host und die Web-Berechtigung",
+            "rights": "Frame-Rechte",
+            "rightsValue": "Skripte, Pointer Lock und Vollbild. Kein Same-Origin-Zugriff, keine Popups, keine Navigation des Host-Fensters, keine Formulare",
+            "identity": "Identität",
+            "identityValue": "haex-vault erkennt anhand des Frames, den es geöffnet hat, welche Extension anfragt, und nie anhand dessen, was eine Nachricht behauptet"
           },
-          "manifest": {
-            "title": "Im Manifest konfigurieren"
+          "displayMode": {
+            "title": "Das Feld displayMode",
+            "description": "Manifeste dürfen displayMode noch enthalten, haex-vault ignoriert es aber: Jede Extension öffnet sich als Tab, und haex-vault öffnet keine nativen Fenster für Extensions."
           }
         },
         "lifecycle": {
           "title": "Extension-Lebenszyklus",
-          "intro": "Extensions durchlaufen einen definierten Lebenszyklus von Installation bis Runtime.",
+          "intro": "Eine Extension wird aus einem signierten .xt-Bundle installiert, entweder aus einer Datei oder als Download aus einem Marketplace.",
+          "signature": {
+            "title": "Signierte Bundles",
+            "description": "Ein Bundle enthält das Manifest, eine Liste jeder Datei mit Größe und Hash und eine Signatur mit dem Schlüssel des Herausgebers. haex-vault prüft Signatur und Dateiliste vor der Installation und erneut vor jedem Start. Bundles im älteren Format von haex-vault 2 werden abgelehnt und müssen mit dem haex-Tool des SDK neu signiert werden."
+          },
           "sync": {
-            "title": "Geräteübergreifende Installation",
-            "description": "Wenn du eine Extension installierst, werden die Metadaten auf andere Geräte synchronisiert. Die Extension-Dateien müssen jedoch separat auf jedem Gerät vom Marketplace heruntergeladen werden."
+            "title": "Installation auf mehreren Geräten",
+            "description": "Das Bundle liegt in der Vault-Datenbank. Installierst du eine Extension auf einem Gerät, erreicht sie deshalb über den Vault-Sync alle deine Geräte. Jedes Gerät prüft das Bundle und führt die Migrationen der Extension selbst aus, bevor die Extension dort startet."
           }
         },
         "permissions": {
           "title": "Berechtigungssystem",
-          "intro": "Extensions müssen Berechtigungen in ihrem Manifest deklarieren. Benutzer erteilen oder verweigern diese Berechtigungen während der Installation.",
+          "intro": "Extensions deklarieren die Berechtigungen, die sie brauchen, in ihrem Manifest. Du prüfst sie bei der Installation in einem Dialog, und alles, was nicht deklariert war, wird abgefragt, sobald die Extension es zum ersten Mal braucht.",
           "types": {
-            "title": "Berechtigungstypen"
+            "title": "Berechtigungsarten",
+            "databaseRead": "SELECT",
+            "databaseWrite": "SELECT sowie INSERT, UPDATE und DELETE",
+            "filesRead": "Dateien und Ordner lesen",
+            "filesWrite": "Dateien und Ordner lesen und schreiben",
+            "web": "HTTP-Methode und Origin sind Teil der Berechtigung",
+            "shell": "Ein Programm ausführen (nur Desktop, pro Gerät gemerkt)",
+            "more": "Weitere Arten betreffen Passwörter, Kontakte, Mail, Benachrichtigungen, Remote-Speicher, verschlüsselte Ordner, Agent-Tools, Modelle und Kanäle zu anderen Vaults. Berechtigungen für verschlüsselte Ordner und Modelle kannst nur du auf Nachfrage erteilen, nie ein Manifest."
+          },
+          "behavior": {
+            "title": "Wie entschieden wird",
+            "confirmed": "Eine Berechtigung, die das Manifest deklariert und die du bei der Installation bestätigt hast, läuft ohne Rückfrage durch.",
+            "ask": "Alles andere fragt dich: erlauben oder verweigern, mit der Option, die Entscheidung zu merken. Eine ausdrückliche Verweigerung schlägt eine Erlaubnis.",
+            "scope": "Gemerkte Berechtigungen sind Vault-Daten und gelten auf allen deinen Geräten, außer shell, das nur auf einem Gerät gilt. Vorläufige Berechtigungen gelten, bis der Vault geschlossen wird."
           },
           "enforcement": {
-            "title": "Berechtigungsdurchsetzung"
+            "title": "Wo Berechtigungen durchgesetzt werden",
+            "host": "Berechtigungen setzt das Rust-Backend von haex-vault durch, nie die Extension oder das Frontend. Jede Anfrage eines Frames läuft durch eine zentrale Prüfstelle. Sie erkennt die anfragende Extension an ihrem Frame, prüft die Berechtigung und führt erst dann die Host-Funktion aus. Eine Methode, die nicht auf der Allowlist steht, wird abgelehnt.",
+            "sql": "Extension-SQL wird zweimal von unabhängigen Schichten geprüft: Eine Vorprüfung parst die Anweisung und findet jede Tabelle, die sie berührt, und ein SQLite-Authorizer beurteilt dann, worauf SQLite beim Vorbereiten der Anweisung wirklich zugreift. Beide erlauben nur die eigenen Tabellen der Extension und Tabellen anderer Extensions, für die sie eine Berechtigung hat."
           }
         },
         "communication": {
           "title": "Extension-Kommunikation",
-          "intro": "Extensions kommunizieren mit dem Host über unterschiedliche Transports je nach Anzeigemodus, aber das SDK bietet in beiden Fällen die gleiche API.",
+          "intro": "Das SDK versteckt das Protokoll. Darunter gibt haex-vault jedem Frame einen privaten Nachrichten-Port. Der Frame sendet Anfragen und empfängt Antworten über diesen Port, und das Frontend leitet sie an das Rust-Backend weiter, das die Prüfung vornimmt.",
           "iframe": {
-            "title": "iframe-Kommunikation (postMessage)"
+            "title": "Nachrichten zwischen Extension und Host"
           },
-          "webview": {
-            "title": "Window-Kommunikation (Tauri WebviewWindow)"
+          "tools": {
+            "title": "Tools für den Assistenten",
+            "description": "In die andere Richtung kann der integrierte Assistent von haex-vault Tools aufrufen, die eine Extension in ihrem signierten Manifest deklariert. Dafür wird MCP genutzt, mit haex-vault als Client. Jedes Tool deklariert seine Wirkung (read, change oder destructive), die bestimmt, wie ein Aufruf freigegeben wird."
           }
         },
         "devMode": {
           "title": "Entwicklungsmodus",
-          "intro": "Während der Entwicklung können Extensions von einem lokalen Dev-Server mit Hot-Reload-Unterstützung geladen werden.",
+          "intro": "Während der Entwicklung kannst du eine Extension direkt aus deinem Projektordner laden, statt ein signiertes Bundle zu installieren. Das funktioniert in den Desktop-Apps.",
+          "steps": {
+            "step1": "Öffne Einstellungen → Erweiterungen und schalte „Entwicklermodus“ ein. Er gilt nur für dieses Gerät, und das Umschalten lädt das Fenster von haex-vault neu.",
+            "step2": "Wähle „Projekt laden“ und den Ordner, der haextension/manifest.json enthält. Der Dialog „Erweiterung im Entwicklermodus laden“ zeigt, was geladen werden soll.",
+            "step3": "Die Extension öffnet sich in einem Tab mit dem Badge „Dev“. Mit „Entladen“ entfernst du sie wieder."
+          },
           "features": {
             "hotReload": {
-              "title": "Hot Reload",
-              "description": "Änderungen an deinem Extension-Code werden sofort reflektiert, ohne Neuinstallation."
+              "title": "Hot Reload aus deinem Dev-Server",
+              "description": "haex-vault zeigt die Extension von deinem Dev-Server auf localhost oder 127.0.0.1, sodass Hot Reload von deinem eigenen Dev-Server kommt, ohne Neuinstallation."
             },
             "localOnly": {
               "title": "Nur lokale Daten",
-              "description": "Dev-Extension-Tabellen werden NICHT auf andere Geräte synchronisiert. Sie verwenden CREATE TABLE IF NOT EXISTS für Idempotenz."
+              "description": "Tabellen einer Entwicklungsversion werden ohne CRDT-Spalten angelegt und deshalb nie synchronisiert. Beim Entladen werden Registrierung, Berechtigungen und Speicher gelöscht und die Tabellen verworfen."
             }
           },
           "important": {
-            "title": "Kein CRDT-Sync",
-            "description": "Dev-Extension-Tabellen sind nur lokal und werden nicht zum haex-sync-server gepusht. Sobald du die Extension signierst + installierst, ist die volle Sync-Unterstützung aktiv."
+            "title": "Getrennt von installierten Extensions",
+            "description": "Eine Entwicklungsversion ist nicht signiert und erreicht deshalb nie die Daten einer installierten Extension. Das Laden wird abgelehnt, solange eine Extension mit demselben Schlüssel und Namen installiert ist. Eine signierte, installierte Extension bekommt synchronisierte Tabellen."
           }
         },
         "syncEvents": {
           "title": "Sync-Updates empfangen",
-          "intro": "Extensions können auf Sync-Events lauschen, um ihre Daten neu zu laden, wenn Änderungen von anderen Geräten eintreffen.",
-          "automatic": {
-            "title": "Automatisches Tabellen-Präfix",
-            "description": "Extension-Tabellen werden automatisch mit dem Public Key und Namen der Extension präfixiert, sodass du nur Events für deine eigenen Tabellen erhältst."
+          "intro": "haex-vault teilt geöffneten Extensions mit, welche Tabellen sich geändert haben, egal ob die Änderung von einer Bearbeitung auf diesem Gerät oder von einem anderen Gerät kam. Höre auf das Event, um deine Daten neu zu laden.",
+          "filtered": {
+            "title": "Gefiltert auf das, was du lesen darfst",
+            "description": "Die Liste enthält nur Tabellen, die die Extension lesen darf: ihre eigenen Tabellen und Tabellen anderer Extensions, für die sie eine Leseberechtigung hat. Kerntabellen erscheinen nie."
           }
         }
       }

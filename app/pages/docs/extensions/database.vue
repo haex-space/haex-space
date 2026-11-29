@@ -12,7 +12,6 @@ const tableOfContents = useState('docs-toc')
 tableOfContents.value = [
   { id: 'overview', title: t('docs.database.toc.overview'), level: 2 },
   { id: 'table-naming', title: t('docs.database.toc.tableNaming'), level: 2 },
-  { id: 'creating-tables', title: t('docs.database.toc.creatingTables'), level: 2 },
   { id: 'migrations', title: t('docs.database.toc.migrations'), level: 2 },
   { id: 'queries', title: t('docs.database.toc.queries'), level: 2 },
   { id: 'crdt-sync', title: t('docs.database.toc.crdtSync'), level: 2 },
@@ -21,240 +20,63 @@ tableOfContents.value = [
 ]
 
 const code = {
-  tableNaming: `import { useHaexVaultSdk } from '@haex-space/vault-sdk/vue'
+  tableNaming: `const table = client.getTableName('notes')
+// "b4401f13f65e576b8a30ff9fd83df82a8bb707e1994d40c99996fe88603cefca__my-extension__notes"
 
-const { client, getTableName } = useHaexVaultSdk()
+// In a schema file, without a client:
+import { getTableName } from '@haex-space/vault-sdk'
+const name = getTableName(manifest.publicKey, pkg.name, 'notes')`,
 
-// Get the full prefixed table name
-const tableName = getTableName('users')
-// Returns: "a1b2c3d4__my-extension__users"
-
-// Use in SQL queries
-const users = await client.query(\`SELECT * FROM \${tableName}\`)`,
-
-  createTable: `// Using the setup hook (recommended)
-client.onSetup(async () => {
-  const tableName = client.getTableName('passwords')
-
-  await client.execute(\`
-    CREATE TABLE IF NOT EXISTS \${tableName} (
-      id TEXT PRIMARY KEY,
-      title TEXT NOT NULL,
-      username TEXT,
-      password TEXT NOT NULL,
-      url TEXT,
-      notes TEXT,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-    )
-  \`)
-})
-
-// Don't forget to call setupComplete()
-await client.setupComplete()`,
-
-  migrations: `import { useHaexVaultSdk } from '@haex-space/vault-sdk/vue'
-
-const { client } = useHaexVaultSdk()
-
-client.onSetup(async () => {
-  const tableName = client.getTableName('passwords')
-
-  await client.registerMigrationsAsync('1.0.0', [
-    {
-      name: '001_create_passwords_table',
-      sql: \`
-        CREATE TABLE IF NOT EXISTS \${tableName} (
-          id TEXT PRIMARY KEY,
-          title TEXT NOT NULL,
-          password TEXT NOT NULL,
-          created_at TEXT DEFAULT CURRENT_TIMESTAMP
-        )
-      \`
-    },
-    {
-      name: '002_add_category_column',
-      sql: \`
-        ALTER TABLE \${tableName}
-        ADD COLUMN category TEXT DEFAULT 'general'
-      \`
-    },
-    {
-      name: '003_add_url_column',
-      sql: \`
-        ALTER TABLE \${tableName}
-        ADD COLUMN url TEXT
-      \`
-    }
-  ])
-})
-
-await client.setupComplete()`,
-
-  querySelect: `// Simple SELECT
-const users = await client.query<User>('SELECT * FROM users')
-
-// With parameters (prevents SQL injection)
-const user = await client.query<User>(
-  'SELECT * FROM users WHERE id = ?',
-  [userId]
-)
-
-// Using select() alias
-const activeUsers = await client.select<User>(
-  'SELECT * FROM users WHERE active = ?',
-  [true]
-)`,
-
-  queryInsert: `// Using execute() for INSERT
-const result = await client.execute(
-  'INSERT INTO users (id, name, email) VALUES (?, ?, ?)',
-  [crypto.randomUUID(), 'John Doe', 'john@example.com']
-)
-console.log('Inserted ID:', result.lastInsertId)
-
-// Using the insert() helper
-const id = await client.insert('users', {
-  id: crypto.randomUUID(),
-  name: 'Jane Doe',
-  email: 'jane@example.com'
+  noSyncTable: `// Drizzle schema: the suffix _no_sync keeps the table on this device
+export const imageCache = sqliteTable(tableName('image_cache_no_sync'), {
+  id: text('id').primaryKey(),
+  imageUrl: text('image_url').notNull(),
+  cachedAt: integer('cached_at').notNull(),
 })`,
 
-  queryUpdate: `// Using execute() for UPDATE
-const result = await client.execute(
-  'UPDATE users SET name = ? WHERE id = ?',
-  ['John Smith', userId]
-)
-console.log('Rows affected:', result.rowsAffected)
+  drizzleQueries: `import { eq, like, desc } from 'drizzle-orm'
+import { notes } from './database/schema'
 
-// Using the update() helper
-const rowsAffected = await client.update(
-  'users',
-  { name: 'John Smith', updated_at: new Date().toISOString() },
-  'id = ?',
-  [userId]
-)`,
+const all = await db.select().from(notes).orderBy(desc(notes.updatedAt))
 
-  queryDelete: `// Using execute() for DELETE
-await client.execute('DELETE FROM users WHERE id = ?', [userId])
+const matches = await db.select().from(notes).where(like(notes.title, '%todo%'))
 
-// Using the delete() helper
-const rowsDeleted = await client.delete('users', 'id = ?', [userId])`,
-
-  transactions: `// Execute multiple statements in a transaction
-await client.transaction([
-  'INSERT INTO users (id, name) VALUES ("1", "John")',
-  'INSERT INTO profiles (user_id, bio) VALUES ("1", "Hello!")',
-  'UPDATE stats SET user_count = user_count + 1'
-])`,
-
-  crdtTable: `// haex-vault automatically adds CRDT columns to all tables.
-// You don't need to define them in your schema.
-
-await client.execute(\`
-  CREATE TABLE IF NOT EXISTS \${tableName} (
-    id TEXT PRIMARY KEY,
-    title TEXT NOT NULL,
-    content TEXT
-  )
-\`)
-
-// The following columns are managed automatically by haex-vault:
-// - haex_hlc:         Row-level Hybrid Logical Clock
-//                     (max over all column HLCs)
-// - haex_column_hlcs: JSON map of HLC per column for column-level
-//                     last-write-wins merging
-
-// Deletes are NOT marked with a tombstone column on the table.
-// A BEFORE DELETE trigger logs them into haex_deleted_rows so they
-// are still replicated by sync.
-
-// Important: Do NOT create columns starting with 'haex_'.
-// They are reserved by the CRDT layer.`,
-
-  noSyncTable: `// Tables ending with _no_sync are NOT synchronized
-// Use this for local-only data like caches or session state
-
-const cacheName = client.getTableName('image_cache_no_sync')
-
-await client.execute(\`
-  CREATE TABLE IF NOT EXISTS \${cacheName} (
-    id TEXT PRIMARY KEY,
-    image_url TEXT NOT NULL,
-    cached_data BLOB,
-    cached_at TEXT DEFAULT CURRENT_TIMESTAMP
-  )
-\`)
-
-// This table will:
-// - NOT get CRDT columns (haex_hlc, haex_column_hlcs)
-// - NOT be synchronized between devices
-// - Be purely local to this device
-
-// Use cases:
-// - Cache data that can be regenerated
-// - Session/auth tokens
-// - Temporary processing data
-// - Device-specific settings`,
-
-  drizzleSetup: `import { useHaexVaultSdk } from '@haex-space/vault-sdk/vue'
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
-
-const { client } = useHaexVaultSdk()
-
-// Define your schema
-const users = sqliteTable('users', {
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  email: text('email').unique(),
-  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
-})
-
-const posts = sqliteTable('posts', {
-  id: text('id').primaryKey(),
-  userId: text('user_id').references(() => users.id),
-  title: text('title').notNull(),
-  content: text('content'),
-})
-
-// Initialize Drizzle ORM
-const db = client.initializeDatabase({ users, posts })`,
-
-  drizzleQueries: `// Type-safe queries with Drizzle
-import { eq, like, and, desc } from 'drizzle-orm'
-
-// Select all users
-const allUsers = await db.select().from(users)
-
-// Select with conditions
-const activeUsers = await db
-  .select()
-  .from(users)
-  .where(eq(users.active, true))
-
-// Join tables
-const postsWithAuthors = await db
-  .select({
-    postTitle: posts.title,
-    authorName: users.name
-  })
-  .from(posts)
-  .leftJoin(users, eq(posts.userId, users.id))
-  .orderBy(desc(posts.createdAt))
-
-// Insert with type safety
-await db.insert(users).values({
+await db.insert(notes).values({
   id: crypto.randomUUID(),
-  name: 'John Doe',
-  email: 'john@example.com'
+  title: 'Groceries',
+  updatedAt: Date.now(),
 })
 
-// Update
-await db
-  .update(users)
-  .set({ name: 'Jane Doe' })
-  .where(eq(users.id, userId))`
+await db.update(notes).set({ title: 'Renamed' }).where(eq(notes.id, noteId))
+
+await db.delete(notes).where(eq(notes.id, noteId))`
 }
+
+const features = computed(() => [
+  { icon: Table, key: 'sqlite' },
+  { icon: Layers, key: 'namespaced' },
+  { icon: GitBranch, key: 'migrations' },
+  { icon: RefreshCw, key: 'crdt' }
+].map(({ icon, key }) => ({
+  icon,
+  title: t(`docs.database.features.${key}.title`),
+  description: t(`docs.database.features.${key}.description`)
+})))
+
+const namingRules = ['extensionName', 'tableName', 'separator', 'quoting']
+const migrationRules = ['allowed', 'forbidden', 'editing']
+const queryRules = ['statements', 'tables', 'syncColumns', 'writes', 'limits']
+const syncColumns = [
+  { name: 'haex_hlc_no_sync', key: 'hlc' },
+  { name: 'haex_column_hlcs_no_sync', key: 'hlcs' },
+  { name: 'haex_column_sigs_no_sync', key: 'sigs' }
+]
+const noSyncExamples = [
+  { name: 'notes', synced: true, key: 'syncedData' },
+  { name: 'settings', synced: true, key: 'userPrefs' },
+  { name: 'cache_no_sync', synced: false, key: 'cacheData' },
+  { name: 'session_no_sync', synced: false, key: 'sessionData' }
+]
 </script>
 
 <template>
@@ -284,28 +106,7 @@ await db
         {{ t('docs.database.sections.overview.systemTablesNote') }}
       </DocsAlert>
 
-      <DocsFeatureGrid :features="[
-        {
-          icon: Table,
-          title: t('docs.database.features.sqlite.title'),
-          description: t('docs.database.features.sqlite.description')
-        },
-        {
-          icon: Layers,
-          title: t('docs.database.features.namespaced.title'),
-          description: t('docs.database.features.namespaced.description')
-        },
-        {
-          icon: GitBranch,
-          title: t('docs.database.features.migrations.title'),
-          description: t('docs.database.features.migrations.description')
-        },
-        {
-          icon: RefreshCw,
-          title: t('docs.database.features.crdt.title'),
-          description: t('docs.database.features.crdt.description')
-        }
-      ]" />
+      <DocsFeatureGrid :features="features" />
     </DocsSection>
 
     <!-- Table Naming -->
@@ -313,29 +114,27 @@ await db
       <p class="text-muted-foreground mb-4">{{ t('docs.database.sections.tableNaming.intro') }}</p>
 
       <div class="bg-muted rounded-lg p-4 mb-6">
-        <code class="text-sm">"{public_key}__{extension_name}__{table_name}"</code>
+        <code class="text-sm">publicKey__extensionName__tableName</code>
       </div>
 
       <p class="text-muted-foreground mb-4">{{ t('docs.database.sections.tableNaming.helper') }}</p>
-      <DocsCodeBlock :code="code.tableNaming" language="typescript" />
-    </DocsSection>
+      <DocsCodeBlock :code="code.tableNaming" language="typescript" class="mb-6" />
 
-    <!-- Creating Tables -->
-    <DocsSection id="creating-tables" :title="t('docs.database.sections.creatingTables.title')" :icon="Code">
-      <p class="text-muted-foreground mb-6">{{ t('docs.database.sections.creatingTables.intro') }}</p>
-      <DocsCodeBlock :code="code.createTable" language="typescript" />
-
-      <DocsAlert type="info" class="mt-6">
-        {{ t('docs.database.sections.creatingTables.note') }}
-      </DocsAlert>
+      <ul class="list-disc ml-6 space-y-2 text-sm text-muted-foreground">
+        <li v-for="rule in namingRules" :key="rule">{{ t(`docs.database.sections.tableNaming.rules.${rule}`) }}</li>
+      </ul>
     </DocsSection>
 
     <!-- Migrations -->
     <DocsSection id="migrations" :title="t('docs.database.sections.migrations.title')" :icon="GitBranch">
       <p class="text-muted-foreground mb-6">{{ t('docs.database.sections.migrations.intro') }}</p>
-      <DocsCodeBlock :code="code.migrations" language="typescript" />
+      <DocsCodeBlock path="/extensions/migrations" class="mb-6" />
 
-      <DocsAlert type="warning" class="mt-6">
+      <ul class="list-disc ml-6 space-y-2 text-sm text-muted-foreground mb-6">
+        <li v-for="rule in migrationRules" :key="rule">{{ t(`docs.database.sections.migrations.rules.${rule}`) }}</li>
+      </ul>
+
+      <DocsAlert type="warning">
         {{ t('docs.database.sections.migrations.warning') }}
       </DocsAlert>
     </DocsSection>
@@ -343,21 +142,12 @@ await db
     <!-- Queries -->
     <DocsSection id="queries" :title="t('docs.database.sections.queries.title')" :icon="Code">
       <p class="text-muted-foreground mb-6">{{ t('docs.database.sections.queries.intro') }}</p>
+      <DocsCodeBlock path="/extensions/database-queries" class="mb-6" />
 
-      <h3 class="font-semibold mb-3">SELECT</h3>
-      <DocsCodeBlock :code="code.querySelect" language="typescript" class="mb-6" />
-
-      <h3 class="font-semibold mb-3">INSERT</h3>
-      <DocsCodeBlock :code="code.queryInsert" language="typescript" class="mb-6" />
-
-      <h3 class="font-semibold mb-3">UPDATE</h3>
-      <DocsCodeBlock :code="code.queryUpdate" language="typescript" class="mb-6" />
-
-      <h3 class="font-semibold mb-3">DELETE</h3>
-      <DocsCodeBlock :code="code.queryDelete" language="typescript" class="mb-6" />
-
-      <h3 class="font-semibold mb-3">{{ t('docs.database.sections.queries.transactions') }}</h3>
-      <DocsCodeBlock :code="code.transactions" language="typescript" />
+      <h3 class="font-semibold mb-3">{{ t('docs.database.sections.queries.rulesTitle') }}</h3>
+      <ul class="list-disc ml-6 space-y-2 text-sm text-muted-foreground">
+        <li v-for="rule in queryRules" :key="rule">{{ t(`docs.database.sections.queries.rules.${rule}`) }}</li>
+      </ul>
     </DocsSection>
 
     <!-- CRDT Sync -->
@@ -369,20 +159,13 @@ await db
           <thead>
             <tr class="border-b">
               <th class="text-left py-3 px-4 font-medium">{{ t('docs.database.sections.crdtSync.column') }}</th>
-              <th class="text-left py-3 px-4 font-medium">{{ t('docs.database.sections.crdtSync.type') }}</th>
               <th class="text-left py-3 px-4 font-medium">{{ t('docs.database.sections.crdtSync.purpose') }}</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b">
-              <td class="py-3 px-4"><code class="text-primary">haex_hlc</code></td>
-              <td class="py-3 px-4 text-muted-foreground">TEXT</td>
-              <td class="py-3 px-4 text-muted-foreground">{{ t('docs.database.sections.crdtSync.hlcDesc') }}</td>
-            </tr>
-            <tr>
-              <td class="py-3 px-4"><code class="text-primary">haex_column_hlcs</code></td>
-              <td class="py-3 px-4 text-muted-foreground">TEXT</td>
-              <td class="py-3 px-4 text-muted-foreground">{{ t('docs.database.sections.crdtSync.hlcsDesc') }}</td>
+            <tr v-for="column in syncColumns" :key="column.name" class="border-b last:border-0">
+              <td class="py-3 px-4"><code class="text-primary">{{ column.name }}</code></td>
+              <td class="py-3 px-4 text-muted-foreground">{{ t(`docs.database.sections.crdtSync.${column.key}Desc`) }}</td>
             </tr>
           </tbody>
         </table>
@@ -392,9 +175,7 @@ await db
         {{ t('docs.database.sections.crdtSync.deletesNote') }}
       </DocsAlert>
 
-      <DocsCodeBlock :code="code.crdtTable" language="typescript" />
-
-      <DocsAlert type="warning" class="mt-6">
+      <DocsAlert type="warning">
         {{ t('docs.database.sections.crdtSync.warning') }}
       </DocsAlert>
     </DocsSection>
@@ -415,25 +196,10 @@ await db
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b">
-              <td class="py-3 px-4"><code class="text-primary">passwords</code></td>
-              <td class="py-3 px-4 text-green-500">✓</td>
-              <td class="py-3 px-4 text-muted-foreground">{{ t('docs.database.sections.noSyncTables.syncedData') }}</td>
-            </tr>
-            <tr class="border-b">
-              <td class="py-3 px-4"><code class="text-primary">settings</code></td>
-              <td class="py-3 px-4 text-green-500">✓</td>
-              <td class="py-3 px-4 text-muted-foreground">{{ t('docs.database.sections.noSyncTables.userPrefs') }}</td>
-            </tr>
-            <tr class="border-b">
-              <td class="py-3 px-4"><code class="text-primary">cache_no_sync</code></td>
-              <td class="py-3 px-4 text-red-500">✗</td>
-              <td class="py-3 px-4 text-muted-foreground">{{ t('docs.database.sections.noSyncTables.cacheData') }}</td>
-            </tr>
-            <tr>
-              <td class="py-3 px-4"><code class="text-primary">session_no_sync</code></td>
-              <td class="py-3 px-4 text-red-500">✗</td>
-              <td class="py-3 px-4 text-muted-foreground">{{ t('docs.database.sections.noSyncTables.sessionData') }}</td>
+            <tr v-for="example in noSyncExamples" :key="example.name" class="border-b last:border-0">
+              <td class="py-3 px-4"><code class="text-primary">{{ example.name }}</code></td>
+              <td class="py-3 px-4" :class="example.synced ? 'text-green-500' : 'text-red-500'">{{ example.synced ? '✓' : '✗' }}</td>
+              <td class="py-3 px-4 text-muted-foreground">{{ t(`docs.database.sections.noSyncTables.${example.key}`) }}</td>
             </tr>
           </tbody>
         </table>
@@ -449,7 +215,7 @@ await db
       <p class="text-muted-foreground mb-6">{{ t('docs.database.sections.drizzleOrm.intro') }}</p>
 
       <h3 class="font-semibold mb-3">{{ t('docs.database.sections.drizzleOrm.setup') }}</h3>
-      <DocsCodeBlock :code="code.drizzleSetup" language="typescript" class="mb-6" />
+      <DocsCodeBlock path="/extensions/drizzle-setup" class="mb-6" />
 
       <h3 class="font-semibold mb-3">{{ t('docs.database.sections.drizzleOrm.queries') }}</h3>
       <DocsCodeBlock :code="code.drizzleQueries" language="typescript" />

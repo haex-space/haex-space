@@ -1,75 +1,37 @@
-# Nuxt Minimal Starter
+# haex.space
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+The website of [HaexVault](https://github.com/haex-space/haex-vault): landing page, install and download pages, the extension marketplace with its developer portal, and the developer documentation.
 
-## Setup
+Built with Nuxt 4, Vue 3, Tailwind CSS and shadcn-vue. English and German texts live in `i18n/locales/`.
 
-Make sure to install dependencies:
+## Development
+
+Requires Node.js 22 and pnpm in the version `package.json` pins (`corepack enable`). The repository's Nix devShell (`nix develop`, or direnv with the checked-in `.envrc`) provides both.
 
 ```bash
-# npm
-npm install
-
-# pnpm
 pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+cp .env.example .env   # then fill in the values you need
+pnpm dev               # http://localhost:3000
 ```
 
-## Development Server
+Pages that talk to the marketplace need the `NUXT_PUBLIC_MARKETPLACE_*` variables; everything else runs without configuration.
 
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
-```
-
-## Production
-
-Build the application for production:
+## Checks
 
 ```bash
-# npm
-npm run build
-
-# pnpm
+pnpm typecheck
+pnpm test
 pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
 ```
 
-Locally preview production build:
+CI runs the first two on every pull request.
 
-```bash
-# npm
-npm run preview
+## Documentation content
 
-# pnpm
-pnpm preview
+The developer documentation under `app/pages/docs/` describes haex-vault and `@haex-space/vault-sdk`. Its prose is in `i18n/locales/<locale>/docs/`, its code samples in `app/assets/code-examples/`. When either project changes behaviour that the docs describe, the docs change with it.
 
-# yarn
-yarn preview
+## Release and deployment
 
-# bun
-bun run preview
-```
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/). release-please opens a release pull request from them; merging it tags the version and builds the container image `ghcr.io/haex-space/haex-space`, which the server pulls.
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+The site can mirror the installers of the latest haex-vault release (`server/api/releases/`), fed by a GitHub release webhook or the manual sync endpoint. Without a mirror it links to the GitHub release assets. See `.env.example` for the settings.

@@ -2,13 +2,12 @@
   "docs": {
     "manifest": {
       "title": "Manifest-Referenz",
-      "subtitle": "Vollständige Referenz für die Extension manifest.json Dateistruktur und alle verfügbaren Felder.",
+      "subtitle": "Referenz für das Extension-Manifest haextension/manifest.json und alle Felder, die haex-vault liest.",
       "required": "erforderlich",
       "toc": {
         "overview": "Übersicht",
-        "requiredFields": "Erforderliche Felder",
+        "requiredFields": "Pflichtfelder",
         "optionalFields": "Optionale Felder",
-        "displayModes": "Anzeigemodi",
         "permissions": "Berechtigungen",
         "completeExample": "Vollständiges Beispiel"
       },
@@ -19,57 +18,47 @@
         "description": "Beschreibung"
       },
       "fields": {
-        "name": "Eindeutiger Bezeichner für deine Extension (Kleinbuchstaben, alphanumerisch, Bindestriche)",
-        "version": "Semantische Versionszeichenkette (z.B. 1.0.0)",
-        "publicKey": "Ed25519 Public Key (Base64, generiert durch haex init)",
-        "author": "Autorenname, der im Marketplace angezeigt wird",
-        "description": "Menschenlesbare Beschreibung deiner Extension",
-        "homepage": "URL zur Homepage oder Repository deiner Extension",
-        "entry": "HTML-Einstiegspunkt relativ zum Build-Output",
-        "icon": "Pfad zum Extension-Icon (relativ zum Extension-Root)",
-        "displayMode": "Wie die Extension in haex-vault angezeigt wird",
-        "singleInstance": "Wenn true, kann nur eine Instanz gleichzeitig laufen",
-        "migrationsDir": "Pfad (relativ zum Extension-Root) zu einem Drizzle-Style Migrations-Verzeichnis mit _journal.json und *.sql-Dateien",
-        "i18n": "Locale-spezifische Overrides für Name und Beschreibung (Key ist der Locale-Code, z.B. 'de', 'en')",
-        "signature": "Ed25519-Signatur (wird automatisch beim Signieren hinzugefügt)"
-      },
-      "displayModes": {
-        "auto": "Wählt automatisch den besten Modus (Tauri WebviewWindow auf Desktop, iframe auf Mobile)",
-        "window": "In einem dedizierten Tauri WebviewWindow mit nativen Fenstersteuerungen öffnen",
-        "iframe": "Als eingebetteten iframe innerhalb von haex-vault rendern"
+        "name": "Bezeichner deiner Extension: ein Kleinbuchstabe, gefolgt von Kleinbuchstaben, Ziffern und Bindestrichen. haex sign übernimmt ihn immer aus der package.json, halte beide also gleich.",
+        "version": "Semantische Version (SemVer 2.0.0), z. B. 1.0.0. Fehlt sie im Manifest, nutzt haex sign die Version aus der package.json.",
+        "publicKey": "Dein Ed25519 Public Key: 64 Hex-Zeichen in Kleinbuchstaben. haex init schreibt ihn in die manifest.json und in haextension/public.key.",
+        "displayName": "Name, der in haex-vault angezeigt wird.",
+        "author": "Name des Autors. Fällt auf die package.json zurück.",
+        "description": "Kurze Beschreibung deiner Extension.",
+        "homepage": "URL der Homepage oder des Repositorys deiner Extension. Fällt auf die package.json zurück.",
+        "entry": "HTML-Einstiegsdatei im Bundle.",
+        "icon": "Pfad der Icon-Datei im Bundle, z. B. haextension/icon.png. Dateien im haextension-Ordner werden mit Ausnahme der Schlüssel ins Bundle gepackt.",
+        "singleInstance": "Wenn true, wird die Extension höchstens einmal geöffnet.",
+        "migrationsDir": "Ordner mit Drizzle-Migrationen im Bundle (meta/_journal.json und je Migration eine .sql-Datei). haex sign kopiert ihn aus build.migrationsSourceDir, standardmäßig app/ gefolgt vom Wert von migrationsDir.",
+        "i18n": "Übersetzungen von Name und Beschreibung je Sprachcode, z. B. de und en.",
+        "permissions": "Die Berechtigungen, die du erklärst, als Listen je Kategorie. Siehe unten.",
+        "permissionsDefault": "leere Listen",
+        "openers": "Arten von Links, die deine Extension öffnet: bis zu 8 Einträge der Form wort.wort. haex-vault kennt nur mail.compose. Die Anmeldung gibt keinen Zugriff.",
+        "tools": "Funktionen, die deine Extension dem Agenten von haex-vault anbietet. Jedes Tool hat name, title (de und en), description, inputSchema, effect (read, change oder destructive) und examples (de und en); bis zu 32 Tools. Der Nutzer bestätigt sie bei der Installation.",
+        "displayMode": "Wird akzeptiert, aber ignoriert: haex-vault 3 öffnet eine Extension immer als Tab."
       },
       "sections": {
         "overview": {
           "title": "Übersicht",
-          "intro": "Die manifest.json Datei ist das Herzstück deiner Extension. Sie definiert Metadaten, Berechtigungen und Konfiguration. Die minimal erforderlichen Felder sind:"
+          "intro": "Das Manifest beschreibt deine Extension gegenüber haex-vault. In einem Vite-Projekt ist das Minimum:"
         },
         "requiredFields": {
-          "title": "Erforderliche Felder",
-          "intro": "Diese Felder müssen in jedem Manifest vorhanden sein:"
+          "title": "Pflichtfelder",
+          "intro": "Das signierte Manifest muss diese Felder enthalten:"
         },
         "optionalFields": {
           "title": "Optionale Felder",
-          "intro": "Diese Felder erweitern deine Extension, sind aber nicht erforderlich:"
-        },
-        "displayModes": {
-          "title": "Anzeigemodi",
-          "intro": "Das displayMode Feld steuert, wie deine Extension in haex-vault erscheint:"
+          "intro": "Alle anderen Felder sind optional:",
+          "signatureNote": "Das Manifest hat kein Feld signature. haex sign schreibt die Signatur nach haextension/signature.json. Ein Bundle im alten Format, mit der Signatur im Manifest, wird als legacy_signature_format abgelehnt; signiere es mit dem aktuellen haex-Werkzeug neu."
         },
         "permissions": {
           "title": "Berechtigungen",
-          "intro": "Deklariere alle Berechtigungen, die deine Extension benötigt, im Manifest. Benutzer werden diese während der Installation überprüfen.",
-          "database": "Datenbank-Berechtigungen",
-          "databaseDesc": "Operationen: read | readWrite | create | delete | alterDrop. Targets sind die vollständig prefixed Tabellennamen anderer Extensions:",
-          "filesystem": "Dateisystem-Berechtigungen",
-          "filesystemDesc": "Operationen: read | readWrite. Targets verwenden Glob-Patterns:",
-          "http": "HTTP-Berechtigungen",
-          "httpDesc": "Nur URL-Pattern - jede erlaubte URL oder Domain wird als target deklariert. Die HTTP-Methode wird zwar aus dem Manifest geparst, aber zur Laufzeit derzeit nicht enforced. Targets verwenden Glob-Patterns:",
-          "note": "Für detaillierte Berechtigungsinformationen siehe den",
-          "learnMore": "Berechtigungs-Leitfaden"
+          "intro": "Erkläre Berechtigungen als Listen je Kategorie. Jeder Eintrag hat ein target und eine operation (der Schlüssel action funktioniert ebenfalls). Der Nutzer prüft sie bei der Installation.",
+          "note": "Alle Kategorien, Ziele und Operationen sind im",
+          "learnMore": "Berechtigungen-Leitfaden beschrieben"
         },
         "completeExample": {
           "title": "Vollständiges Beispiel",
-          "intro": "Hier ist ein vollständiges Manifest mit allen häufig verwendeten Feldern:"
+          "intro": "Ein Manifest mit den üblichen Feldern:"
         }
       }
     }

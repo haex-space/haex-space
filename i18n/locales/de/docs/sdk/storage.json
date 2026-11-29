@@ -14,7 +14,7 @@
         "overview": {
           "title": "Übersicht",
           "intro": "Die Storage API bietet einen einfachen Key-Value-Store, der auf deine Extension begrenzt ist. Sie ist perfekt für Einstellungen, Präferenzen und einfache Daten, die nicht die Komplexität einer Datenbank benötigen.",
-          "note": "Storage-Daten sind auf deine Extension begrenzt und bleiben über Sitzungen hinweg erhalten."
+          "note": "Storage-Daten sind auf deine Extension begrenzt, bleiben auf diesem Gerät (sie werden nicht synchronisiert) und bleiben über Sitzungen hinweg erhalten. Ein Schlüssel darf bis zu 1 KiB groß sein, ein Wert bis zu 1 MiB, und eine Extension kann pro Gerät bis zu 10 MiB speichern."
         },
         "basicUsage": {
           "title": "Grundlegende Verwendung",

@@ -3,11 +3,16 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { initHaexVaultSdk, isSetupComplete } from '@haex-space/vault-sdk/svelte'
-  import manifest from '../haextension/manifest.json'
+  import manifest from './manifest'
 
   onMount(() => {
-    // Initialize SDK with manifest (call once at app startup)
-    initHaexVaultSdk({ manifest, debug: import.meta.env.DEV })
+    // Call once at app startup
+    const client = initHaexVaultSdk({ manifest, debug: import.meta.env.DEV })
+
+    client.onSetup(async () => {
+      // register your migrations here, see the Database API
+    })
+    void client.setupComplete()
   })
 </script>
 

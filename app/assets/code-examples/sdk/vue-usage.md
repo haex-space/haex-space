@@ -1,19 +1,29 @@
 ```vue
 <script setup lang="ts">
-import { useHaexVaultSdk } from '@haex-space/vault-sdk/vue'
+import { computed, onMounted, watch } from 'vue'
+import { haex } from './haex'
 
-const { client, context, getTableName } = useHaexVaultSdk()
+const { client, context, isSetupComplete, getTableName } = haex
 
-// Access context - reactive refs
-const theme = computed(() => context.value?.theme)     // 'light' | 'dark'
-const locale = computed(() => context.value?.locale)   // 'en', 'de', etc.
+const theme = computed(() => context.value?.theme)       // 'light' | 'dark' | 'system'
+const locale = computed(() => context.value?.locale)     // 'en', 'de', etc.
 const platform = computed(() => context.value?.platform) // 'linux', 'windows', 'macos', 'android', 'ios', etc.
 
-// Database operations with namespaced table names
+watch(theme, (value) => {
+  document.documentElement.classList.toggle('dark', value === 'dark')
+}, { immediate: true })
+
+// Runs the setup hook; isSetupComplete becomes true afterwards
+onMounted(() => client.setupComplete())
+
 async function loadData() {
-  const tableName = getTableName('users')
-  const users = await client.query(`SELECT * FROM ${tableName}`)
+  const users = await client.query(`SELECT * FROM ${getTableName('users')}`)
   console.log(users)
 }
 </script>
+
+<template>
+  <p v-if="!isSetupComplete">Initializing...</p>
+  <button v-else @click="loadData">Load data</button>
+</template>
 ```

@@ -10,7 +10,7 @@
     "features": {
       "encryption": {
         "title": "End-to-End Encrypted",
-        "description": "All content is encrypted on your device. Only metadata (table, column, timestamp) remains visible for efficient sync."
+        "description": "Your vault is an encrypted database on your device. Devices exchange changes over an authenticated, encrypted connection – no server stores your data."
       },
       "privacy": {
         "title": "Privacy First",
@@ -18,11 +18,11 @@
       },
       "offline": {
         "title": "Offline & Local First",
-        "description": "The app works completely without internet. Sync is optional – use our servers or host your own."
+        "description": "The app works completely without internet. Changes sync as soon as your devices can reach each other again."
       },
       "sync": {
         "title": "Seamless Sync",
-        "description": "Real-time synchronization across all your devices. Changes sync instantly, no matter where you are."
+        "description": "Linked devices sync directly with each other – over the local network at home, or over the internet when you are away."
       },
       "extensions": {
         "title": "Extension Marketplace",
@@ -30,11 +30,11 @@
       },
       "crossPlatform": {
         "title": "One App, All Platforms",
-        "description": "Developers build one web extension and instantly reach all platforms. No platform-specific adaptations required."
+        "description": "Developers build one web extension and reach Linux, macOS, Windows and Android. No platform-specific adaptations required."
       },
       "crdt": {
         "title": "Conflict-Free Sync",
-        "description": "CRDTs enable safe synchronization across devices – even with encrypted data. No conflicts, no data loss."
+        "description": "CRDT-based sync merges concurrent edits from several devices automatically. Extension developers do not have to implement sync themselves."
       },
       "localStorage": {
         "title": "True Local Storage",
@@ -42,7 +42,7 @@
       },
       "selfHostable": {
         "title": "Self-Hostable",
-        "description": "Run your own sync server for maximum independence. Your infrastructure, your rules."
+        "description": "No server stores or carries your vault. You can replace the relays that help devices find each other with your own, and run your own extension marketplace."
       }
     },
     "marketplaceCta": {

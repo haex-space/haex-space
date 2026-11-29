@@ -1,25 +1,20 @@
-```rust
-// Rust - Permission Check Flow (simplified)
-//
-// 1. Frontend sends an extension request through Tauri IPC.
-// 2. The relevant command handler resolves the resource and action,
-//    looks up a matching ExtensionPermission in haex_extension_permissions,
-//    and routes by status.
-fn handle_db_request(extension_id: &str, sql: &str) -> Result<...> {
-    let target = parse_table_target(sql)?;            // e.g. "pkA__ext__items"
-    let action = derive_db_action(sql)?;              // Read | ReadWrite | Create | Delete | AlterDrop
+```sql
+-- Every statement of an extension runs in the host. The frame never
+-- touches the database itself.
 
-    let permission = permission_manager.lookup(
-        extension_id,
-        ResourceType::Db,
-        action,
-        &target,
-    )?;
+-- Own table: always allowed.
+SELECT * FROM <prefix>__entries WHERE id = ?;
 
-    match permission.status {
-        PermissionStatus::Granted => run_sql(sql),
-        PermissionStatus::Denied  => Err(PermissionDenied),
-        PermissionStatus::Ask     => prompt_user_and_cache(permission),
-    }
-}
+-- Table of another installed extension: allowed with a database permission
+-- (read to select, readWrite to change). Without one, haex-vault asks you.
+SELECT * FROM <otherPrefix>__people;
+
+-- Core table: refused without asking, whatever has been granted.
+SELECT * FROM preferences;
+
+-- Also refused:
+INSERT OR REPLACE INTO <prefix>__entries (id, title) VALUES (?, ?);  -- not allowed
+SELECT 1; SELECT 2;                                                  -- one statement at a time
+CREATE TABLE <prefix>__more (id TEXT PRIMARY KEY);                   -- schema changes only via bundle migrations
+SELECT load_extension('x');                                          -- function not on the allowlist
 ```

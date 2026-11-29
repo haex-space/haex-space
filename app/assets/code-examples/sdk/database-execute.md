@@ -1,17 +1,8 @@
 ```typescript
-// execute(sql: string, params?: unknown[]): Promise<ExecuteResult>
-// Executes INSERT, UPDATE, DELETE, CREATE, ALTER statements
+// execute(sql: string, params?: unknown[]): Promise<{ rowsAffected: number; lastInsertId?: number }>
+// Executes a single INSERT, UPDATE or DELETE statement
 
 const tableName = client.getTableName('users')
-
-// CREATE TABLE
-await client.execute(`
-  CREATE TABLE IF NOT EXISTS ${tableName} (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    email TEXT UNIQUE
-  )
-`)
 
 // INSERT
 const result = await client.execute(
@@ -29,4 +20,7 @@ await client.execute(
 
 // DELETE
 await client.execute(`DELETE FROM ${tableName} WHERE id = ?`, [userId])
+
+// CREATE TABLE and ALTER TABLE are rejected here. Create and change
+// tables with migrations (see below).
 ```

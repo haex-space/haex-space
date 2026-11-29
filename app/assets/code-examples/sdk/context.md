@@ -1,15 +1,16 @@
 ```typescript
-// In a Vue / React / Svelte adapter, `context` is reactive.
-// In the plain JS client it's a plain getter (`client.context`).
+// In the Vue / React / Svelte adapters `context` is reactive.
+// In the plain JS client it's a getter (`client.context`).
 
 const { context } = useHaexVaultSdk()
 
 // Vue: context is a Ref<ApplicationContext | null>
 const ctx = context.value
 
-ctx?.theme    // 'light' | 'dark'
+ctx?.theme    // 'light' | 'dark' | 'system'
 ctx?.locale   // 'de' | 'en' | ...
-ctx?.platform // 'linux' | 'windows' | 'macos' | 'android' | 'ios'
+ctx?.platform // 'linux' | 'windows' | 'macos' | 'android' | 'ios' | ...
+ctx?.deviceId // unique identifier of this device
 
 // React to context changes (Vue)
 watch(() => context.value?.theme, (theme) => {
@@ -17,8 +18,8 @@ watch(() => context.value?.theme, (theme) => {
 })
 
 // In plain JS:
-//   const client = createHaexVaultSdk()
+//   const client = createHaexVaultSdk({ manifest })
 //   await client.ready()
 //   console.log(client.context?.theme)
-//   client.on('haextension:context:changed', (e) => { /* ... */ })
+//   client.subscribe(() => console.log(client.context))
 ```

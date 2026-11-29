@@ -2,7 +2,7 @@
   "docs": {
     "architecture": {
       "title": "Architecture Overview",
-      "subtitle": "Comprehensive technical documentation of the haex-vault architecture, components, and how they work together.",
+      "subtitle": "How haex-vault is built: a local encrypted vault on every device, synchronized directly between your devices.",
       "nav": {
         "sync": "Sync & CRDT",
         "extensions": "Extension System",
@@ -12,16 +12,15 @@
         "overview": "Overview",
         "techStack": "Tech Stack",
         "repositories": "Repositories",
-        "projectStructure": "Project Structure",
         "dataFlow": "Data Flow",
-        "security": "Security"
+        "security": "Security",
+        "services": "Online Services"
       },
       "repos": {
-        "vault": "Main application - Desktop / Mobile client (Tauri 2 + Vue 3)",
-        "syncServer": "haex-sync-server: encrypted column-level change log over HTTP + WebSocket",
-        "marketplace": "Extension marketplace and distribution",
-        "sdk": "{'@'}haex-space/vault-sdk - SDK + CLI for extension developers",
-        "website": "haex.space website and documentation"
+        "vault": "The app: Tauri 2, Nuxt frontend and Rust backend",
+        "sdk": "{'@'}haex-space/vault-sdk: SDK and CLI for extension developers, and the bundle format haex-vault reads",
+        "extensions": "Monorepo of extensions for haex-vault",
+        "crdt": "Column-level CRDT storage on SQLCipher, used by haex-vault"
       },
       "techStack": {
         "frontend": {
@@ -31,7 +30,7 @@
           "title": "Backend (Rust)"
         },
         "sync": {
-          "title": "Sync Server"
+          "title": "Device Sync"
         },
         "extensions": {
           "title": "Extensions"
@@ -40,62 +39,81 @@
       "sections": {
         "overview": {
           "title": "System Overview",
-          "intro": "haex-vault is a Tauri-based desktop and mobile application that serves as a secure host for extensions (haextensions). The architecture is designed around three core principles: offline-first operation, end-to-end encryption, and extensibility.",
-          "description": "A Vue 3 frontend talks to a Rust backend through Tauri's IPC layer. All user data is stored in an encrypted SQLite database (SQLCipher), with CRDT-based replication to haex-sync-server."
+          "intro": "haex-vault is a desktop and mobile app that keeps your data in a local, encrypted vault and hosts extensions (haextensions). It is built on three ideas: every device holds a complete copy of the vault, devices sync directly with each other without a central server, and extensions run sandboxed with permissions you control.",
+          "description": "The Nuxt frontend talks to the Rust backend through Tauri commands. Everything lives in one SQLite database per vault, encrypted with SQLCipher. The haex-crdt library records every change so that your devices can merge them, and your devices exchange those changes over authenticated, encrypted QUIC connections."
         },
         "techStack": {
           "title": "Technology Stack",
-          "intro": "haex-vault uses a modern tech stack optimized for security, performance, and developer experience."
+          "intro": "The main building blocks of haex-vault 3."
         },
         "repositories": {
-          "title": "Repository Structure",
-          "intro": "The haex ecosystem consists of multiple repositories, each with a specific responsibility."
-        },
-        "projectStructure": {
-          "title": "Project Structure",
-          "intro": "The main haex-vault repository follows a standard Tauri project structure with additional organization for the CRDT sync system and extension runtime."
+          "title": "Repositories",
+          "intro": "The haex ecosystem consists of several repositories."
         },
         "dataFlow": {
           "title": "Data Flow",
-          "intro": "Data flows through the system in a predictable pattern, from user interaction through the sync layer.",
-          "diagram": "User Action → Vue Component → Pinia Store → Tauri IPC → Rust Backend → SQLite",
+          "intro": "A change travels from your click to the database, and from there to your other devices.",
           "steps": {
             "step1": {
               "title": "User Interaction",
-              "description": "User interacts with Vue components. Changes are dispatched to Pinia stores."
+              "description": "You interact with Vue components. State lives in Pinia stores."
             },
             "step2": {
-              "title": "IPC Communication",
-              "description": "Stores call Tauri commands through composable handlers. Data is serialized for IPC."
+              "title": "Tauri Commands",
+              "description": "The frontend calls Tauri commands. Commands that touch the vault only work while the vault is open."
             },
             "step3": {
-              "title": "Rust Processing",
-              "description": "Rust backend validates, encrypts, and stores data in SQLite. CRDT triggers fire."
+              "title": "Rust and haex-crdt",
+              "description": "The Rust backend writes to the SQLCipher database through haex-crdt. All writes of one transaction share one HLC timestamp, and database triggers record which columns changed."
             },
             "step4": {
-              "title": "Sync Orchestration",
-              "description": "Sync orchestrator detects dirty tables and pushes to haex-sync-server. Other devices receive a WebSocket nudge that triggers a debounced pull."
+              "title": "Sync",
+              "description": "Your other devices learn that there is something new and pull the changes directly from your device. The frontend refreshes its views from a single change event, whether the change came from a local edit or from another device."
             }
           }
         },
         "security": {
           "title": "Security Architecture",
-          "intro": "Security is built into every layer of the haex-vault architecture.",
+          "intro": "Security does not depend on a server: it is built into the vault file, the device keys and the connections between your devices.",
           "encryption": {
             "title": "Encrypted Storage",
-            "description": "All user data is stored in an SQLCipher-encrypted SQLite database. The encryption key is derived from the user's vault password."
+            "description": "The whole vault database is encrypted with SQLCipher. The key comes from your vault passphrase (at least 8 characters), which haex-vault only uses to open the database."
           },
-          "twoPassword": {
-            "title": "DID-Based Authentication",
-            "description": "haex-vault uses a local cryptographic identity (DID) for server authentication and a separate vault password for local encryption:",
-            "vault": "Vault Password",
-            "vaultDesc": "Used to derive the SQLCipher key and the vault encryption key. Never leaves the device.",
-            "server": "DID Identity",
-            "serverDesc": "Each device holds a local key pair. Requests to haex-sync-server are signed with the private key."
+          "devices": {
+            "title": "Trusted Devices",
+            "description": "Each device has its own keys, stored inside the encrypted database. The vault itself has a key pair too: its private key exists only on main devices and signs the device list. A device only syncs with devices on that list."
           },
-          "e2e": {
-            "title": "End-to-End Encryption",
-            "description": "Every column value is encrypted with the vault key (AES-256-GCM) before it leaves the device. The sync server never sees plaintext."
+          "transport": {
+            "title": "Authenticated Transport",
+            "description": "Devices connect over QUIC with TLS. Before any vault data flows, both sides prove that they hold the key of a device on the signed list. No account or server is involved in this check."
+          },
+          "secrets": {
+            "title": "No Second Encryption Layer",
+            "description": "Secrets such as passwords are stored as ordinary values inside the encrypted database. They are protected by the vault encryption and by permission checks: extensions only get what you have granted, and the built-in AI assistant never receives a secret."
+          }
+        },
+        "services": {
+          "title": "Online Services",
+          "intro": "haex-vault does not need a haex.space account, and there is no sync server. Depending on what you use, it can contact these services:",
+          "relays": {
+            "title": "Nostr and iroh relays",
+            "description": "Nostr relays carry the short presence messages that devices use to find each other and, if you use the chat, messages to contacts. iroh relays forward encrypted connections between devices that cannot reach each other directly. Both lists can be edited in the settings. Chat attachments go to a Blossom server you choose."
+          },
+          "marketplace": {
+            "title": "Extension marketplaces",
+            "description": "Extensions are loaded over HTTPS from one or more marketplaces. The preset points to marketplace.haex.space; you can switch it off and add your own."
+          },
+          "storages": {
+            "title": "Your own storage",
+            "description": "S3, WebDAV and SFTP storages that you configure are used for files: the file browser, sync rules and encrypted folders. They never carry vault data."
+          },
+          "models": {
+            "title": "Models and AI providers",
+            "description": "Local models are downloaded from huggingface.co. AI providers that you configure are contacted when you use them."
+          },
+          "noAccount": {
+            "title": "No account, no telemetry",
+            "description": "haex-vault has no haex.space account and contains no telemetry or analytics code. Installers are published as GitHub releases."
           }
         }
       }

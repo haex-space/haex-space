@@ -2,11 +2,10 @@
   "docs": {
     "database": {
       "title": "Database",
-      "subtitle": "Learn how to use SQLite databases in your extension with migrations, CRDT sync, and Drizzle ORM.",
+      "subtitle": "How your extension stores data: its own SQLite tables, migrations, sync and Drizzle ORM.",
       "toc": {
         "overview": "Overview",
         "tableNaming": "Table Naming",
-        "creatingTables": "Creating Tables",
         "migrations": "Migrations",
         "queries": "Queries",
         "crdtSync": "CRDT Sync",
@@ -15,16 +14,16 @@
       },
       "features": {
         "sqlite": {
-          "title": "Full SQLite",
-          "description": "Complete SQLite support with all standard SQL features"
+          "title": "SQL & Drizzle",
+          "description": "Read and write with SQL statements or with Drizzle ORM"
         },
         "namespaced": {
           "title": "Namespaced Tables",
-          "description": "Tables are automatically prefixed to prevent conflicts"
+          "description": "Table names carry your public key and extension name, so extensions never collide"
         },
         "migrations": {
           "title": "Migrations",
-          "description": "Version-controlled schema changes with automatic tracking"
+          "description": "Shipped in the bundle and applied by haex-vault when the extension starts"
         },
         "crdt": {
           "title": "CRDT Sync",
@@ -34,56 +33,69 @@
       "sections": {
         "overview": {
           "title": "Overview",
-          "intro": "Extensions have access to a SQLite database with automatic table namespacing. Your tables are prefixed with your public key to prevent conflicts with other extensions.",
-          "ownTablesNote": "Extensions can create, read, and modify their own tables within their namespace without any permissions. Permissions are only required when accessing tables from other extensions.",
-          "systemTablesNote": "System tables (prefixed with haex_) are protected and cannot be accessed by extensions, even with wildcard patterns."
+          "intro": "Your extension has its own SQLite tables inside the vault's database. You create them with migrations that ship in your bundle; at runtime you read and write rows with single SQL statements or with Drizzle ORM.",
+          "ownTablesNote": "Your own tables need no permission. Another extension's tables need a database permission in your manifest.",
+          "systemTablesNote": "Tables that do not belong to an extension, that is haex-vault's own tables including every haex_ table and SQLite's own tables, can never be reached by SQL, whatever permissions you hold."
         },
         "tableNaming": {
           "title": "Table Naming",
-          "intro": "Tables are automatically namespaced with the pattern:",
-          "helper": "Use the getTableName() helper to get the full prefixed name:"
-        },
-        "creatingTables": {
-          "title": "Creating Tables",
-          "intro": "Create tables using the onSetup hook to ensure they exist before your extension runs:",
-          "note": "The onSetup callback runs once when your extension initializes. Always call setupComplete() after registering your setup hooks."
+          "intro": "Every table name has three parts separated by two underscores:",
+          "helper": "Get the full name with client.getTableName(). A schema file has no client, so it builds the name with getTableName() from the SDK:",
+          "rules": {
+            "extensionName": "The extension name is a lowercase letter followed by lowercase letters, digits and hyphens.",
+            "tableName": "The table part is a lowercase letter followed by lowercase letters, digits, _ and -. Names are compared without regard to case.",
+            "separator": "A double underscore separates the parts, so it cannot appear inside one.",
+            "quoting": "A name with a hyphen must be quoted in SQL with double quotes. The helpers in client.database do that for you."
+          }
         },
         "migrations": {
           "title": "Migrations",
-          "intro": "Use migrations to evolve your database schema over time. Migrations are tracked and only run once:",
-          "warning": "Migration names must be unique. Once a migration has run, its SQL cannot be changed. Add a new migration for schema changes."
+          "intro": "Migrations create and change your tables. Generate them with drizzle-kit, point migrationsDir in the manifest at them and let haex sign put them into the bundle. haex-vault applies pending migrations whenever the extension starts. The setup hook registers the same files; a migration that is not part of the installed bundle is refused.",
+          "rules": {
+            "allowed": "Allowed: CREATE TABLE and CREATE INDEX on your own tables (foreign keys only to your own tables), ALTER TABLE (add, rename or drop a column, rename the table), DROP TABLE, DROP INDEX, and INSERT, UPDATE and DELETE on your own tables.",
+            "forbidden": "Not allowed: views, triggers, virtual tables, TEMP tables, ATTACH, any PRAGMA, VACUUM, transaction control, tables of other extensions and columns starting with haex_.",
+            "editing": "Do not change a migration that was already applied. Add a new one instead."
+          },
+          "warning": "If a migration fails or is refused, the extension does not start. One migration may run for 60 seconds."
         },
         "queries": {
           "title": "Queries & Mutations",
-          "intro": "The SDK provides methods for all common database operations:",
-          "transactions": "Transactions"
+          "intro": "client.query() and client.execute() send one statement to haex-vault. Rows come back as arrays of values in column order; client.database.execute() also returns the column names, and Drizzle maps rows to objects.",
+          "rulesTitle": "What SQL is allowed",
+          "rules": {
+            "statements": "Each call runs exactly one SELECT, INSERT, UPDATE or DELETE statement. RETURNING, ON CONFLICT ... DO UPDATE and WITH are fine. CREATE, ALTER, DROP, PRAGMA, ATTACH and transaction statements are refused; use migrations for schema changes.",
+            "tables": "You can use your own tables and the tables of other extensions you hold a permission for.",
+            "syncColumns": "Columns starting with haex_ cannot be read or written by name, and results contain no sync columns.",
+            "writes": "On synced tables INSERT OR REPLACE is not allowed, and UPDATE cannot change the primary key of an existing row.",
+            "limits": "Default limits: 10,000 rows per answer, 1,000,000 bytes of SQL, 5 seconds per call, 16 MiB per answer and 20 calls at the same time. Exceeding one rejects the call with code 7000."
+          }
         },
         "crdtSync": {
           "title": "CRDT Sync",
-          "intro": "haex-vault automatically adds these columns to all tables for sync support. You don't need to define them:",
+          "intro": "haex-vault adds these columns to your synced tables. You do not define them:",
           "column": "Column",
-          "type": "Type",
           "purpose": "Purpose",
-          "hlcDesc": "Row-level Hybrid Logical Clock (max across all column HLCs)",
-          "hlcsDesc": "JSON map of HLC per column for column-level last-write-wins",
-          "deletesNote": "There is no tombstone column on your tables. Deletes are real DELETEs; a BEFORE DELETE trigger logs them into haex_deleted_rows so they can still be replicated by sync.",
-          "warning": "Do not create columns starting with 'haex_' in your schema. These are reserved and managed by the CRDT layer."
+          "hlcDesc": "Hybrid Logical Clock of the row",
+          "hlcsDesc": "JSON map with the clock of each column, for column-level last-write-wins",
+          "sigsDesc": "JSON map with the signature of each column",
+          "deletesNote": "There is no tombstone column on your tables. Deletes are real DELETEs; a BEFORE DELETE trigger logs them into haex_deleted_rows so they can be replicated.",
+          "warning": "Do not create columns starting with haex_. They are reserved for the CRDT layer."
         },
         "noSyncTables": {
           "title": "No-Sync Tables",
-          "intro": "Sometimes you need tables that should NOT be synchronized between devices. For example, caches, session tokens, or temporary data. Use the _no_sync suffix to exclude tables from CRDT synchronization.",
+          "intro": "Tables whose name ends in _no_sync are not synchronized: they get no sync columns and no delete log and stay on the device. Use them for caches, session data or device-specific settings.",
           "tableName": "Table Name",
           "synced": "Synced",
           "useCase": "Use Case",
           "syncedData": "User data synced across devices",
           "userPrefs": "User preferences synced across devices",
           "cacheData": "Local cache, regenerated per device",
-          "sessionData": "Auth tokens, device-specific",
-          "tip": "Tables with the _no_sync suffix don't get CRDT columns and are completely local to each device. Data in these tables will be lost if the app is uninstalled."
+          "sessionData": "Device-specific session data",
+          "tip": "The rows of a _no_sync table exist on one device only, so store nothing there that you cannot regenerate."
         },
         "drizzleOrm": {
           "title": "Drizzle ORM",
-          "intro": "For type-safe database access, use the built-in Drizzle ORM integration:",
+          "intro": "Drizzle gives you typed queries. Build the schema's table names with getTableName(), because Drizzle does not add the prefix, then call initializeDatabase():",
           "setup": "Schema Definition",
           "queries": "Type-Safe Queries"
         }

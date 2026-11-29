@@ -2,26 +2,19 @@
 {
   "permissions": {
     "database": [
-      {
-        "target": "MCowBQYDK2Vw...__password-manager__credentials",
-        "operation": "read"
-      },
-      {
-        "target": "MCowBQYDK2Vw...__password-manager__categories",
-        "operation": "readWrite"
-      }
+      { "target": "<publicKey>__other-extension__*", "operation": "read" }
     ],
     "filesystem": [
-      {
-        "target": "/exports",
-        "operation": "readWrite"
-      }
+      { "target": "/srv/exports", "operation": "readWrite" }
     ],
     "http": [
-      { "target": "https://api.example.com/**" },
-      { "target": "https://cdn.example.com/*" }
+      { "target": "https://api.example.com/*", "operation": "GET" },
+      { "target": "*.example.org" }
     ],
-    "shell": null
+    "notifications": [
+      { "target": "*" }
+    ],
+    "shell": []
   }
 }
 ```

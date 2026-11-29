@@ -1,11 +1,11 @@
 ```typescript
-// update(table: string, data: Record<string, unknown>,
-//        where: string, whereParams?: unknown[]): Promise<number>
+// client.database.update(table: string, data: Record<string, unknown>,
+//                        where: string, whereParams?: unknown[]): Promise<number>
 // Helper for updating records, returns rows affected
 
 const tableName = client.getTableName('users')
 
-const rowsAffected = await client.update(
+const rowsAffected = await client.database.update(
   tableName,
   { name: 'Jane Doe', updated_at: new Date().toISOString() },
   'id = ?',
@@ -13,7 +13,7 @@ const rowsAffected = await client.update(
 )
 
 // Multiple conditions
-await client.update(
+await client.database.update(
   tableName,
   { active: false },
   'role = ? AND last_login < ?',

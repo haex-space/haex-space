@@ -1,0 +1,17 @@
+```json
+{
+  "dev": {
+    "port": 5173,
+    "host": "localhost",
+    "haextension_dir": "haextension"
+  },
+  "keys": {
+    "public_key_path": "haextension/public.key",
+    "private_key_path": "haextension/private.key"
+  },
+  "build": {
+    "distDir": "dist",
+    "migrationsSourceDir": "src/database/migrations"
+  }
+}
+```

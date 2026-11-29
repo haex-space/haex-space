@@ -4,8 +4,8 @@
 
 const postsTable = client.getTableName('posts')
 
-const posts = await client.select<Post>(
-  `SELECT * FROM ${postsTable} WHERE author_id = ? ORDER BY created_at DESC`,
+const posts = await client.select<[string, string, number]>(
+  `SELECT id, title, created_at FROM ${postsTable} WHERE author_id = ? ORDER BY created_at DESC`,
   [authorId]
 )
 ```

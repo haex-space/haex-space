@@ -1,30 +1,26 @@
 ```typescript
-// Query data
-const passwords = await client.query<Password>(
-  `SELECT * FROM ${getTableName('passwords')}`
+// The full table name contains hyphens when the extension name does: quote it.
+const table = client.getTableName('notes')
+
+// client.query() returns every row as an array of values, in column order
+const rows = await client.query<[string, string]>(
+  `SELECT id, title FROM "${table}" WHERE id = ?`,
+  [noteId]
 )
 
-// Query with parameters
-const password = await client.query<Password>(
-  `SELECT * FROM ${getTableName('passwords')} WHERE id = ?`,
-  [passwordId]
+// client.database.execute() also returns the column names
+const { rows: all, columns, rowsAffected, lastInsertId } = await client.database.execute(
+  `SELECT id, title FROM "${table}"`
 )
 
-// Insert data
-await client.execute(
-  `INSERT INTO ${getTableName('passwords')} (id, title, password) VALUES (?, ?, ?)`,
-  [crypto.randomUUID(), 'My Login', 'secret123']
-)
+// The database helpers quote the table name for you
+await client.database.insert(table, { id: crypto.randomUUID(), title: 'Hello' })
+await client.database.update(table, { title: 'Renamed' }, 'id = ?', [noteId])
+await client.database.delete(table, 'id = ?', [noteId])
 
-// Update data
-await client.execute(
-  `UPDATE ${getTableName('passwords')} SET title = ?, updated_at = datetime('now') WHERE id = ?`,
-  ['New Title', passwordId]
-)
-
-// Delete data
-await client.execute(
-  `DELETE FROM ${getTableName('passwords')} WHERE id = ?`,
-  [passwordId]
-)
+// Several statements, all or nothing
+await client.database.transaction([
+  { sql: `INSERT INTO "${table}" (id, title) VALUES (?, ?)`, params: ['a', 'One'] },
+  { sql: `INSERT INTO "${table}" (id, title) VALUES (?, ?)`, params: ['b', 'Two'] },
+])
 ```

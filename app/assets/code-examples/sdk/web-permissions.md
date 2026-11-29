@@ -1,16 +1,16 @@
-```typescript
-// HTTP permissions are declared by URL pattern in manifest.json.
-// The runtime check only matches the URL / domain - HTTP methods
-// are NOT enforced today.
-//
-//   "permissions": {
-//     "http": [
-//       { "target": "https://api.example.com/**" },
-//       { "target": "https://*.github.com/api/*" }
-//     ]
-//   }
+```json
+{
+  "permissions": {
+    "http": [
+      { "target": "https://api.example.com/*", "action": "GET" },
+      { "target": "*.github.com" }
+    ]
+  }
+}
+```
 
-// Check permission before fetching. The URL must match a manifest target.
+```typescript
+// Check the permission for a URL before fetching
 const canFetch = await client.permissions.checkWebAsync(
   'https://api.example.com/users',
 )
@@ -18,6 +18,7 @@ const canFetch = await client.permissions.checkWebAsync(
 if (canFetch) {
   const data = await client.web.fetchJsonAsync('https://api.example.com/users')
 } else {
+  // Not granted yet: fetchAsync would ask the user, a denial rejects the call
   console.log('No permission to fetch from this URL')
 }
 ```

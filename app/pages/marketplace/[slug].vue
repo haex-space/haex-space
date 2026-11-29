@@ -2,7 +2,9 @@
 import { ArrowLeft, Download, Star, Calendar, Pencil, Puzzle, Loader2, Package, Tag, MessageSquare } from 'lucide-vue-next'
 import { MdPreview } from 'md-editor-v3'
 import 'md-editor-v3/lib/preview.css'
-import { useMarketplaceStore, type ExtensionDetail, type PublisherExtension, type ExtensionReview } from '~/stores/marketplace'
+import '~/lib/md-editor-config'
+import { useMarketplaceStore, type ExtensionDetail, type ExtensionReview } from '~/stores/marketplace'
+import type { PublisherExtension } from '~/types/marketplace'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -61,27 +63,28 @@ async function loadReviews() {
   }
 }
 
-// Handle review submission
-function handleReviewSubmitted(review: ExtensionReview) {
-  myReview.value = review
+// A review changes the rating shown for the extension
+async function refreshAfterReviewChange() {
   showReviewForm.value = false
-  // Refresh reviews list and extension data
-  loadReviews()
-  // Refresh extension to get updated rating
-  store.fetchExtension(extensionSlug.value).then(ext => {
-    extension.value = ext
-  })
+  try {
+    const [, refreshed] = await Promise.all([
+      loadReviews(),
+      store.fetchExtension(extensionSlug.value),
+    ])
+    extension.value = refreshed
+  } catch (e) {
+    console.error('Failed to refresh extension:', e)
+  }
 }
 
-// Handle review deletion
+function handleReviewSubmitted(review: ExtensionReview) {
+  myReview.value = review
+  return refreshAfterReviewChange()
+}
+
 function handleReviewDeleted() {
   myReview.value = null
-  showReviewForm.value = false
-  loadReviews()
-  // Refresh extension to get updated rating
-  store.fetchExtension(extensionSlug.value).then(ext => {
-    extension.value = ext
-  })
+  return refreshAfterReviewChange()
 }
 
 // Load extension and publisher info
@@ -101,8 +104,7 @@ onMounted(async () => {
       }
     }
 
-    // First check if extension is already in store (for preview during editing)
-    // This preserves unsaved changes from the edit page
+    // The owner's list also knows extensions that are not public yet
     const ownExtension = store.extensions.find(e => e.slug === extensionSlug.value)
     if (ownExtension) {
       extension.value = ownExtension
@@ -134,6 +136,13 @@ onMounted(async () => {
   }
 })
 
+// The owner previews an unsaved description from the edit page
+const description = computed(() => {
+  if (!extension.value) return ''
+  const draft = isOwner.value ? store.descriptionDrafts[extension.value.slug] : undefined
+  return draft ?? (extension.value.description || extension.value.shortDescription)
+})
+
 useSeoMeta({
   title: () => extension.value ? `${extension.value.name} - haex.space Marketplace` : 'Marketplace - haex.space',
   description: () => extension.value?.shortDescription || '',
@@ -150,9 +159,9 @@ useSeoMeta({
     <!-- Not found -->
     <div v-else-if="notFound" class="text-center py-12">
       <Package class="h-12 w-12 mx-auto text-muted-foreground/50" />
-      <p class="mt-4 text-muted-foreground">Extension not found.</p>
+      <p class="mt-4 text-muted-foreground">{{ t('marketplace.extension.notFound') }}</p>
       <NuxtLinkLocale to="/marketplace" class="mt-4 inline-block">
-        <Button variant="outline">Back to Marketplace</Button>
+        <Button variant="outline">{{ t('marketplace.extension.backToMarketplace') }}</Button>
       </NuxtLinkLocale>
     </div>
 
@@ -214,7 +223,7 @@ useSeoMeta({
             <CardContent>
               <ClientOnly>
                 <MdPreview
-                  :model-value="extension.description || extension.shortDescription"
+                  :model-value="description"
                   :theme="previewTheme"
                   preview-theme="default"
                   class="markdown-preview"

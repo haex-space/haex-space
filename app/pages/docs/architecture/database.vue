@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Database, Server, Table, Key, ChevronRight } from 'lucide-vue-next'
+import { Database, HardDrive, Table, Puzzle, Zap, ChevronRight } from 'lucide-vue-next'
 
 definePageMeta({
   layout: 'docs'
@@ -9,7 +9,7 @@ const { t } = useI18n()
 
 useSeoMeta({
   title: 'Database Schema - Architecture - haex.space',
-  description: 'Complete database schema documentation for haex-vault. SQLite tables, CRDT columns, and sync server schema.',
+  description: 'The haex-vault database: SQLCipher storage, CRDT bookkeeping columns, core tables, device-local tables and extension tables.',
 })
 
 const tableOfContents = useState<Array<{ id: string; title: string; level?: number }>>('docs-toc')
@@ -18,36 +18,55 @@ tableOfContents.value = [
   { id: 'crdt-columns', title: t('docs.dbSchema.toc.crdtColumns'), level: 2 },
   { id: 'core-tables', title: t('docs.dbSchema.toc.coreTables'), level: 2 },
   { id: 'crdt-infrastructure', title: t('docs.dbSchema.toc.crdtInfra'), level: 2 },
+  { id: 'device-local', title: t('docs.dbSchema.toc.deviceLocal'), level: 2 },
   { id: 'extension-tables', title: t('docs.dbSchema.toc.extensionTables'), level: 2 },
-  { id: 'sync-server', title: t('docs.dbSchema.toc.syncServer'), level: 2 },
   { id: 'triggers', title: t('docs.dbSchema.toc.triggers'), level: 2 },
 ]
 
-const coreTables = [
-  { name: 'haex_extensions', description: t('docs.dbSchema.tables.extensions'), crdt: true },
-  { name: 'haex_extension_permissions', description: t('docs.dbSchema.tables.permissions'), crdt: true },
-  { name: 'haex_extension_migrations', description: t('docs.dbSchema.tables.migrations'), crdt: true },
-  { name: 'haex_sync_backends', description: t('docs.dbSchema.tables.syncBackends'), crdt: true },
-  { name: 'haex_identities', description: t('docs.dbSchema.tables.identities'), crdt: true },
-  { name: 'haex_spaces', description: t('docs.dbSchema.tables.spaces'), crdt: true },
-]
+const coreTables = computed(() => [
+  { name: 'known_devices', description: t('docs.dbSchema.tables.knownDevices') },
+  { name: 'preferences', description: t('docs.dbSchema.tables.preferences') },
+  { name: 'vault_identity', description: t('docs.dbSchema.tables.identity') },
+  { name: 'device_lists', description: t('docs.dbSchema.tables.deviceLists') },
+  { name: 'vault_key_generations, vault_key_envelopes', description: t('docs.dbSchema.tables.keys') },
+  { name: 'extensions, extension_bundles, extension_bundle_files, extension_blobs', description: t('docs.dbSchema.tables.extensions') },
+  { name: 'extension_migrations', description: t('docs.dbSchema.tables.migrations') },
+  { name: 'extension_permissions', description: t('docs.dbSchema.tables.permissions') },
+  { name: 'haex_passwords_*, haex_contacts_*, chat_*, …', description: t('docs.dbSchema.tables.apps') },
+])
 
-const crdtTables = [
-  { name: 'haex_crdt_configs', description: t('docs.dbSchema.crdtTables.configs'), crdt: false },
-  { name: 'haex_crdt_dirty_tables', description: t('docs.dbSchema.crdtTables.dirtyTables'), crdt: false },
-  { name: 'haex_crdt_migrations', description: t('docs.dbSchema.crdtTables.migrations'), crdt: false },
-  { name: 'haex_crdt_conflicts', description: t('docs.dbSchema.crdtTables.conflicts'), crdt: false },
-  { name: 'haex_deleted_rows', description: t('docs.dbSchema.crdtTables.deletedRows'), crdt: false },
-]
+const crdtTables = computed(() => [
+  { name: 'haex_crdt_configs_no_sync', description: t('docs.dbSchema.crdtTables.configs'), synced: false },
+  { name: 'haex_crdt_dirty_tables_no_sync', description: t('docs.dbSchema.crdtTables.dirtyTables'), synced: false },
+  { name: 'haex_crdt_migrations_no_sync', description: t('docs.dbSchema.crdtTables.crdtMigrations'), synced: false },
+  { name: 'haex_app_migrations_no_sync', description: t('docs.dbSchema.crdtTables.appMigrations'), synced: false },
+  { name: 'haex_deleted_rows', description: t('docs.dbSchema.crdtTables.deletedRows'), synced: true },
+])
+
+const deviceTables = computed(() => [
+  { name: 'vault_identity_secret_no_sync', description: t('docs.dbSchema.deviceTables.identitySecret') },
+  { name: 'device_keys_no_sync', description: t('docs.dbSchema.deviceTables.deviceKeys') },
+  { name: 'vault_content_keys_no_sync', description: t('docs.dbSchema.deviceTables.contentKeys') },
+  { name: 'sync_progress_no_sync', description: t('docs.dbSchema.deviceTables.progress') },
+  { name: 'device_presence_no_sync', description: t('docs.dbSchema.deviceTables.presence') },
+])
+
+const sqlRules = computed(() => [
+  t('docs.dbSchema.sections.extensionTables.rules.own'),
+  t('docs.dbSchema.sections.extensionTables.rules.foreign'),
+  t('docs.dbSchema.sections.extensionTables.rules.core'),
+  t('docs.dbSchema.sections.extensionTables.rules.statements'),
+  t('docs.dbSchema.sections.extensionTables.rules.keys'),
+  t('docs.dbSchema.sections.extensionTables.rules.functions'),
+])
 
 // Content paths for code examples
 const paths = {
+  crdtColumnsSchema: '/architecture/crdt-columns-schema',
   crdtColumnsExample: '/architecture/crdt-columns-example',
-  syncBackendsSchema: '/architecture/sync-backends-schema',
   dirtyTablesSchema: '/architecture/dirty-tables-schema',
+  deviceScope: '/architecture/device-scope',
   extensionTableNaming: '/architecture/extension-table-naming',
-  vaultKeysSchema: '/architecture/vault-keys-schema',
-  syncChangesSchema: '/architecture/sync-changes-schema',
   triggersExample: '/architecture/triggers-example',
 }
 </script>
@@ -71,15 +90,15 @@ const paths = {
 
     <!-- Overview -->
     <DocsSection id="overview" :title="t('docs.dbSchema.sections.overview.title')" :icon="Database">
-      <p class="text-muted-foreground leading-relaxed mb-6">
+      <p class="text-muted-foreground mb-6">
         {{ t('docs.dbSchema.sections.overview.intro') }}
       </p>
 
-      <div class="grid md:grid-cols-2 gap-4 mb-6">
+      <div class="grid md:grid-cols-2 gap-4">
         <Card>
           <CardHeader class="pb-2">
             <CardTitle class="text-base flex items-center gap-2">
-              <Database class="w-4 h-4 text-primary" />
+              <HardDrive class="w-4 h-4 text-primary" />
               {{ t('docs.dbSchema.sections.overview.local.title') }}
             </CardTitle>
           </CardHeader>
@@ -90,12 +109,12 @@ const paths = {
         <Card>
           <CardHeader class="pb-2">
             <CardTitle class="text-base flex items-center gap-2">
-              <Server class="w-4 h-4 text-primary" />
-              {{ t('docs.dbSchema.sections.overview.server.title') }}
+              <Table class="w-4 h-4 text-primary" />
+              {{ t('docs.dbSchema.sections.overview.migrations.title') }}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p class="text-sm text-muted-foreground">{{ t('docs.dbSchema.sections.overview.server.description') }}</p>
+            <p class="text-sm text-muted-foreground">{{ t('docs.dbSchema.sections.overview.migrations.description') }}</p>
           </CardContent>
         </Card>
       </div>
@@ -107,16 +126,7 @@ const paths = {
         {{ t('docs.dbSchema.sections.crdtColumns.intro') }}
       </p>
 
-      <Card class="mb-6">
-        <CardContent class="pt-6">
-          <pre class="text-sm leading-relaxed overflow-x-auto"><code>-- {{ t('docs.dbSchema.sections.crdtColumns.comment') }}
-haex_hlc TEXT NOT NULL,            -- {{ t('docs.dbSchema.sections.crdtColumns.hlc') }}
-haex_column_hlcs TEXT NOT NULL     -- {{ t('docs.dbSchema.sections.crdtColumns.columnHlcs') }}
-                 DEFAULT '{}'
-
--- {{ t('docs.dbSchema.sections.crdtColumns.deletesNote') }}</code></pre>
-        </CardContent>
-      </Card>
+      <DocsCodeBlock :path="paths.crdtColumnsSchema" class="mb-6" />
 
       <h3 class="font-semibold mb-4">{{ t('docs.dbSchema.sections.crdtColumns.example.title') }}</h3>
       <DocsCodeBlock :path="paths.crdtColumnsExample" />
@@ -135,27 +145,19 @@ haex_column_hlcs TEXT NOT NULL     -- {{ t('docs.dbSchema.sections.crdtColumns.c
               <thead>
                 <tr class="border-b">
                   <th class="text-left py-2 pr-4">{{ t('docs.dbSchema.sections.coreTables.table.name') }}</th>
-                  <th class="text-left py-2 px-4">{{ t('docs.dbSchema.sections.coreTables.table.description') }}</th>
-                  <th class="text-center py-2 pl-4">CRDT</th>
+                  <th class="text-left py-2 pl-4">{{ t('docs.dbSchema.sections.coreTables.table.description') }}</th>
                 </tr>
               </thead>
               <tbody class="text-muted-foreground">
                 <tr v-for="table in coreTables" :key="table.name" class="border-b last:border-0">
                   <td class="py-2 pr-4 font-mono text-primary">{{ table.name }}</td>
-                  <td class="py-2 px-4">{{ table.description }}</td>
-                  <td class="py-2 pl-4 text-center">
-                    <Badge v-if="table.crdt" variant="default" class="bg-green-500/10 text-green-600">Yes</Badge>
-                    <Badge v-else variant="secondary">No</Badge>
-                  </td>
+                  <td class="py-2 pl-4">{{ table.description }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </CardContent>
       </Card>
-
-      <h3 class="font-semibold mt-8 mb-4">haex_sync_backends</h3>
-      <DocsCodeBlock :path="paths.syncBackendsSchema" />
     </DocsSection>
 
     <!-- CRDT Infrastructure -->
@@ -180,7 +182,8 @@ haex_column_hlcs TEXT NOT NULL     -- {{ t('docs.dbSchema.sections.crdtColumns.c
                   <td class="py-2 pr-4 font-mono text-primary">{{ table.name }}</td>
                   <td class="py-2 px-4">{{ table.description }}</td>
                   <td class="py-2 pl-4 text-center">
-                    <Badge variant="secondary">{{ t('docs.dbSchema.sections.crdtInfra.localOnly') }}</Badge>
+                    <Badge v-if="table.synced" variant="default" class="bg-green-500/10 text-green-600">{{ t('docs.dbSchema.sections.crdtInfra.syncedYes') }}</Badge>
+                    <Badge v-else variant="secondary">{{ t('docs.dbSchema.sections.crdtInfra.localOnly') }}</Badge>
                   </td>
                 </tr>
               </tbody>
@@ -189,46 +192,80 @@ haex_column_hlcs TEXT NOT NULL     -- {{ t('docs.dbSchema.sections.crdtColumns.c
         </CardContent>
       </Card>
 
-      <h3 class="font-semibold mb-4">haex_crdt_dirty_tables</h3>
+      <h3 class="font-semibold mb-4">{{ t('docs.dbSchema.sections.crdtInfra.bookkeeping') }}</h3>
       <DocsCodeBlock :path="paths.dirtyTablesSchema" />
     </DocsSection>
 
+    <!-- Device-local tables -->
+    <DocsSection id="device-local" :title="t('docs.dbSchema.sections.deviceLocal.title')" :icon="HardDrive">
+      <p class="text-muted-foreground mb-6">
+        {{ t('docs.dbSchema.sections.deviceLocal.intro') }}
+      </p>
+
+      <Card class="mb-6">
+        <CardContent class="pt-6">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b">
+                  <th class="text-left py-2 pr-4">{{ t('docs.dbSchema.sections.coreTables.table.name') }}</th>
+                  <th class="text-left py-2 pl-4">{{ t('docs.dbSchema.sections.coreTables.table.description') }}</th>
+                </tr>
+              </thead>
+              <tbody class="text-muted-foreground">
+                <tr v-for="table in deviceTables" :key="table.name" class="border-b last:border-0">
+                  <td class="py-2 pr-4 font-mono text-primary">{{ table.name }}</td>
+                  <td class="py-2 pl-4">{{ table.description }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <DocsAlert type="warning" :title="t('docs.dbSchema.sections.deviceLocal.copy.title')">
+        {{ t('docs.dbSchema.sections.deviceLocal.copy.description') }}
+      </DocsAlert>
+
+      <h3 class="font-semibold mt-8 mb-4">{{ t('docs.dbSchema.sections.deviceLocal.scope.title') }}</h3>
+      <p class="text-muted-foreground mb-4">{{ t('docs.dbSchema.sections.deviceLocal.scope.description') }}</p>
+      <DocsCodeBlock :path="paths.deviceScope" />
+    </DocsSection>
+
     <!-- Extension Tables -->
-    <DocsSection id="extension-tables" :title="t('docs.dbSchema.sections.extensionTables.title')" :icon="Table">
+    <DocsSection id="extension-tables" :title="t('docs.dbSchema.sections.extensionTables.title')" :icon="Puzzle">
       <p class="text-muted-foreground mb-6">
         {{ t('docs.dbSchema.sections.extensionTables.intro') }}
       </p>
 
+      <h3 class="font-semibold mb-4">{{ t('docs.dbSchema.sections.extensionTables.naming') }}</h3>
       <DocsCodeBlock :path="paths.extensionTableNaming" class="mb-6" />
+
+      <h3 class="font-semibold mb-4">{{ t('docs.dbSchema.sections.extensionTables.rules.title') }}</h3>
+      <ul class="text-sm text-muted-foreground space-y-2 mb-6">
+        <li v-for="rule in sqlRules" :key="rule" class="flex items-start gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary/50 mt-2 shrink-0" />
+          <span>{{ rule }}</span>
+        </li>
+      </ul>
 
       <DocsAlert type="info" :title="t('docs.dbSchema.sections.extensionTables.auto.title')">
         {{ t('docs.dbSchema.sections.extensionTables.auto.description') }}
       </DocsAlert>
     </DocsSection>
 
-    <!-- Sync Server Schema -->
-    <DocsSection id="sync-server" :title="t('docs.dbSchema.sections.syncServer.title')" :icon="Server">
-      <p class="text-muted-foreground mb-6">
-        {{ t('docs.dbSchema.sections.syncServer.intro') }}
-      </p>
-
-      <h3 class="font-semibold mb-4">vault_keys</h3>
-      <DocsCodeBlock :path="paths.vaultKeysSchema" class="mb-6" />
-
-      <h3 class="font-semibold mb-4">sync_changes ({{ t('docs.dbSchema.sections.syncServer.partitioned') }})</h3>
-      <DocsCodeBlock :path="paths.syncChangesSchema" class="mb-6" />
-
-      <DocsAlert type="warning" :title="t('docs.dbSchema.sections.syncServer.rls.title')">
-        {{ t('docs.dbSchema.sections.syncServer.rls.description') }}
-      </DocsAlert>
-    </DocsSection>
-
     <!-- Triggers -->
-    <DocsSection id="triggers" :title="t('docs.dbSchema.sections.triggers.title')" :icon="Key">
+    <DocsSection id="triggers" :title="t('docs.dbSchema.sections.triggers.title')" :icon="Zap">
       <p class="text-muted-foreground mb-6">
         {{ t('docs.dbSchema.sections.triggers.intro') }}
       </p>
 
+      <p class="text-sm text-muted-foreground mb-4">
+        <strong>{{ t('docs.dbSchema.sections.triggers.naming') }}</strong>
+        <code class="text-primary ml-1">z_dirty_{TABLE}_{insert|update|delete}</code>
+      </p>
+
+      <h3 class="font-semibold mb-4">{{ t('docs.dbSchema.sections.triggers.example') }}</h3>
       <DocsCodeBlock :path="paths.triggersExample" class="mb-6" />
 
       <DocsAlert type="info" :title="t('docs.dbSchema.sections.triggers.auto.title')">

@@ -17,20 +17,6 @@
     "mobile": "Mobile",
     "comingSoon": "Coming Soon",
     "whyVault": "Why haex-vault?",
-    "features": {
-      "encryption": {
-        "title": "End-to-End Encryption",
-        "description": "Your data is encrypted locally before syncing. Only you have the keys."
-      },
-      "sync": {
-        "title": "Seamless Sync",
-        "description": "Access your data from any device. Changes sync instantly across all platforms."
-      },
-      "offline": {
-        "title": "Offline First",
-        "description": "Works without internet. Your data is always available, even offline."
-      }
-    },
     "requirements": {
       "title": "System Requirements",
       "desktop": "Desktop OS",
@@ -42,7 +28,7 @@
     },
     "seo": {
       "title": "Download & Install haex-vault - haex.space",
-      "description": "Download and install haex-vault for Windows, macOS, Linux, Android and iOS — via package manager or direct download."
+      "description": "Download and install haex-vault for Windows, macOS, Linux and Android — via package manager or direct download."
     },
     "recommended": "Recommended",
     "updateNote": "Updates:",

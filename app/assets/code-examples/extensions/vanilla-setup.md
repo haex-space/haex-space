@@ -1,16 +1,19 @@
 ```typescript
 import { createHaexVaultSdk } from '@haex-space/vault-sdk'
 import manifest from '../haextension/manifest.json'
+import { runMigrationsAsync } from './database/migrate'
 
-const client = createHaexVaultSdk({ manifest, debug: true })
+const client = createHaexVaultSdk({ manifest })
 
-// Wait for initialization
-await client.ready()
+client.onSetup(() => runMigrationsAsync(client))
+
+// Resolves after the handshake with haex-vault and the setup hook
+await client.setupComplete()
 
 console.log('Extension loaded:', client.extensionInfo?.name)
 console.log('Theme:', client.context?.theme)
 
-// Subscribe to changes
+// Called when the context (theme, locale) changes
 client.subscribe(() => {
   console.log('Context updated:', client.context)
 })

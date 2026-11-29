@@ -30,7 +30,12 @@ const themeIcon = computed(() => {
 })
 
 async function handleMarketplaceLogout() {
-  await marketplaceStore.signOut()
+  try {
+    await marketplaceStore.signOut()
+  } catch (error) {
+    console.error('Failed to sign out:', error)
+    return
+  }
   await navigateTo(localePath('/marketplace'))
 }
 </script>

@@ -37,8 +37,8 @@ async function handleLogin() {
   try {
     await marketplaceStore.signIn(form.email, form.password, turnstileToken.value);
     await navigateTo(localePath("/developer"));
-  } catch (e: any) {
-    form.error = e.message || t("auth.login.errors.failed");
+  } catch (e: unknown) {
+    form.error = (e instanceof Error && e.message) || t("auth.login.errors.failed");
     turnstileRef.value?.reset();
   } finally {
     form.loading = false;

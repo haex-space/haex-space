@@ -2,7 +2,7 @@
   "docs": {
     "permissions": {
       "title": "Permissions",
-      "subtitle": "Understand how the permission system works and how to declare permissions in your extension.",
+      "subtitle": "How the permission system works and how to declare permissions in your extension.",
       "toc": {
         "overview": "Overview",
         "permissionTypes": "Permission Types",
@@ -10,7 +10,7 @@
         "filesystem": "Filesystem",
         "http": "HTTP",
         "checking": "Checking Permissions",
-        "requesting": "Requesting Permissions",
+        "requesting": "Runtime Prompts",
         "bestPractices": "Best Practices"
       },
       "status": {
@@ -21,80 +21,79 @@
         "ask": "Ask",
         "askDesc": "Will prompt the user"
       },
-      "types": {
-        "database": {
-          "name": "Database",
-          "description": "Read and write data to SQLite tables"
-        },
-        "filesystem": {
-          "name": "Filesystem",
-          "description": "Save and open files through native dialogs"
-        },
-        "http": {
-          "name": "HTTP",
-          "description": "Make web requests to external APIs"
-        },
-        "shell": {
-          "name": "Shell",
-          "description": "Execute system commands (restricted)"
-        }
+      "kinds": {
+        "database": "all tables of an extension (publicKey__name__*) or one table (publicKey__name__table)",
+        "filesystem": "* or an absolute path; a folder covers everything below it",
+        "httpActions": "an HTTP method such as GET, or * (default)",
+        "http": "*, a URL pattern or a domain",
+        "passwords": "a tag or *",
+        "remoteStorage": "a storage id or *; for add the host of the endpoint",
+        "mail": "*, host:port or host (all ports)",
+        "shell": "absolute path of a program or *; desktop only, applies per device",
+        "contacts": "* or the name of a group"
       },
       "sections": {
         "overview": {
           "title": "Overview",
-          "intro": "Extensions must declare all required permissions in their manifest.json. Users review and approve these permissions during installation. This ensures transparency and gives users control over what extensions can access."
+          "intro": "Declare the permissions your extension needs in the permissions object of its manifest. The user reviews them when installing and everything else is requested on first use.",
+          "installNote": "The install dialog lists every declared permission, ticked by default; an unticked one stays on ask. Except for shell, which applies to the device it was granted on, a remembered permission applies to all of the user's devices. On an update, only newly declared permissions are shown."
         },
         "types": {
-          "title": "Permission Types"
+          "title": "Permission Types",
+          "intro": "An entry names a target and an operation (action works as well). These categories can be declared:",
+          "category": "Category",
+          "actions": "Operations",
+          "target": "Target",
+          "note": "Tools in the manifest's tools block become permissions as well. Access to encrypted folders and to models is granted by the user at runtime and can never be declared; a manifest that declares encrypted folders is refused. Categories haex-vault does not offer, such as spaces, are listed as unsupported in the install dialog and never stored."
         },
         "database": {
           "title": "Database Permissions",
-          "intro": "Database permissions control access to tables from other extensions. The target must be the full table name in the format {publicKey}__{extensionName}__{tableName}:",
-          "ownTablesNote": "Extensions can create, read, and modify their own tables within their namespace without any permissions. Permissions are only required when accessing tables from other extensions.",
-          "accessTitle": "Accessing Dependency Tables"
+          "intro": "A database permission gives access to the tables of another extension. The target is the table name in the form publicKey__name__table, or publicKey__name__* for all of that extension's tables. readWrite includes read.",
+          "ownTablesNote": "Your own tables need no permission. Another extension's tables need one, and that extension must be installed. Tables of haex-vault itself can never be reached.",
+          "accessTitle": "Accessing another extension's tables"
         },
         "filesystem": {
           "title": "Filesystem Permissions",
-          "intro": "Filesystem permissions use glob patterns to specify which files your extension can access:",
-          "note": "All filesystem operations show native dialogs to the user, providing an additional layer of security."
+          "intro": "A filesystem permission names an absolute path or *. A folder covers everything below it. Glob patterns such as ** do not exist.",
+          "note": "A file or folder the user picks in a dialog can be used without a further permission. Files of the vault and app data are always blocked. On Android and iOS only dialog selections work."
         },
         "http": {
           "title": "HTTP Permissions",
-          "intro": "HTTP permissions specify which URLs your extension can make requests to:",
-          "patterns": "Pattern Syntax",
-          "patternMultiple": "Matches any path segments",
-          "patternSingle": "Matches a single path segment"
+          "intro": "An http permission names a target and, optionally, an HTTP method. Requests go through the Web API; every redirect target is checked again.",
+          "patterns": "Target forms",
+          "patternPrefix": "at the end of a URL: every path that starts with the text before it",
+          "patternSubdomains": "at the start of a domain: only the subdomains",
+          "patternPort": "A URL without a port covers only the default port of its scheme."
         },
         "checking": {
           "title": "Checking Permissions",
-          "intro": "Before performing an operation, you can check if the permission is granted:"
+          "intro": "Check whether a permission is granted before you start an operation. A check only reports the state and never grants anything:"
         },
         "requesting": {
-          "title": "Requesting Permissions",
-          "intro": "You can request permissions at runtime, which will prompt the user:",
-          "statusTitle": "Permission Status Values"
+          "title": "Runtime Prompts",
+          "intro": "A permission you did not declare, or one set to ask, is requested when an operation first needs it:",
+          "prompt": "haex-vault asks the user to allow or deny it, with an option to remember the choice.",
+          "retry": "The SDK waits for the answer and repeats your call, so your code needs no extra step.",
+          "denied": "If the user denies it, the call is rejected with code 1002; detect it with isPermissionDeniedError(). A denial wins over a grant.",
+          "settings": "Remembered decisions can be changed or revoked per extension in Settings → Extensions."
         },
         "bestPractices": {
           "title": "Best Practices",
-          "warning": "Extensions that request excessive permissions may be flagged during marketplace review."
+          "warning": "A target of * and the http operation * are highlighted as warnings in the install dialog and in the permission prompt."
         }
       },
       "bestPractices": {
         "minimal": {
           "title": "Request Minimal Permissions",
-          "description": "Only request permissions your extension actually needs. Users are more likely to install extensions with fewer permission requests."
+          "description": "Only declare permissions your extension actually needs. Users are more likely to install extensions with fewer permissions."
         },
         "specific": {
           "title": "Be Specific",
-          "description": "Use specific table names and URL patterns instead of wildcards. This makes your extension's behavior more predictable and trustworthy."
-        },
-        "explain": {
-          "title": "Explain Why",
-          "description": "When requesting permissions at runtime, provide a clear reason why the permission is needed."
+          "description": "Name exact tables, folders and URLs instead of wildcards. This makes your extension's behavior more predictable and trustworthy."
         },
         "graceful": {
           "title": "Handle Denials Gracefully",
-          "description": "If a permission is denied, provide a good user experience. Show a helpful message and offer alternatives if possible."
+          "description": "If a permission is denied, show a helpful message and offer alternatives where possible."
         }
       }
     }

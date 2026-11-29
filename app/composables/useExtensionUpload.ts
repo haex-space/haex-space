@@ -1,6 +1,55 @@
 import JSZip from 'jszip'
-import { verifyExtensionSignature, type ExtensionManifest, type ZipFileEntry } from '@haex-space/vault-sdk'
-import { useDropZone } from '@vueuse/core'
+
+const MANIFEST_PATH = 'haextension/manifest.json'
+const SIGNATURE_PATH = 'haextension/signature.json'
+const BUNDLE_FORMAT = 'haextension-bundle/2'
+
+/**
+ * The manifest of an uploaded bundle. Only the fields the portal reads are
+ * typed; the complete object is passed on to the marketplace as it is.
+ */
+export interface BundleManifest {
+  name: string
+  version: string
+  publicKey: string
+  description?: string
+  author?: string
+  icon?: string
+  permissions?: { http?: Array<{ target: string }> }
+  [key: string]: unknown
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function parseManifest(json: string): BundleManifest | null {
+  const parsed: unknown = JSON.parse(json)
+  if (!isRecord(parsed)) return null
+
+  const hasRequiredFields = [parsed.name, parsed.version, parsed.publicKey]
+    .every(field => typeof field === 'string' && field !== '')
+  return hasRequiredFields ? parsed as BundleManifest : null
+}
+
+/**
+ * Whether the bundle carries a signature file in the current format for this
+ * publisher key.
+ *
+ * This is a plausibility check for early feedback, not a verification: the
+ * signature itself can only be checked with the bundle tooling of
+ * `@haex-space/vault-sdk` (Node.js), and haex-vault verifies every bundle
+ * before it installs it.
+ */
+async function hasSignatureFor(zip: JSZip, publicKey: string): Promise<boolean> {
+  const signatureFile = zip.file(SIGNATURE_PATH)
+  if (!signatureFile) return false
+
+  const signature: unknown = JSON.parse(await signatureFile.async('string'))
+  return isRecord(signature)
+    && signature.format === BUNDLE_FORMAT
+    && signature.publicKey === publicKey
+}
 
 /**
  * Compare two semver version strings
@@ -25,137 +74,91 @@ function compareSemver(a: string, b: string): number {
   return 0
 }
 
+const ICON_MIME_TYPES: Record<string, string> = {
+  svg: 'image/svg+xml',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  ico: 'image/x-icon',
+  webp: 'image/webp',
+}
+
 export interface ExtensionUploadOptions {
   /** Optional public key to validate against (for version uploads) */
   expectedPublicKey?: Ref<string | undefined> | string
   /** Current version to compare against (for version uploads) */
   currentVersion?: Ref<string | undefined> | string
-  /** Called when upload/processing starts */
-  onStart?: () => void
-  /** Called when upload completes successfully */
-  onSuccess?: () => void
-  /** Called when upload fails */
-  onError?: (error: string) => void
 }
 
 export function useExtensionUpload(options: ExtensionUploadOptions = {}) {
-  // Unwrap reactive options
-  const getExpectedPublicKey = () => unref(options.expectedPublicKey)
-  const getCurrentVersion = () => unref(options.currentVersion)
   const { t } = useI18n()
 
-  // State
   const file = ref<File | null>(null)
-  const manifest = ref<ExtensionManifest | null>(null)
+  const manifest = ref<BundleManifest | null>(null)
   const iconUrl = ref<string | null>(null)
   const parseError = ref('')
   const isProcessing = ref(false)
 
-  // Computed
   const isValid = computed(() => !!manifest.value && !!file.value)
 
-  // Dropzone ref for VueUse
-  const dropZoneRef = ref<HTMLElement>()
-  const { isOverDropZone } = useDropZone(dropZoneRef, {
-    onDrop: (files: File[] | null) => {
-      if (files?.[0]) {
-        processFile(files[0])
-      }
-    },
-  })
+  /** Returns the i18n key of the reason a bundle is refused, or the parsed manifest */
+  async function inspectBundle(zip: JSZip): Promise<BundleManifest | string> {
+    const manifestFile = zip.file(MANIFEST_PATH)
+    if (!manifestFile) return 'developer.extensions.new.upload.noManifest'
 
-  // Process uploaded file
+    const parsedManifest = parseManifest(await manifestFile.async('string'))
+    if (!parsedManifest) return 'developer.extensions.new.upload.invalidManifest'
+
+    const expectedKey = unref(options.expectedPublicKey)
+    if (expectedKey && parsedManifest.publicKey !== expectedKey) {
+      return 'developer.extensions.version.publicKeyMismatch'
+    }
+
+    if (!(await hasSignatureFor(zip, parsedManifest.publicKey))) {
+      return 'developer.extensions.new.upload.invalidSignature'
+    }
+
+    return parsedManifest
+  }
+
   async function processFile(uploadedFile: File) {
-    // Reset state
     clear()
-    isProcessing.value = true
-    options.onStart?.()
 
-    // Validate file extension
     if (!uploadedFile.name.endsWith('.xt')) {
       parseError.value = t('developer.extensions.new.upload.invalidFormat')
-      isProcessing.value = false
       return
     }
 
+    isProcessing.value = true
     try {
       const zip = await JSZip.loadAsync(uploadedFile)
 
-      // Read manifest.json from haextension folder
-      const manifestFile = zip.file('haextension/manifest.json')
-      if (!manifestFile) {
-        parseError.value = t('developer.extensions.new.upload.noManifest')
-        isProcessing.value = false
+      const inspected = await inspectBundle(zip)
+      if (typeof inspected === 'string') {
+        parseError.value = t(inspected)
         return
       }
 
-      const manifestContent = await manifestFile.async('string')
-      const parsedManifest = JSON.parse(manifestContent) as ExtensionManifest
-
-      // Validate required fields
-      if (!parsedManifest.name || !parsedManifest.publicKey || !parsedManifest.version) {
-        parseError.value = t('developer.extensions.new.upload.invalidManifest')
-        isProcessing.value = false
-        return
-      }
-
-      // Validate public key matches (for version uploads)
-      const expectedKey = getExpectedPublicKey()
-      if (expectedKey && parsedManifest.publicKey !== expectedKey) {
-        parseError.value = t('developer.extensions.version.publicKeyMismatch')
-        isProcessing.value = false
-        return
-      }
-
-      // Validate version is higher than current (for version uploads)
-      const currentVer = getCurrentVersion()
-      if (currentVer && compareSemver(parsedManifest.version, currentVer) <= 0) {
+      const currentVersion = unref(options.currentVersion)
+      if (currentVersion && compareSemver(inspected.version, currentVersion) <= 0) {
         parseError.value = t('developer.extensions.version.versionTooLow', {
-          current: currentVer,
-          new: parsedManifest.version,
+          current: currentVersion,
+          new: inspected.version,
         })
-        isProcessing.value = false
         return
       }
 
-      // Verify cryptographic signature
-      const files: ZipFileEntry[] = []
-      for (const [relativePath, zipEntry] of Object.entries(zip.files)) {
-        if (!zipEntry.dir) {
-          const content = await zipEntry.async('uint8array')
-          files.push({ path: relativePath, content })
-        }
-      }
-
-      const verifyResult = await verifyExtensionSignature(files, parsedManifest)
-      if (!verifyResult.valid) {
-        console.error('Signature verification failed:', verifyResult.error)
-        parseError.value = t('developer.extensions.new.upload.invalidSignature')
-        isProcessing.value = false
-        return
-      }
-
-      // Extract icon - check multiple possible locations
-      const iconName = parsedManifest.icon || 'favicon.ico'
-      const iconFile = zip.file(iconName)
-        || zip.file(`haextension/${iconName}`)
-        || zip.file('favicon.ico')
-        || zip.file('haextension/favicon.ico')
-
-      if (iconFile) {
+      const iconFile = inspected.icon ? zip.file(inspected.icon) : null
+      if (iconFile && inspected.icon) {
+        const extension = inspected.icon.split('.').pop()?.toLowerCase() ?? ''
         const iconBlob = await iconFile.async('blob')
-        const iconPath = iconName.toLowerCase()
-        const mimeType = iconPath.endsWith('.svg') ? 'image/svg+xml'
-          : iconPath.endsWith('.png') ? 'image/png'
-          : iconPath.endsWith('.jpg') || iconPath.endsWith('.jpeg') ? 'image/jpeg'
-          : iconPath.endsWith('.ico') ? 'image/x-icon'
-          : iconPath.endsWith('.webp') ? 'image/webp'
-          : 'image/png'
-        iconUrl.value = URL.createObjectURL(new Blob([iconBlob], { type: mimeType }))
+        iconUrl.value = URL.createObjectURL(
+          new Blob([iconBlob], { type: ICON_MIME_TYPES[extension] ?? 'image/png' }),
+        )
       }
 
       file.value = uploadedFile
-      manifest.value = parsedManifest
+      manifest.value = inspected
     } catch (err) {
       console.error('Failed to parse extension:', err)
       parseError.value = t('developer.extensions.new.upload.parseError')
@@ -164,16 +167,6 @@ export function useExtensionUpload(options: ExtensionUploadOptions = {}) {
     }
   }
 
-  // Handle file input event
-  function handleFileInput(e: Event) {
-    const target = e.target as HTMLInputElement
-    const selectedFile = target.files?.[0]
-    if (selectedFile) {
-      processFile(selectedFile)
-    }
-  }
-
-  // Clear state
   function clear() {
     if (iconUrl.value) {
       URL.revokeObjectURL(iconUrl.value)
@@ -184,22 +177,23 @@ export function useExtensionUpload(options: ExtensionUploadOptions = {}) {
     parseError.value = ''
   }
 
-  // Get icon as File for upload
+  // The preview icon is an object URL and lives until it is revoked
+  onBeforeUnmount(clear)
+
   async function getIconFile(): Promise<File | null> {
-    if (!iconUrl.value || !manifest.value) return null
+    if (!iconUrl.value || !manifest.value?.icon) return null
 
     try {
       const response = await fetch(iconUrl.value)
       const blob = await response.blob()
-      const iconFileName = manifest.value.icon || 'favicon.ico'
-      return new File([blob], iconFileName, { type: blob.type })
+      const fileName = manifest.value.icon.split('/').pop() ?? 'icon'
+      return new File([blob], fileName, { type: blob.type })
     } catch {
       return null
     }
   }
 
   return {
-    // State
     file,
     manifest,
     iconUrl,
@@ -207,13 +201,7 @@ export function useExtensionUpload(options: ExtensionUploadOptions = {}) {
     isProcessing,
     isValid,
 
-    // Dropzone
-    dropZoneRef,
-    isOverDropZone,
-
-    // Methods
     processFile,
-    handleFileInput,
     clear,
     getIconFile,
   }

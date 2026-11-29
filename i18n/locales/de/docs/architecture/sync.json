@@ -1,133 +1,184 @@
 {
   "docs": {
     "sync": {
-      "title": "Sync & CRDT-System",
-      "subtitle": "Tiefgehende Dokumentation, wie haex-vault Daten zwischen Geräten mit Column-Level CRDTs und Hybrid Logical Clocks synchronisiert.",
+      "title": "Geräte-Sync & CRDT",
+      "subtitle": "Wie deine Geräte den Vault ohne zentralen Server auf dem gleichen Stand halten: direkte Verbindungen, eine signierte Geräteliste und CRDTs auf Spaltenebene.",
       "toc": {
         "overview": "Übersicht",
+        "devices": "Geräte & Vertrauen",
+        "linking": "Gerät verknüpfen",
         "crdtBasics": "CRDT-Grundlagen",
         "hlc": "Hybrid Logical Clocks",
-        "columnLevel": "Spalten-Level Sync",
-        "syncFlow": "Sync-Ablauf",
-        "push": "Push-Operation",
-        "pull": "Pull-Operation",
-        "realtime": "Realtime-Updates",
-        "softDelete": "Deletes",
-        "events": "Sync-Events",
-        "eventFiltering": "Event-Filterung"
+        "columnLevel": "Zusammenführen pro Spalte",
+        "syncFlow": "Wie Änderungen wandern",
+        "softDelete": "Löschungen",
+        "discovery": "Sich finden",
+        "offline": "Offline-Verhalten",
+        "scope": "Was kein Vault-Sync ist"
       },
       "sections": {
         "overview": {
           "title": "Sync-Übersicht",
-          "intro": "haex-vault nutzt ein CRDT-basiertes (Conflict-free Replicated Data Type) Sync-System, das nahtlosen Offline-First-Betrieb mit automatischer Konfliktauflösung ermöglicht.",
+          "intro": "Jedes Gerät hält eine vollständige, verschlüsselte Kopie des Vaults. Verknüpfte Geräte tauschen Änderungen direkt über authentifizierte, verschlüsselte QUIC-Verbindungen aus. Für Speicherung und Sync deines Vaults ist kein Server nötig.",
           "features": {
             "offline": {
               "title": "Offline-First",
-              "description": "Arbeite ohne Internet. Änderungen werden synchronisiert, wenn du wieder online bist."
+              "description": "Lies und ändere deine Daten ohne Netzwerk. Änderungen werden synchronisiert, sobald sich deine Geräte wieder erreichen."
             },
-            "realtime": {
-              "title": "Realtime-Sync",
-              "description": "Ein geteilter WebSocket zum haex-sync-server löst einen debounced Pull aus, sobald ein anderes Gerät pusht."
+            "direct": {
+              "title": "Direkter Sync",
+              "description": "Geräte tauschen Änderungen untereinander aus. Es gibt keinen Sync-Server dazwischen."
             },
-            "e2e": {
-              "title": "E2E-Verschlüsselt",
-              "description": "Jeder Spaltenwert wird mit dem Vault-Key verschlüsselt, bevor er das Gerät verlässt."
+            "secure": {
+              "title": "Authentifiziert & verschlüsselt",
+              "description": "Nur Geräte auf der signierten Geräteliste des Vaults können sich verbinden, und die Verbindung ist verschlüsselt."
             }
+          }
+        },
+        "devices": {
+          "title": "Geräte & Vertrauen",
+          "intro": "Jedes Gerät eines Vaults hält alle seine Daten. Der Unterschied liegt darin, was ein Gerät mit der Geräteliste tun darf.",
+          "main": {
+            "title": "Hauptgerät",
+            "description": "Besitzt den privaten Schlüssel des Vaults. Nur Hauptgeräte können die Geräteliste signieren, also nur sie können Geräte hinzufügen oder entfernen. Die erste Installation eines Vaults ist ein Hauptgerät, und ein Vault kann mehrere haben."
+          },
+          "linked": {
+            "title": "Verknüpftes Gerät",
+            "description": "Liest und schreibt alle Vault-Daten, kann aber keine Geräte hinzufügen oder entfernen."
+          },
+          "list": {
+            "title": "Signierte Geräteliste",
+            "description": "Die Liste der Geräte (Schlüssel, Rolle und Name) ist mit dem Schlüssel des Vaults signiert. Gültig ist die Liste mit der höchsten Generation, und Geräte akzeptieren einander nur, wenn beide darauf stehen. Entfernt ein Hauptgerät ein Gerät, schließen die anderen ihre Verbindungen dorthin sofort und wechseln zu einer neuen Schlüsselgeneration, die das entfernte Gerät nie erhält."
+          }
+        },
+        "linking": {
+          "title": "Gerät verknüpfen",
+          "intro": "Ein neues Gerät tritt einem Vault bei, indem du es von einem Hauptgerät aus verknüpfst. Die Passphrase des neuen Geräts ist nie Teil des Ablaufs.",
+          "steps": {
+            "step1": {
+              "title": "Link anzeigen",
+              "description": "Auf einem Hauptgerät öffnest du das Verknüpfen-Fenster. Es zeigt einen QR-Code und einen Link-Text mit einem Einmal-Code, der 10 Minuten gültig ist."
+            },
+            "step2": {
+              "title": "Scannen oder einfügen",
+              "description": "Auf der neuen Installation scannst du den QR-Code oder fügst den Link-Text ein. Das neue Gerät findet das Hauptgerät über Nostr-Relays und verbindet sich direkt mit ihm."
+            },
+            "step3": {
+              "title": "Nachweisen und bestätigen",
+              "description": "Beide Geräte beweisen, dass sie den Code kennen. Das Hauptgerät zeigt dann den Namen des neuen Geräts und fragt, welche Rolle es bekommt: Haupt- oder verknüpftes Gerät. Bis hierhin wurden noch keine Vault-Daten übertragen."
+            },
+            "step4": {
+              "title": "Übertragung",
+              "description": "Nach deiner Bestätigung sendet das Hauptgerät über die direkte Verbindung einen Schnappschuss der Vault-Daten. Ein Gerät, das Hauptgerät wird, erhält auf diesem Weg auch den privaten Schlüssel des Vaults. Das neue Gerät legt seine eigene Vault-Datei mit eigener Passphrase an und übernimmt den Schnappschuss. Danach veröffentlicht das Hauptgerät die aktualisierte Geräteliste, und die anderen Geräte übernehmen sie."
+            }
+          },
+          "note": {
+            "title": "Gut zu wissen",
+            "description": "Beide Geräte müssen kompatible Versionen von haex-vault haben. Wird die Übertragung vor ihrem Ende unterbrochen, behält das neue Gerät nichts."
           }
         },
         "crdtBasics": {
           "title": "CRDT-Grundlagen",
-          "intro": "CRDTs sind Datenstrukturen, die auf mehrere Computer repliziert, unabhängig modifiziert und ohne Konflikte zusammengeführt werden können.",
+          "intro": "Ein CRDT (Conflict-free Replicated Data Type) lässt jedes Gerät seine eigene Kopie unabhängig ändern und die Kopien später zusammenführen, ohne jemanden zu fragen. haex-vault nutzt dafür die Bibliothek haex-crdt.",
           "lww": {
             "title": "Last-Write-Wins (LWW)",
-            "description": "haex-vault verwendet LWW-Semantik mit Hybrid Logical Clocks. Die Änderung mit dem höchsten HLC gewinnt immer, was deterministische Konfliktauflösung auf allen Geräten sicherstellt."
+            "description": "Jede Spalte jeder Zeile trägt den HLC ihres letzten Schreibvorgangs. Sind sich zwei Geräte über eine Spalte uneinig, gewinnt auf jedem Gerät der Wert mit dem neueren HLC, sodass am Ende alle Geräte denselben Stand haben."
           },
-          "columns": {
-            "title": "CRDT-Spalten",
-            "description": "Jede synchronisierte Tabelle hat zwei spezielle Spalten, die CRDT-Funktionalität ermöglichen:",
-            "comment": "Alle synchronisierten Tabellen erhalten diese Spalten",
-            "auto": "automatisch hinzugefügt",
-            "hlc": "Row-Level HLC (Maximum aller Spalten-HLCs, für effiziente Abfragen)",
-            "columnHlcs": "JSON-Objekt mit HLC pro Spalte",
-            "deletesNote": "Deletes werden in einer separaten Tabelle haex_deleted_rows getrackt - es gibt keine Tombstone-Spalte."
-          }
+          "columns": "Die zusätzlichen Spalten, die haex-crdt jeder synchronisierten Tabelle hinzufügt, sind auf der Seite Datenbank-Schema beschrieben."
         },
         "hlc": {
           "title": "Hybrid Logical Clocks",
-          "intro": "HLCs kombinieren physische Zeit mit einer stabilen Node-ID, um global eindeutige, monoton steigende Timestamps zu erstellen, ohne synchronisierte Uhren zu benötigen.",
-          "format": "HLC-Format: {ntp_time_hex}/{node_uuid_hex}",
-          "benefits": "Hauptvorteile von HLCs:",
-          "benefit1": "Lexikographisch sortierbar - einfacher String-Vergleich",
-          "benefit2": "Global eindeutig - die 16-Byte Node-ID verhindert Kollisionen",
-          "benefit3": "Kausal geordnet - respektiert Vorher-Nachher-Beziehungen"
+          "intro": "Eine Hybrid Logical Clock (HLC) verbindet eine physische Zeit mit der ID des schreibenden Geräts. Sie ordnet Änderungen verschiedener Geräte, ohne perfekt synchronisierte Uhren zu verlangen.",
+          "benefits": "Wichtige Eigenschaften:",
+          "benefit1": "Eindeutig pro Gerät: Der Node-Teil identifiziert das Gerät, das die Änderung geschrieben hat.",
+          "benefit2": "Monoton: Die Uhr eines Geräts rückt über jeden Zeitstempel hinaus, den sie gesehen hat, auch nach einem Neustart.",
+          "benefit3": "Abgesichert: Eine Änderung, deren Zeitstempel mehr als 12 Stunden vor der Uhr des empfangenden Geräts liegt, wird abgelehnt, damit eine defekte Uhr die anderen nicht weit in die Zukunft zieht."
         },
         "columnLevel": {
-          "title": "Spalten-Level Sync",
-          "intro": "Anders als Row-Level Sync verfolgt haex-vault Änderungen auf Spaltenebene. Gleichzeitige Bearbeitungen verschiedener Spalten derselben Zeile werden automatisch zusammengeführt, ohne Datenverlust.",
+          "title": "Zusammenführen pro Spalte",
+          "intro": "haex-vault verfolgt Änderungen pro Spalte, nicht pro Zeile. Gleichzeitige Änderungen an verschiedenen Spalten derselben Zeile werden zusammengeführt, ohne dass eine verloren geht.",
           "example": {
-            "title": "Konfliktauflösungs-Beispiel"
+            "title": "Beispiel zur Konfliktauflösung"
           },
           "important": {
-            "title": "Kein Datenverlust",
-            "description": "Mit Spalten-Level-Tracking können zwei Geräte verschiedene Felder desselben Datensatzes gleichzeitig bearbeiten - beide Änderungen bleiben erhalten."
+            "title": "Gleiche Spalte, gleiche Zeit",
+            "description": "Ändern zwei Geräte dieselbe Spalte, bevor sie sich treffen, gewinnt der neuere HLC, und der andere Schreibvorgang wird überschrieben. Löschungen folgen derselben Regel: Eine Zeile, die nach dem Lösch-Marker geschrieben wurde, bleibt erhalten."
           },
           "pkWarning": {
-            "title": "Primary Keys werden NICHT getrackt",
-            "description": "CRDT trackt nur Nicht-Primary-Key-Spalten. Wenn deine Tabelle einen zusammengesetzten Primary Key hat (z.B. PRIMARY KEY (item_id, group_id)) und du eine der PK-Spalten aktualisierst, wird diese Änderung NICHT synchronisiert. Verwende einen einfachen PK und halte änderbare Felder als normale Spalten."
+            "title": "Primärschlüssel werden NICHT verfolgt",
+            "description": "CRDT verfolgt nur Spalten, die nicht zum Primärschlüssel gehören. Hat deine Tabelle einen zusammengesetzten Primärschlüssel (z. B. PRIMARY KEY (item_id, group_id)) und du änderst eine der Schlüsselspalten, wird diese Änderung NICHT synchronisiert. Nutze einen Primärschlüssel aus einer Spalte und halte veränderliche Felder in normalen Spalten. Extension-SQL kann den Primärschlüssel einer bestehenden Zeile gar nicht ändern."
           },
           "hlcJson": {
-            "title": "Spalten-HLC Speicherung"
+            "title": "Speicherung der Spalten-HLCs"
           }
         },
         "syncFlow": {
-          "title": "Sync-Ablauf",
-          "intro": "Der Sync-Prozess besteht aus drei Teilen: Push, Pull und ein geteilter WebSocket, der andere Geräte signalisiert.",
-          "push": {
-            "title": "Push-Operation",
-            "description": "Bei lokalen Änderungen scannt der Sync-Orchestrator dirty Tables, gruppiert Spalten-Änderungen nach HLC, verschlüsselt jeden Wert und sendet Chunks (<= 2000 Changes) zum Server."
+          "title": "Wie Änderungen wandern",
+          "intro": "Geräte schieben Änderungen nicht an einen Server. Jedes Gerät merkt sich pro Autor, wie weit es ist, teilt das seinen Gegenstellen mit, und eine Gegenstelle, die zurückliegt, holt den Rest.",
+          "cursors": {
+            "title": "Fortschritt pro Ursprungsgerät",
+            "description": "Für jedes Gerät, das Änderungen geschrieben hat (den Ursprung), speichert ein Gerät den neuesten HLC, den es vollständig angewendet hat. Verbundene Geräte tauschen diesen Fortschritt aus, und ein Gerät, das bei irgendeinem Ursprung eine Gegenstelle voraus sieht, fragt nach allem, was nach seinem eigenen Fortschritt kommt. Änderungen behalten beim Weitergeben ihren ursprünglichen HLC, deshalb kann dich eine Änderung auch über ein drittes Gerät erreichen."
           },
-          "pull": {
-            "title": "Pull-Operation",
-            "description": "Pull holt Server-Änderungen seit dem letzten HLC-Cursor. Jede Änderung wird entschlüsselt und per Spalten-Level HLC-Vergleich angewendet - nur neuere Werte gewinnen."
-          }
-        },
-        "realtime": {
-          "title": "Realtime-Updates",
-          "intro": "haex-vault öffnet einen einzelnen geteilten WebSocket zum haex-sync-server, authentifiziert mit der DID des Geräts. Eingehende Events dienen nur als Trigger - der authoritative Datenpfad ist immer der Pull-Endpoint.",
-          "fallback": {
-            "title": "Fallback-Polling",
-            "description": "Wenn der WebSocket abbricht (Mobile Doze, Netzwerkwechsel, ...), fällt der Orchestrator auf periodische Pulls zurück und verbindet sich mit exponential backoff neu."
+          "apply": {
+            "title": "Ganze Transaktionen",
+            "description": "Änderungen kommen seitenweise an und werden als ganze Transaktionen angewendet: Spalten, die zusammen geschrieben wurden, kommen zusammen an. Ein Gerät prüft eine Transaktion, wendet sie in einer Datenbank-Transaktion an und setzt erst dann seinen Fortschritt weiter. Bricht die Verbindung mittendrin ab, macht es beim zuletzt bestätigten Fortschritt weiter."
           }
         },
         "softDelete": {
-          "title": "Deletes",
-          "intro": "haex-vault löscht Zeilen wirklich - aber ein BEFORE DELETE Trigger loggt Tabellenname und Primärschlüssel der gelöschten Zeile in haex_deleted_rows, damit die Löschung repliziert werden kann.",
-          "why": "Das bedeutet, deine Queries brauchen keinen `WHERE haex_tombstone = 0`-Filter. Zeilen, die existieren, sind aktiv; gelöschte Zeilen sind lokal weg und werden über haex_deleted_rows an andere Geräte propagiert."
+          "title": "Löschungen",
+          "intro": "haex-vault löscht Zeilen wirklich. Ein BEFORE-DELETE-Trigger protokolliert zuerst Tabelle und Primärschlüssel der gelöschten Zeile in haex_deleted_rows, damit die Löschung repliziert werden kann.",
+          "why": "Deine Abfragen brauchen keinen Tombstone-Filter: Zeilen, die existieren, sind aktiv. Das Lösch-Log ist eine synchronisierte Tabelle, deshalb erreicht eine Löschung die anderen Geräte wie jede andere Änderung.",
+          "resync": {
+            "title": "Aufbewahrung und Resync",
+            "description": "Lösch-Marker werden 90 Tage aufbewahrt. Ein Gerät, das länger weg war, kann sich nicht auf sie verlassen und fordert deshalb einen vollständigen Schnappschuss an, statt Änderungen nachzuspielen."
+          }
         },
-        "events": {
-          "title": "Sync-Events",
-          "intro": "Nach einem erfolgreichen Pull emittiert der Sync-Orchestrator automatisch Events, um die Anwendung zu benachrichtigen, dass sich Daten geändert haben. Extensions müssen diese Events nicht selbst emittieren - sie müssen nur darauf lauschen und reagieren.",
-          "automatic": {
-            "title": "Automatische Event-Emission",
-            "description": "Der Sync-Orchestrator emittiert nach jedem erfolgreichen Pull automatisch Events. Extensions müssen diese Events nicht selbst emittieren - haex-vault übernimmt das intern."
+        "discovery": {
+          "title": "Sich finden",
+          "intro": "Geräte müssen sich finden, bevor sie sich verbinden können. Dafür nutzen sie Nostr-Relays, und für Verbindungen, die nicht direkt zustande kommen, können sie iroh-Relays nutzen.",
+          "nostr": {
+            "title": "Präsenz über Nostr-Relays",
+            "description": "Jedes Gerät meldet regelmäßig in einer kurzlebigen, verschlüsselten Nachricht auf Nostr-Relays, wo es erreichbar ist; die Relays speichern diese Nachrichten nicht. Die Nachricht geht an ein Postfach, das nur Geräte desselben Vaults berechnen können, und das Postfach wechselt täglich. Ein Gerät, das die Nachricht eines Geräts auf der Geräteliste hört, verbindet sich direkt mit ihm. Voreingestellt sind öffentliche Relays, die Liste kannst du in den Einstellungen ändern."
           },
-          "twoEvents": {
-            "title": "Zwei Event-Typen",
-            "internal": "Für interne Pinia Stores (registriert via registerStoreForTables)",
-            "extensions": "Für Extensions via vault-sdk (verwende dies in deiner Extension)"
+          "nostrSees": {
+            "title": "Was ein Nostr-Relay sehen kann",
+            "description": "Es sieht IP-Adressen und Zeitpunkte der Verbindungen, die Größe der Nachrichten, ein täglich wechselndes Empfänger-Postfach und pro Nachricht einen zufälligen Absender. Es sieht nicht die Identität des Vaults, Geräteschlüssel, Adressen oder Gerätenamen. Vault-Daten laufen nie über Nostr-Relays."
           },
-          "filtering": {
-            "title": "Berechtigungsbasierte Event-Filterung",
-            "intro": "Aus Sicherheits- und Datenschutzgründen werden Sync-Events basierend auf den Datenbank-Berechtigungen jeder Extension gefiltert. Extensions erhalten nur Benachrichtigungen über Tabellen, auf die sie Zugriff haben.",
-            "description": "Wenn die Synchronisation abgeschlossen ist, prüft haex-vault die DB-Berechtigungen jeder Extension und sendet nur Tabellennamen, die übereinstimmen:",
-            "wildcard": "Wildcard-Berechtigung (*) - sieht alle Tabellen",
-            "prefix": "Präfix-Match (z.B. publicKey__extName__*) - sieht Tabellen mit diesem Präfix",
-            "exact": "Exakter Match - sieht nur diese spezifische Tabelle",
-            "privacy": "Dies verhindert, dass Extensions Aktivitäten in Tabellen anderer Extensions beobachten können, und gewährleistet den Datenschutz zwischen Extensions."
+          "iroh": {
+            "title": "iroh-Relays",
+            "description": "Können sich zwei Geräte nicht direkt erreichen, leitet ein iroh-Relay die verschlüsselte Verbindung zwischen ihnen weiter. Auch diese Liste kannst du in den Einstellungen ändern."
+          }
+        },
+        "offline": {
+          "title": "Offline-Verhalten",
+          "intro": "Dein Vault funktioniert ohne jedes Netzwerk. Das Netzwerk entscheidet nur darüber, wann sich deine Geräte treffen.",
+          "local": {
+            "title": "Lokal zuerst",
+            "description": "Lesen und Schreiben passieren immer auf der lokalen Datenbank. Ein Relay, das nicht erreichbar ist, blockiert deine Arbeit nie."
           },
-          "usage": {
-            "title": "Sync-Events in Extensions verarbeiten",
-            "intro": "Das Event-Payload enthält eine Liste der aktualisierten Tabellennamen (gefiltert auf nur die Tabellen, auf die deine Extension Zugriff hat). Prüfe, ob eine deiner Tabellen in der Liste ist und lade entsprechend Daten neu."
+          "noMailbox": {
+            "title": "Kein Store-and-Forward",
+            "description": "Kein Server hält Änderungen für ein Gerät vor, das offline ist. Zwei Geräte gleichen sich ab, wenn sie sich gleichzeitig erreichen können oder über ein drittes Gerät, das beide Stände gesehen hat."
+          },
+          "android": {
+            "title": "Android: nur im Vordergrund",
+            "description": "Unter Android läuft der Sync, solange haex-vault im Vordergrund ist. Öffnest du die App wieder oder wechselt das Netzwerk, verbindet sie sich neu und holt Versäumtes nach."
+          },
+          "versions": {
+            "title": "Kompatible Versionen",
+            "description": "Zwei Geräte synchronisieren nur, wenn ihre App- und Datenbankversionen kompatibel sind. Andernfalls zeigen beide an, dass ein Gerät aktualisiert werden muss."
+          }
+        },
+        "scope": {
+          "title": "Was kein Vault-Sync ist",
+          "intro": "Der Vault-Sync umfasst die Daten in der Vault-Datenbank. Zwei verwandte Funktionen betreffen Dateien und sind davon getrennt.",
+          "fileSync": {
+            "title": "Datei-Sync-Regeln",
+            "description": "Eine Sync-Regel hält zwei Ordner des Dateibrowsers gleich, in eine oder in beide Richtungen. Eine Regel gehört dem Gerät, das sie angelegt hat, läuft nur dort, solange die App aktiv ist, und wird nicht synchronisiert. Die Ordner können auf diesem Gerät, auf einem anderen deiner Geräte oder auf einem Speicher liegen."
+          },
+          "storages": {
+            "title": "Speicher-Backends (S3, WebDAV, SFTP)",
+            "description": "Speicher, die du einrichtest, halten Dateien für den Dateibrowser, Sync-Regeln und verschlüsselte Ordner, und Extensions können sie mit einer Berechtigung nutzen. Sie transportieren keine Vault-Daten zwischen deinen Geräten."
           }
         }
       }

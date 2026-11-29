@@ -1,21 +1,22 @@
 ```typescript
-// Iframe extensions talk to haex-vault via postMessage.
-// The SDK wraps this. As an extension developer you use the client API
-// (client.query, client.permissions.*, ...) - the protocol is internal.
+// The SDK hides this protocol. As an extension developer you call the client
+// API (client.query, client.execute, ...). This is what happens underneath.
 
-// Conceptually, every SDK call becomes a request like this:
-window.parent.postMessage({
-  type: 'haextension:invoke',
-  id: 'request-123',
-  method: 'database.query',
-  args: ['SELECT * FROM haex_passwords', []],
-}, '*')
+// 1. Handshake: haex-vault hands the frame a private MessagePort and the SDK
+//    confirms on it. From then on all traffic uses this port.
 
-// And haex-vault answers with a response (event = MessageEvent from the iframe):
-event.source.postMessage({
-  type: 'haextension:response',
-  id: 'request-123',
-  success: true,
-  data: [{ id: 'abc', title: 'Gmail' }],
-}, '*')
+// 2. A request from the extension
+port.postMessage({
+  id: 'req_1',
+  method: 'extension_database_query',
+  params: { /* the statement and its values */ },
+  timestamp: Date.now(),
+})
+
+// 3. The answer from haex-vault
+//    { id: 'req_1', result: [ ... ] }
+//    { id: 'req_1', error: { code: 1002, message: '...' } }
+//
+// Error 1002 means denied. Error 1004 means "permission needed": the SDK waits
+// for your decision in the permission dialog and repeats the request.
 ```

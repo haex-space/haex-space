@@ -2,8 +2,11 @@
 # Build for production
 npm run build
 
-# Sign the extension
-npx haex sign ./dist -k ./haextension/private.key
+# Sign and package the build output; the key defaults to ./haextension/private.key
+npx haex sign ./dist
 
-# This creates: my-extension-1.0.0.xt
+# This creates <name>-<version>.xt from package.json, for example my-extension-0.0.0.xt
+
+# Optional: check the bundle the way haex-vault does
+npx haex verify my-extension-0.0.0.xt
 ```

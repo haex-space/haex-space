@@ -12,8 +12,11 @@ useSeoMeta({
 
 // Fetch extensions on mount (middleware already ensures auth)
 onMounted(async () => {
-  if (store.hasPublisher) {
+  if (!store.hasPublisher) return
+  try {
     await store.fetchMyExtensions()
+  } catch (error) {
+    console.error('Failed to load extensions:', error)
   }
 })
 
@@ -22,11 +25,13 @@ const totalDownloads = computed(() => {
   return store.extensions.reduce((sum, ext) => sum + ext.totalDownloads, 0)
 })
 
+// Weighted by review count: one review on one extension must not count as
+// much as a hundred on another. Ratings are stored as hundredths of a star.
 const averageRating = computed(() => {
-  const rated = store.extensions.filter(ext => ext.reviewCount > 0)
-  if (rated.length === 0) return 0
-  const sum = rated.reduce((acc, ext) => acc + ext.averageRating, 0)
-  return (sum / rated.length / 100).toFixed(1)
+  const reviewCount = store.extensions.reduce((sum, ext) => sum + ext.reviewCount, 0)
+  if (reviewCount === 0) return 0
+  const ratingSum = store.extensions.reduce((sum, ext) => sum + ext.averageRating * ext.reviewCount, 0)
+  return (ratingSum / reviewCount / 100).toFixed(1)
 })
 </script>
 
@@ -148,10 +153,10 @@ const averageRating = computed(() => {
             <div class="flex items-center gap-6">
               <div class="text-right hidden sm:block">
                 <p class="text-sm font-medium">{{ extension.totalDownloads.toLocaleString() }}</p>
-                <p class="text-xs text-muted-foreground">Downloads</p>
+                <p class="text-xs text-muted-foreground">{{ t('developer.extensions.table.downloads') }}</p>
               </div>
               <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}`">
-                <Button variant="ghost" size="sm">Edit</Button>
+                <Button variant="ghost" size="sm">{{ t('marketplace.extension.edit') }}</Button>
               </NuxtLinkLocale>
             </div>
           </div>
