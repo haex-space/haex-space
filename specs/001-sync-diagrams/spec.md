@@ -39,7 +39,7 @@ connection") covers only step 5, and so understates the relay's part.
 ### Session 2026-12-01 (operator)
 
 - Q: Is the iroh relay only a fallback? → A: No. Devices try the direct addresses and the relay at once. On the same
-  network the connection is direct from the start (measured, haex-vault spec 105 evidence S11); across networks it
+  network the connection is direct from the start (measured, see [research.md](research.md) R8); across networks it
   starts through the relay and moves to a direct path; the relay stays only when no direct path opens. The three
   cases are three named flows: "Same network", "Different networks" and "Direct path blocked".
 - Q: Does Nostr carry connection data for own devices? → A: Yes, the announcement of where a device can be reached
