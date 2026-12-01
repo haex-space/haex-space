@@ -24,8 +24,10 @@ What happens when two devices of one vault connect, as far as the product and th
 1. A device announces where it can be reached, in a short-lived, encrypted message on Nostr relays. The message holds
    no vault data and only devices of the same vault can read it.
 2. The other device hears it and recognizes the sender from the vault's device list.
-3. The connection normally starts through the iroh relay named in that message. It then moves onto a direct path
-   when one can be opened, and the relay is no longer involved.
+3. The message names the iroh relay and the direct addresses of the sender, and the other device tries both at the
+   same time. If a direct address answers (for example on the same network), the connection is direct from the start.
+   If none does yet, it starts through the relay and moves onto a direct path as soon as one can be opened, and then
+   the relay is no longer involved.
 4. Both devices prove they hold a key from the signed device list. Only then does vault data flow.
 5. If no direct path can be opened, the connection stays on the relay, still encrypted.
 
@@ -36,8 +38,10 @@ connection") covers only step 5, and so understates the relay's part.
 
 ### Session 2026-12-01 (operator)
 
-- Q: Is the iroh relay only a fallback? → A: No. Per the iroh documentation a connection starts through the relay and
-  moves to a direct path; the relay stays only when no direct path opens. The two cases are two named flows.
+- Q: Is the iroh relay only a fallback? → A: No. Devices try the direct addresses and the relay at once. On the same
+  network the connection is direct from the start (measured, haex-vault spec 105 evidence S11); across networks it
+  starts through the relay and moves to a direct path; the relay stays only when no direct path opens. The three
+  cases are three named flows: "Same network", "Different networks" and "Direct path blocked".
 - Q: Does Nostr carry connection data for own devices? → A: Yes, the announcement of where a device can be reached
   (not vault data, not chat). The diagram must say so plainly, because readers expect Nostr to be for chat only.
 - Q: Which other diagrams does this change? → A: None. The existing Mermaid diagrams stay; this spec adds one new
@@ -47,21 +51,21 @@ connection") covers only step 5, and so understates the relay's part.
 
 ### User Story 1 - A visitor sees how two devices connect, step by step (Priority: P1)
 
-On the sync page, a visitor finds a diagram of two devices, a Nostr relay and an iroh relay, with two named flows:
-"Direct path possible" and "Direct path blocked". Each flow is a numbered list of steps. The diagram lights up the
+On the sync page, a visitor finds a diagram of two devices, a Nostr relay and an iroh relay, with three named flows:
+"Same network", "Different networks" and "Direct path blocked". Each flow is a numbered list of steps. The diagram lights up the
 parts the current step uses and shows a marker moving along the connection, and the visitor can play, pause, go to
 the previous or next step, or choose a step.
 
 **Why this priority**: it is the whole point of the feature; without it the sync page still cannot answer how
 devices find each other.
 
-**Independent Test**: open the sync page, play both flows to the end, and step through them by hand. Each step's
+**Independent Test**: open the sync page, play all three flows to the end, and step through them by hand. Each step's
 text matches what the diagram highlights.
 
 **Acceptance Scenarios**:
 
-1. **Given** the sync page is open, **When** the diagram section comes into view, **Then** the flow "Direct path
-   possible" is shown with step 1 active and the marker moving.
+1. **Given** the sync page is open, **When** the diagram section comes into view, **Then** the flow "Same network"
+   is shown with step 1 active and the marker moving.
 2. **Given** a flow is playing, **When** the last step has been shown, **Then** it starts again from step 1.
 3. **Given** a step is active, **When** the visitor presses "Next", **Then** the next step becomes active, the
    marker moves along that step's connection and parts of earlier steps stay marked.
@@ -110,7 +114,7 @@ agree.
 
 **Acceptance Scenarios**:
 
-1. **Given** the diagram data, **When** the picture command runs, **Then** it writes four files: two flows, each in
+1. **Given** the diagram data, **When** the picture command runs, **Then** it writes six files: three flows, each in
    light and dark.
 2. **Given** a picture, **When** it is opened on its own, **Then** it shows the diagram with numbered connections and
    below it the numbered steps in English.
@@ -132,10 +136,11 @@ agree.
 
 - **FR-001**: The sync page MUST show a diagram of how two devices of one vault find and connect to each other, made
   of two devices, a Nostr relay, an iroh relay and the direct path between the devices.
-- **FR-002**: The diagram MUST offer two named flows, each of five steps. "Direct path possible": announce, hear,
-  connect through the relay, move to the direct path, prove keys and exchange data. "Direct path blocked": announce,
-  hear, connect through the relay, the direct path cannot be opened, stay on the relay, prove keys and exchange data
-  in the same step.
+- **FR-002**: The diagram MUST offer three named flows. "Same network" (four steps): announce, hear, connect
+  directly to an announced address, prove keys and exchange data. "Different networks" (five steps): announce, hear,
+  connect through the relay, move to the direct path, prove keys and exchange data. "Direct path blocked" (five
+  steps): announce, hear, connect through the relay, the direct path cannot be opened, stay on the relay and prove
+  keys and exchange data there.
 - **FR-003**: Each flow MUST be an ordered, numbered list of steps. The diagram MUST mark the parts the active step
   uses, dim the parts the flow does not use and keep the parts of earlier steps marked.
 - **FR-004**: A moving marker MUST show the direction of the active step along its connection, and both ways for a
@@ -154,7 +159,7 @@ agree.
   and the still pictures; it MUST NOT be copied.
 - **FR-013**: The build MUST fail when the data description names a connection that does not exist, or when a step
   has no text in German or English.
-- **FR-014**: A repository command MUST write the still pictures (two flows, light and dark, numbered connections and
+- **FR-014**: A repository command MUST write the still pictures (three flows, light and dark, numbered connections and
   the English step list inside the picture), and a check MUST fail when the committed pictures differ from what the
   data would produce.
 - **FR-015**: The diagram MUST state that the Nostr relay carries only the announcement of where a device can be
@@ -179,7 +184,7 @@ agree.
 
 - **SC-001**: In a check with five people who do not know the product, at least four can say, after one pass through
   the flow, in which order the devices exchange messages and in which step a relay is involved.
-- **SC-002**: Every step of both flows can be reached, played and read with the keyboard alone, in both languages and
+- **SC-002**: Every step of all three flows can be reached, played and read with the keyboard alone, in both languages and
   both themes.
 - **SC-003**: The new diagram adds less than 30 KB of script (compressed) to the sync page.
 - **SC-004**: A build with a missing German or English step text, or a step naming a missing connection, fails; a
@@ -193,11 +198,13 @@ agree.
   them is a separate change.
 - The still pictures are produced here and committed to this repository. Putting them into the haex-vault README is a
   follow-up change in that repository; this spec only delivers the files.
-- The reference pictures in [`reference/`](reference/) show the agreed look and the content of both flows. They are
+- The reference pictures in [`reference/`](reference/) show the agreed look and the content of the three flows. They are
   a reference, not the deliverable: the shipped diagram takes its texts from the translation files and its colors
   from the site's tokens.
 - The step texts follow the product behavior and the iroh documentation as of 2026-12-01. If haex-vault spec 105 (a
   second route through the relay list, a grace period for removed relays) ships, the diagram is updated in a later
   change.
 - No new third-party runtime dependency is needed for the diagram; the plan decides how it is drawn and laid out.
+- The flow "Same network" still shows the announcement over Nostr relays. Whether devices on one network can find
+  each other without internet access is not claimed by the diagram; haex-vault has not settled that question.
 - Diagram text uses the product's own terms: "Nostr relay", "iroh relay", "device list", "direct path".
