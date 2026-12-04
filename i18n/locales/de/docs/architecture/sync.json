@@ -166,11 +166,11 @@
             "parts": {
               "phone": {
                 "title": "Handy",
-                "sub": "vollständige verschlüsselte Kopie des Vaults"
+                "sub": "komplette Vault-Kopie, verschlüsselt"
               },
               "desktop": {
                 "title": "Desktop",
-                "sub": "vollständige verschlüsselte Kopie des Vaults"
+                "sub": "komplette Vault-Kopie, verschlüsselt"
               },
               "nostr": {
                 "title": "Nostr-Relay",
