@@ -158,21 +158,21 @@ matches what the diagram highlights.
 
 **Independent test**: keyboard only; a screen reader; 360 px wide; both themes and languages; reduced motion on.
 
-- [ ] T026 [US2] Keyboard and focus in `app/components/docs/FlowDiagram.vue`: the tabs follow the tablist pattern (arrow keys
+- [x] T026 [US2] Keyboard and focus in `app/components/docs/FlowDiagram.vue`: the tabs follow the tablist pattern (arrow keys
   move, Enter or Space selects), every control and step button shows a visible focus ring from the site's tokens, nothing
   traps focus (FR-009, SC-002).
-- [ ] T027 [US2] Reduced motion: `usePreferredReducedMotion()` is `reduce` at load starts the flow paused on step 1 and
+- [x] T027 [US2] Reduced motion: `usePreferredReducedMotion()` is `reduce` at load starts the flow paused on step 1 and
   nothing moves for 30 seconds without a visitor action; pressing a control moves it (FR-010, SC-005).
-- [ ] T028 [US2] 360 px: the scene sits in a box with `overflow-x: auto` and the SVG has a `min-width`, the controls and the tab
+- [x] T028 [US2] 360 px: the scene sits in a box with `overflow-x: auto` and the SVG has a `min-width`, the controls and the tab
   row wrap, long German step texts wrap, and the page has no sideways scrollbar (FR-011, SC-006).
-- [ ] T029 [P] [US2] Extend `tests/diagram-palette.test.ts` (so after T013) with the contrast test of research R5: the WCAG
+- [x] T029 [P] [US2] Extend `tests/diagram-palette.test.ts` (so after T013) with the contrast test of research R5: the WCAG
   ratio of foreground on card and muted-foreground on card (the pairs the scene draws text with; the badge number is foreground on card, not on the primary colour) is at least 4.5 in both the `:root`
   and the `.dark` block; the failure message prints the pair, the block and the ratio (FR-008).
-- [ ] T030 [US2] Check in the running site: quickstart section 2, rows "Keyboard only", "Screen reader", "Reduced motion",
+- [x] T030 [US2] Check in the running site: quickstart section 2, rows "Keyboard only", "Screen reader", "Reduced motion",
   "360 px", "Dark theme and German" (switch language and theme while a flow plays: the active step stays), and "No
   JavaScript" (the first flow's picture and the full step list show; the picture comes from T033, so repeat this row in T043
   if the pictures are not in yet). Fix what the check shows.
-- [ ] T031 [US2] Run `pnpm test` and `pnpm typecheck`; open PR C (or fold it into PR B).
+- [x] T031 [US2] Run `pnpm test` and `pnpm typecheck`; open PR C (or fold it into PR B).
 
 **Checkpoint**: US1 and US2 are complete on the page.
 

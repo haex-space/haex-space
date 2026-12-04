@@ -52,3 +52,23 @@ test("a missing token is an error that names it and the block", () => {
 test("a stylesheet without a dark block is an error", () => {
   assert.throws(() => readTokens(":root { --primary: oklch(1 0 0); }"), /no \.dark block/);
 });
+
+test("every text the scene draws has a contrast of at least 4.5 in both themes (WCAG AA, FR-008)", () => {
+  // The pairs the render function draws text with: titles and badge numbers on the card, subtitles and connection
+  // labels (muted) on the card, and the step list of the still pictures on the background. A dimmed label of a
+  // connection the flow does not use is an inactive element and exempt.
+  const pairs = [
+    ["foreground", "card"],
+    ["mutedForeground", "card"],
+    ["foreground", "background"],
+  ] as const;
+  const { light, dark } = readTokens(stylesheet);
+  const failures: string[] = [];
+  for (const [block, theme] of [[":root", light], [".dark", dark]] as const) {
+    for (const [text, surface] of pairs) {
+      const ratio = contrastRatio(theme[text], theme[surface]);
+      if (ratio < 4.5) failures.push(`${text} on ${surface} in ${block}: ${ratio.toFixed(2)}:1, needs 4.5:1`);
+    }
+  }
+  assert.deepEqual(failures, []);
+});

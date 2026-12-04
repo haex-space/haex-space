@@ -23,7 +23,7 @@ No events, no slots, no model. The component reads its texts with `useI18n().t` 
 <section aria-labelledby="…">
   <h3>title</h3>
   <div role="tablist">          one tab per flow (arrow keys move, Enter or Space selects)
-  <div class="scene">           overflow-x: auto; min-width on the SVG; v-html of render()
+  <div class="scene">           overflow-x: auto; min-width 900 px on the scene (the 11 px text then draws at 10.4 px); v-html of render()
     <svg role="img" aria-label="aria"> … </svg>
   <ClientOnly>                  controls exist only with JavaScript
     <div> previous · play/pause · next · <span aria-live="polite">position</span>
@@ -31,6 +31,8 @@ No events, no slots, no model. The component reads its texts with `useI18n().t` 
 ```
 
 ## Behaviour
+
+- When the scene is wider than its box (a narrow screen), the box scrolls to the connections of the step that was selected or reached, once per step and not per frame; for reduced motion it jumps instead of gliding. The marker and the step list stay the primary guide.
 
 - Starts on the first flow, step 1; playing unless `usePreferredReducedMotion()` is `reduce` (FR-010).
 - Plays only while the section is visible (`useIntersectionObserver`); leaving pauses, returning resumes if it was
