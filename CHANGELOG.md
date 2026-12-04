@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.11.0](https://github.com/haex-space/haex-space/compare/v1.10.0...v1.11.0) (2026-12-04)
+
+
+### Features
+
+* **diagrams:** keep the diagram legible and the active step in view on narrow screens ([92b2723](https://github.com/haex-space/haex-space/commit/92b27231c881b721a328563202e4c7622b37c960))
+* **diagrams:** keep the diagram legible and the active step in view on narrow screens ([391651d](https://github.com/haex-space/haex-space/commit/391651d74bae0ba63bdefb05f5f3abd4d73d7bf1))
+
+
+### Bug Fixes
+
+* **diagrams:** position initial step in viewport ([a53d5f9](https://github.com/haex-space/haex-space/commit/a53d5f9fc82f9dca5e095d75994c5082ca80aa4c))
+* **docs:** describe the iroh relay as it works and show the still picture without script ([4ea6034](https://github.com/haex-space/haex-space/commit/4ea6034436b1cb09548a32bf48b3f8ccb7c0925c))
+* **docs:** describe the iroh relay as it works and show the still picture without script ([5518ea8](https://github.com/haex-space/haex-space/commit/5518ea8e3b49329369317788a6efacf2fff944c9))
+* **docs:** render static steps without JavaScript ([e2a9871](https://github.com/haex-space/haex-space/commit/e2a98717b467197a21084fadf1c4ddc4cd055bca))
+
 ## [1.10.0](https://github.com/haex-space/haex-space/compare/v1.9.0...v1.10.0) (2026-12-04)
 
 
