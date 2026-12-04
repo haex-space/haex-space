@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { connectDiagram } from "../app/lib/diagrams/connect-flow.ts";
-import { connectionStates, renderPicture, renderScene, stepNumbers } from "../app/lib/diagrams/render.ts";
+import { SUB_CHARS, connectionStates, renderPicture, renderScene, stepNumbers, wrapText } from "../app/lib/diagrams/render.ts";
 import type { SceneTexts } from "../app/lib/diagrams/render.ts";
 import { cssColors } from "../app/lib/diagrams/palette.ts";
 
@@ -105,4 +105,21 @@ test("a picture holds the final scene and the numbered step list of its flow", (
 
 test("an unknown flow is an error", () => {
   assert.throws(() => renderScene(connectDiagram, "nope", 0, texts, cssColors), /unknown flow "nope"/);
+});
+
+test("a subtitle wraps at word boundaries to the width of a card", () => {
+  assert.deepEqual(wrapText("one two three", 7), ["one two", "three"]);
+  assert.deepEqual(wrapText("short", 33), ["short"]);
+  assert.deepEqual(wrapText("", 33), []);
+  // A word longer than the line stays whole instead of being cut
+  assert.deepEqual(wrapText("a verylongwordhere b", 5), ["a", "verylongwordhere", "b"]);
+});
+
+test("a two-line subtitle moves the title up and both lines stay inside the card", () => {
+  const long: SceneTexts = { ...texts, parts: { ...texts.parts, nostr: { title: "T", sub: "announcements only, no vault data, no chat" } } };
+  const svg = renderScene(connectDiagram, "same", 0, long, cssColors);
+  // The card of the Nostr relay starts at y 24 and is 62 high: title at 24 + 24, lines at 24 + 41 and 24 + 54
+  assert.match(svg, /y="48"[^>]*font-weight="600"[^>]*>T</);
+  assert.match(svg, /y="65"[^>]*>announcements only, no vault</);
+  assert.match(svg, /y="78"[^>]*>data, no chat</);
 });

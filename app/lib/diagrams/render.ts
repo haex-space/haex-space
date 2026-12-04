@@ -23,9 +23,26 @@ export type At = number | "end";
 
 const FONT = "system-ui,-apple-system,'Segoe UI',sans-serif";
 const BADGE = 18;
+/** Characters of a part subtitle that fit one line of a card at 11 px. */
+export const SUB_CHARS = 33;
 
 const escapeXml = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+/** Greedy word wrap by an estimated character count; Node has no font metrics. */
+export function wrapText(text: string, maxChars: number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    if (line !== "" && line.length + 1 + word.length > maxChars) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line === "" ? word : `${line} ${word}`;
+    }
+  }
+  return line === "" ? lines : [...lines, line];
+}
 
 const flowOf = (diagram: Diagram, flowId: string): Flow => {
   const flow = diagram.flows.find((candidate) => candidate.id === flowId);
@@ -127,10 +144,20 @@ function sceneBody(diagram: Diagram, flowId: string, at: At, texts: SceneTexts, 
     const [x, y] = part.at;
     const title = texts.parts[part.id] ?? { title: `[${part.id}]`, sub: "" };
     const outline = part.role === "device" ? `stroke:${colors.primary};stroke-width:2` : `stroke:${colors.border};stroke-width:1.5`;
+    // The subtitle wraps to the card; with a second line the title and the first line move up
+    const lines = wrapText(title.sub, SUB_CHARS);
+    const extra = Math.max(0, lines.length - 1);
+    const subs = lines
+      .map(
+        (line, index) =>
+          `<text x="${x + PART_WIDTH / 2}" y="${y + 46 - extra * 5 + index * 13}" text-anchor="middle" font-size="11" style="fill:${colors.mutedForeground}">${escapeXml(line)}</text>`
+      )
+      .join("");
     out.push(
       `<g data-part="${part.id}"><rect x="${x}" y="${y}" width="${PART_WIDTH}" height="${PART_HEIGHT}" rx="12" style="fill:${colors.card};${outline}"/>` +
-        `<text x="${x + PART_WIDTH / 2}" y="${y + 27}" text-anchor="middle" font-size="15" font-weight="600" style="fill:${colors.foreground}">${escapeXml(title.title)}</text>` +
-        `<text x="${x + PART_WIDTH / 2}" y="${y + 46}" text-anchor="middle" font-size="11" style="fill:${colors.mutedForeground}">${escapeXml(title.sub)}</text></g>`
+        `<text x="${x + PART_WIDTH / 2}" y="${y + 27 - extra * 3}" text-anchor="middle" font-size="15" font-weight="600" style="fill:${colors.foreground}">${escapeXml(title.title)}</text>` +
+        subs +
+        `</g>`
     );
   }
 

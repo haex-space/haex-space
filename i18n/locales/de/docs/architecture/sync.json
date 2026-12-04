@@ -174,11 +174,11 @@
               },
               "nostr": {
                 "title": "Nostr-Relay",
-                "sub": "nur Ankündigungen"
+                "sub": "nur Ankündigungen, keine Vault-Daten, kein Chat"
               },
               "iroh": {
                 "title": "iroh-Relay",
-                "sub": "wenn direkt nicht offen ist"
+                "sub": "leitet nur verschlüsselten Verkehr weiter"
               }
             },
             "connections": {

@@ -256,6 +256,8 @@ const syncFlowDiagram = `flowchart LR
         {{ t('docs.sync.sections.discovery.intro') }}
       </p>
 
+      <DocsFlowDiagram diagram="connect" />
+
       <div class="space-y-4">
         <Card>
           <CardHeader class="pb-2">
