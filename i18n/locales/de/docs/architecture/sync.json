@@ -147,6 +147,56 @@
           "iroh": {
             "title": "iroh-Relays",
             "description": "Können sich zwei Geräte nicht direkt erreichen, leitet ein iroh-Relay die verschlüsselte Verbindung zwischen ihnen weiter. Auch diese Liste kannst du in den Einstellungen ändern."
+          },
+          "connect": {
+            "title": "Wie sich zwei Geräte verbinden",
+            "aria": "Diagramm: Zwei Geräte finden sich über ein Nostr-Relay und verbinden sich dann direkt oder über ein iroh-Relay.",
+            "controls": {
+              "previous": "Zurück",
+              "next": "Weiter",
+              "play": "Abspielen",
+              "pause": "Pause"
+            },
+            "position": "Schritt {n} von {total}",
+            "flows": {
+              "same": "Gleiches Netz",
+              "networks": "Verschiedene Netze",
+              "blocked": "Direkter Weg blockiert"
+            },
+            "parts": {
+              "phone": {
+                "title": "Handy",
+                "sub": "vollständige verschlüsselte Kopie des Vaults"
+              },
+              "desktop": {
+                "title": "Desktop",
+                "sub": "vollständige verschlüsselte Kopie des Vaults"
+              },
+              "nostr": {
+                "title": "Nostr-Relay",
+                "sub": "nur Ankündigungen"
+              },
+              "iroh": {
+                "title": "iroh-Relay",
+                "sub": "wenn direkt nicht offen ist"
+              }
+            },
+            "connections": {
+              "announce": "meldet seine Adresse",
+              "hear": "Gerät hört es",
+              "direct": "direkter Weg (QUIC)",
+              "fromRelay": "über das Relay"
+            },
+            "steps": {
+              "announce": "Das Handy meldet seine direkten Adressen und sein iroh-Relay in einer kurzlebigen, verschlüsselten Nachricht.",
+              "hear": "Der Desktop hört sie und erkennt das Handy an der Geräteliste des Vaults.",
+              "connectDirect": "Der Desktop probiert die direkten Adressen und das Relay gleichzeitig. Eine direkte Adresse antwortet, die Verbindung ist also direkt.",
+              "connectRelay": "Noch antwortet keine direkte Adresse, deshalb beginnt die Verbindung über das iroh-Relay aus dieser Nachricht.",
+              "moveDirect": "Die Geräte öffnen einen direkten Weg und wechseln darauf. Das Relay ist nicht mehr beteiligt.",
+              "blockedDirect": "Die Geräte können keinen direkten Weg öffnen.",
+              "proveDirect": "Beide beweisen, dass sie einen Schlüssel der signierten Geräteliste besitzen. Erst danach fließen Änderungen des Vaults.",
+              "stayRelay": "Die Verbindung bleibt auf dem Relay. Beide beweisen ihre Schlüssel, danach fließen die Änderungen des Vaults, weiterhin verschlüsselt."
+            }
           }
         },
         "offline": {

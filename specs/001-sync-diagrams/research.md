@@ -74,8 +74,11 @@ oklch to hex in `palette.ts` and bakes them.
 **Gotchas**: `--border` in the dark block is `oklch(1 0 0 / 10%)` (with alpha): the converter composites it over
 `--background`. The failure marker uses `--destructive` plus a cross symbol, so colour is never the only signal
 (FR-006). Contrast (FR-008) is tested with the WCAG ratio on the token pairs actually used for text: foreground on
-card, muted-foreground on card, primary-foreground on primary, in both blocks. Dimmed parts belong to no active step
-and are a state, not content; the step list carries the same information at full contrast.
+card and muted-foreground on card, in both blocks. A badge is a card-coloured pill with a primary outline and a
+foreground number, because the site's own `--primary-foreground` on `--primary` is 2.56 to 1 in the light theme (the
+dark theme has 9.06 to 1), below the 4.5 that text needs. Label text is muted-foreground for the same reason: `--primary`
+on `--card` is 2.56 to 1 in the light theme. Dimmed parts belong to no active step and are a state, not content; the step
+list carries the same information at full contrast.
 
 **Alternatives**: hard-coded hex (a second palette); `prefers-color-scheme` inside the SVG (the site uses a class,
 `colorMode.classSuffix` is empty, so the media query would disagree with the site toggle).
