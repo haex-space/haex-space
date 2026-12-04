@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.9.0](https://github.com/haex-space/haex-space/compare/v1.8.1...v1.9.0) (2026-12-04)
+
+
+### Features
+
+* **diagrams:** add the connection diagram data, render function and texts ([d935086](https://github.com/haex-space/haex-space/commit/d93508624b8e29ef794c956e1f43c49eefd88372))
+
+
+### Bug Fixes
+
+* **diagrams:** shorten German device subtitles ([d8dd121](https://github.com/haex-space/haex-space/commit/d8dd121e7a9a9ccf59157637d86eb812a9dbdcdd))
+
 ## [1.8.1](https://github.com/haex-space/haex-space/compare/v1.8.0...v1.8.1) (2026-11-29)
 
 
