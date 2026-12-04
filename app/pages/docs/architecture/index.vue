@@ -83,7 +83,7 @@ const overviewDiagram = `graph TD
     end
     Backend <-->|"QUIC, device to device"| Other["Your other devices"]
     Backend -.->|"presence messages"| Nostr["Nostr relays"]
-    Backend -.->|"if no direct path"| Relay["iroh relays"]`
+    Backend -.->|"encrypted traffic, if needed"| Relay["iroh relays"]`
 </script>
 
 <template>

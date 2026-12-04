@@ -97,7 +97,7 @@
           "intro": "haex-vault braucht kein haex.space-Konto, und es gibt keinen Sync-Server. Je nachdem, was du nutzt, kann die App diese Dienste kontaktieren:",
           "relays": {
             "title": "Nostr- und iroh-Relays",
-            "description": "Nostr-Relays transportieren die kurzen Präsenznachrichten, mit denen Geräte sich finden, und, falls du den Chat nutzt, Nachrichten an Kontakte. iroh-Relays leiten verschlüsselte Verbindungen zwischen Geräten weiter, die sich nicht direkt erreichen können. Beide Listen kannst du in den Einstellungen ändern. Chat-Anhänge gehen an einen Blossom-Server deiner Wahl."
+            "description": "Nostr-Relays transportieren die kurzen Präsenznachrichten, mit denen Geräte sich finden, und, falls du den Chat nutzt, Nachrichten an Kontakte. iroh-Relays tragen die verschlüsselte Verbindung zwischen Geräten, die sich noch nicht direkt erreichen können, und tragen sie weiter, wenn sich kein direkter Weg öffnet. Beide Listen kannst du in den Einstellungen ändern. Chat-Anhänge gehen an einen Blossom-Server deiner Wahl."
           },
           "marketplace": {
             "title": "Extension-Marketplaces",

@@ -135,10 +135,10 @@
         },
         "discovery": {
           "title": "Finding Each Other",
-          "intro": "Devices have to find each other before they can connect. For this they use Nostr relays, and for connections that cannot be made directly they can use iroh relays.",
+          "intro": "Devices have to find each other before they can connect. For this they announce where they can be reached on Nostr relays, and then connect directly or, while no direct path is open, through an iroh relay.",
           "nostr": {
             "title": "Presence through Nostr relays",
-            "description": "Each device regularly announces where it can be reached in a short-lived, encrypted message on Nostr relays, which do not store these messages. The message goes to a mailbox that only devices of the same vault can compute, and the mailbox changes every day. A device that hears a message from a device on the device list connects to it directly. The defaults are public relays, and you can change the list in the settings."
+            "description": "Each device regularly announces where it can be reached in a short-lived, encrypted message on Nostr relays, which do not store these messages. The message goes to a mailbox that only devices of the same vault can compute, and the mailbox changes every day. A device that hears a message from a device on the device list tries to connect to it, over the direct addresses in the message and through the iroh relay it names, at the same time. The defaults are public relays, and you can change the list in the settings."
           },
           "nostrSees": {
             "title": "What a Nostr relay can see",
@@ -146,7 +146,7 @@
           },
           "iroh": {
             "title": "iroh relays",
-            "description": "When two devices cannot reach each other directly, an iroh relay forwards the encrypted connection between them. This list can be changed in the settings as well."
+            "description": "A connection can start through an iroh relay when no direct address answers yet, and it moves to a direct path as soon as one opens. If none opens, the relay keeps forwarding the encrypted connection. This list can be changed in the settings as well."
           },
           "connect": {
             "title": "How two devices connect",

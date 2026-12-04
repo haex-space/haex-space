@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-vue-next'
 import { diagrams } from '~/lib/diagrams/connect-flow.ts'
 import type { Diagram } from '~/lib/diagrams/model.ts'
 import { cssColors } from '~/lib/diagrams/palette.ts'
+import { PICTURE_DIR, pictureName } from '~/lib/diagrams/pictures.ts'
 import { createPlayer, frameAt, next, pause, play, previous, selectFlow, selectStep, tick } from '~/lib/diagrams/player.ts'
 import type { PlayerState } from '~/lib/diagrams/player.ts'
 import { renderScene } from '~/lib/diagrams/render.ts'
@@ -166,6 +167,23 @@ function onTabKey(event: KeyboardEvent, index: number) {
   nextTick(() => tabs.value[wrapped]?.focus())
 }
 
+// Without JavaScript the live scene and the tabs do nothing; the still picture of the first flow stands in for them
+// (FR-018). The step list below is server-rendered text either way.
+const stillBase = `/${PICTURE_DIR.replace(/^public\//, '')}`
+const still = computed(() => {
+  const first = definition.value?.flows[0]
+  if (first === undefined) return undefined
+  return {
+    light: `${stillBase}/${pictureName(first.id, 'light')}`,
+    dark: `${stillBase}/${pictureName(first.id, 'dark')}`,
+    alt: `${t(`${base}.flows.${first.id}`)}. ${t(`${base}.aria`)}`,
+  }
+})
+
+if (definition.value !== undefined) {
+  useHead({ noscript: [{ key: 'flow-diagram-no-script', innerHTML: '<style>.flow-live { display: none; }</style>' }] })
+}
+
 const position = computed(() => t(`${base}.position`, { n: stepIndex.value + 1, total: stepIds.value.length }))
 const size = computed(() => definition.value?.size ?? [1, 1])
 </script>
@@ -174,7 +192,14 @@ const size = computed(() => definition.value?.size ?? [1, 1])
   <section v-if="definition" ref="root" :aria-labelledby="headingId" class="my-8 rounded-lg border bg-card p-4 md:p-6">
     <h3 :id="headingId" class="text-lg font-semibold mb-4">{{ t(`${base}.title`) }}</h3>
 
-    <div role="tablist" :aria-label="t(`${base}.title`)" class="flex flex-wrap gap-2 mb-4">
+    <noscript v-if="still" data-allow-mismatch="children">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" :srcset="still.dark" />
+        <img :src="still.light" :alt="still.alt" class="mb-4 w-full rounded-md border" />
+      </picture>
+    </noscript>
+
+    <div role="tablist" :aria-label="t(`${base}.title`)" class="flow-live flex flex-wrap gap-2 mb-4">
       <button
         v-for="(item, index) in definition.flows"
         :id="tabId(item.id)"
@@ -196,7 +221,7 @@ const size = computed(() => definition.value?.size ?? [1, 1])
 
     <div :id="panelId" role="tabpanel" :aria-labelledby="tabId(flowId)">
       <!-- The box scrolls sideways on a narrow screen, the page does not -->
-      <div ref="viewport" class="overflow-x-auto rounded-md border bg-background outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" tabindex="0">
+      <div ref="viewport" class="flow-live overflow-x-auto rounded-md border bg-background outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" tabindex="0">
         <div class="relative min-w-[900px]">
           <div ref="scene" class="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full" v-html="sceneHtml" />
           <svg
