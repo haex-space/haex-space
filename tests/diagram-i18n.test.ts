@@ -4,45 +4,21 @@ import { test } from "node:test";
 
 import { connectDiagram } from "../app/lib/diagrams/connect-flow.ts";
 import { SUB_CHARS, wrapText } from "../app/lib/diagrams/render.ts";
+import { lookup, textKeys, translationProblems } from "../app/lib/diagrams/pictures.ts";
+import type { Tree } from "../app/lib/diagrams/pictures.ts";
 
 const locales = ["en", "de"] as const;
-
-type Tree = { [key: string]: Tree | string };
 
 const load = (locale: string): Tree =>
   JSON.parse(fs.readFileSync(new URL(`../i18n/locales/${locale}/docs/architecture/sync.json`, import.meta.url), "utf8"));
 
-const connectKeys = (): string[] => [
-  "title",
-  "aria",
-  "controls.previous",
-  "controls.next",
-  "controls.play",
-  "controls.pause",
-  "position",
-  ...connectDiagram.flows.map((flow) => `flows.${flow.id}`),
-  ...connectDiagram.parts.flatMap((part) => [`parts.${part.id}.title`, `parts.${part.id}.sub`]),
-  ...connectDiagram.connections.filter((c) => c.label).map((c) => `connections.${c.id}`),
-  ...connectDiagram.steps.map((step) => `steps.${step.id}`),
-];
-
-const lookup = (tree: Tree, path: string): unknown =>
-  path.split(".").reduce<unknown>((node, key) => (typeof node === "object" && node !== null ? (node as Tree)[key] : undefined), tree);
+const connectKeys = (): string[] => textKeys(connectDiagram);
 
 const base = "docs.sync.sections.discovery.connect";
 
 test("every key of the diagram exists in both locales, non-empty and not the key itself", () => {
-  const missing: string[] = [];
-  for (const locale of locales) {
-    const tree = load(locale);
-    for (const key of connectKeys()) {
-      const value = lookup(tree, `${base}.${key}`);
-      if (typeof value !== "string" || value.trim() === "" || value === `${base}.${key}` || value === key) {
-        missing.push(`i18n ${locale}: missing ${base}.${key}`);
-      }
-    }
-  }
-  assert.deepEqual(missing, []);
+  const problems = locales.flatMap((locale) => translationProblems(connectDiagram, locale, load(locale)));
+  assert.deepEqual(problems, []);
 });
 
 test("the German texts differ from the English ones", () => {

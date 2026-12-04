@@ -184,23 +184,23 @@ matches what the diagram highlights.
 
 **Independent test**: run the picture command and compare the files with the page: the numbers and texts agree.
 
-- [ ] T032 [US3] Write `scripts/diagrams.ts` after [contracts/export-cli.md](contracts/export-cli.md): `export` writes
+- [x] T032 [US3] Write `scripts/diagrams.ts` after [contracts/export-cli.md](contracts/export-cli.md): `export` writes
   `public/diagrams/flow-<flow>-<theme>.svg` for the three flows and both themes through `renderPicture` with colours baked
   from `readTokens` of `app/assets/css/tailwind.css` and texts from the English file; `check` validates the data, checks the
   translations of both locales, compares the committed pictures and writes nothing. Problem lines and exit codes as in the
   contract (`stale:`, `missing:`, `unexpected:`, `i18n <locale>: missing <key>`). It reads files and calls the render
   function; it holds no drawing logic.
-- [ ] T033 [US3] Run `pnpm diagrams:export`, open one picture of each flow on its own in a browser (numbered connections, the
+- [x] T033 [US3] Run `pnpm diagrams:export`, open one picture of each flow on its own in a browser (numbered connections, the
   English step list below), commit the six files, and run the command a second time: nothing changes (deterministic).
-- [ ] T034 [P] [US3] Write `tests/diagram-pictures.test.ts`: renders the six pictures in memory and compares byte for byte with
+- [x] T034 [P] [US3] Write `tests/diagram-pictures.test.ts`: renders the six pictures in memory and compares byte for byte with
   the committed files; the failure names each stale or missing file and says `pnpm diagrams:export` fixes it; a picture
   without a flow is reported as `unexpected`.
-- [ ] T035 [US3] Prove that the checks fail when they should (quickstart section 1, the three "break something" cases) and undo
+- [x] T035 [US3] Prove that the checks fail when they should (quickstart section 1, the three "break something" cases) and undo
   each: rename a connection id in a step, delete one German step text, change a colour token. Note the three results in the PR
   description.
-- [ ] T036 [US3] Compare a picture with the page: the step numbers and texts agree (US3 acceptance scenario 2).
-- [ ] T037 [US3] Run `pnpm test` and `pnpm diagrams:check`.
-- [ ] T038 [US3] Change `package.json` so `build` is `node scripts/diagrams.ts check && nuxt build` (research R6; pnpm does not run
+- [x] T036 [US3] Compare a picture with the page: the step numbers and texts agree (US3 acceptance scenario 2).
+- [x] T037 [US3] Run `pnpm test` and `pnpm diagrams:check`.
+- [x] T038 [US3] Change `package.json` so `build` is `node scripts/diagrams.ts check && nuxt build` (research R6; pnpm does not run
   `pre` scripts by default), run `pnpm build` once, and open PR D.
 
 **Checkpoint**: all three stories work; the pictures are ready for the README follow-up in haex-vault.
