@@ -177,6 +177,7 @@ const still = computed(() => {
     light: `${stillBase}/${pictureName(first.id, 'light')}`,
     dark: `${stillBase}/${pictureName(first.id, 'dark')}`,
     alt: `${t(`${base}.flows.${first.id}`)}. ${t(`${base}.aria`)}`,
+    steps: first.steps.map((step) => t(`${base}.steps.${step}`)),
   }
 })
 
@@ -197,6 +198,9 @@ const size = computed(() => definition.value?.size ?? [1, 1])
         <source media="(prefers-color-scheme: dark)" :srcset="still.dark" />
         <img :src="still.light" :alt="still.alt" class="mb-4 w-full rounded-md border" />
       </picture>
+      <ol class="mb-4 list-decimal space-y-1 pl-6 text-sm">
+        <li v-for="(step, index) in still.steps" :key="index">{{ step }}</li>
+      </ol>
     </noscript>
 
     <div role="tablist" :aria-label="t(`${base}.title`)" class="flow-live flex flex-wrap gap-2 mb-4">
@@ -267,7 +271,7 @@ const size = computed(() => definition.value?.size ?? [1, 1])
         </div>
       </ClientOnly>
 
-      <ol class="mt-4 space-y-1" role="list">
+      <ol class="flow-live mt-4 space-y-1" role="list">
         <li v-for="(stepId, index) in stepIds" :key="`${flowId}-${index}`">
           <button
             type="button"
