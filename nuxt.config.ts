@@ -10,6 +10,14 @@ export default defineNuxtConfig({
     transpile: ["@supabase/supabase-js"],
   },
 
+  // The pure diagram modules in app/lib/diagrams import each other with their .ts extension so that
+  // Node can run them directly (picture command, tests)
+  typescript: {
+    tsConfig: {
+      compilerOptions: { allowImportingTsExtensions: true },
+    },
+  },
+
   runtimeConfig: {
     githubToken: process.env.NUXT_GITHUB_TOKEN,
     public: {

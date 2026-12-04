@@ -147,6 +147,56 @@
           "iroh": {
             "title": "iroh relays",
             "description": "When two devices cannot reach each other directly, an iroh relay forwards the encrypted connection between them. This list can be changed in the settings as well."
+          },
+          "connect": {
+            "title": "How two devices connect",
+            "aria": "Diagram: two devices find each other through a Nostr relay and then connect, directly or through an iroh relay.",
+            "controls": {
+              "previous": "Previous",
+              "next": "Next",
+              "play": "Play",
+              "pause": "Pause"
+            },
+            "position": "Step {n} of {total}",
+            "flows": {
+              "same": "Same network",
+              "networks": "Different networks",
+              "blocked": "Direct path blocked"
+            },
+            "parts": {
+              "phone": {
+                "title": "Phone",
+                "sub": "full encrypted copy of the vault"
+              },
+              "desktop": {
+                "title": "Desktop",
+                "sub": "full encrypted copy of the vault"
+              },
+              "nostr": {
+                "title": "Nostr relay",
+                "sub": "announcements only"
+              },
+              "iroh": {
+                "title": "iroh relay",
+                "sub": "used when direct is not open"
+              }
+            },
+            "connections": {
+              "announce": "announces its address",
+              "hear": "device hears it",
+              "direct": "direct path (QUIC)",
+              "fromRelay": "via relay"
+            },
+            "steps": {
+              "announce": "The phone announces its direct addresses and its iroh relay in a short-lived, encrypted message.",
+              "hear": "The desktop hears it and recognizes the phone from the vault's device list.",
+              "connectDirect": "The desktop tries the direct addresses and the relay at once. A direct address answers, so the connection is direct.",
+              "connectRelay": "No direct address answers yet, so the connection starts through the iroh relay named in that message.",
+              "moveDirect": "The devices open a direct path and move onto it. The relay is no longer involved.",
+              "blockedDirect": "The devices cannot open a direct path.",
+              "proveDirect": "Both prove they hold a key from the signed device list. Only then do vault changes flow.",
+              "stayRelay": "The connection stays on the relay. Both prove their keys, then vault changes flow, still encrypted."
+            }
           }
         },
         "offline": {

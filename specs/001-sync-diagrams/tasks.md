@@ -43,10 +43,10 @@ separate so each criterion has a place where it is checked.
 
 **Purpose**: the folders and scripts the later tasks fill.
 
-- [ ] T001 Create `app/lib/diagrams/` and add the `diagrams:export` and `diagrams:check` scripts to `package.json`
+- [x] T001 Create `app/lib/diagrams/` and add the `diagrams:export` and `diagrams:check` scripts to `package.json`
   (`node scripts/diagrams.ts export` and `node scripts/diagrams.ts check`); `scripts/diagrams.ts` starts as a stub that
   prints its usage and exits 1, so the scripts exist before PR D fills them. Do not change `build` yet (T038).
-- [ ] T002 [P] Check that `node --test "tests/**/*.test.ts"` loads a test that imports a `.ts` file from `app/lib/diagrams/`
+- [x] T002 [P] Check that `node --test "tests/**/*.test.ts"` loads a test that imports a `.ts` file from `app/lib/diagrams/`
   with an explicit extension, as `tests/release-storage.test.ts` does; this is the pattern every module test below
   uses. Record the result as a comment-free passing test in T006, not as a separate file.
 
@@ -56,54 +56,54 @@ separate so each criterion has a place where it is checked.
 
 **Purpose**: the data, the checks on it and the one render function (research R1, R2, R5).
 
-- [ ] T003 [P] Write `app/lib/diagrams/model.ts`: the types `Diagram`, `Part`, `Connection`, `Step`, `Flow` exactly as in
+- [x] T003 [P] Write `app/lib/diagrams/model.ts`: the types `Diagram`, `Part`, `Connection`, `Step`, `Flow` exactly as in
   [data-model.md](data-model.md) and `validateDiagram(diagram): string[]` with the seven rules and the problem lines of
   [contracts/diagram-data.md](contracts/diagram-data.md). No Vue or Nuxt import.
-- [ ] T004 [P] Write `tests/diagram-model.test.ts`: a valid diagram returns `[]`; one broken diagram per rule returns the
+- [x] T004 [P] Write `tests/diagram-model.test.ts`: a valid diagram returns `[]`; one broken diagram per rule returns the
   exact problem line of the contract (duplicate id, unknown part, unknown connection, `uses` and `failed` both or neither,
   unknown or empty flow, unused step, unused connection, part outside `size`). Runs first and fails until T003 exists.
-- [ ] T005 Write `app/lib/diagrams/connect-flow.ts`: `connectDiagram` and `diagrams = { connect: connectDiagram }` with the
+- [x] T005 Write `app/lib/diagrams/connect-flow.ts`: `connectDiagram` and `diagrams = { connect: connectDiagram }` with the
   four parts (`phone`, `nostr`, `iroh`, `desktop`), the five connections (`announce`, `hear`, `direct`, `toRelay`,
   `fromRelay`), the eight steps and the three flows (`same`, `networks`, `blocked`) of [data-model.md](data-model.md).
   Positions and lanes are set by hand so the scene is about 950 by 280 units and the direct path runs through the middle
   (research R2); take them from the reference pictures in `specs/001-sync-diagrams/reference/`. Structure only, no text.
-- [ ] T006 Extend `tests/diagram-model.test.ts` (same file as T004, so not parallel): `validateDiagram(connectDiagram)` is `[]`;
+- [x] T006 Extend `tests/diagram-model.test.ts` (same file as T004, so not parallel): `validateDiagram(connectDiagram)` is `[]`;
   each flow has the steps of the table in [data-model.md](data-model.md); "same" has 4, "networks" and "blocked" 5; the
   file loads through a plain `import` with its `.ts` extension (this closes T002).
-- [ ] T007 [P] Write `app/lib/diagrams/palette.ts`: token names used by the scene and contrast checks (`--primary`,
-  `--primary-foreground`, `--card`, `--border`, `--muted-foreground`, `--foreground`, `--background`, `--destructive`),
+- [x] T007 [P] Write `app/lib/diagrams/palette.ts`: token names used by the scene (`--primary`,
+  `--card`, `--border`, `--muted-foreground`, `--foreground`, `--background`, `--destructive`),
   `oklchToHex`, `composite(color, over)` for the
   alpha border of the dark block, `contrastRatio(a, b)` (WCAG 2.1) and `readTokens(css): { light, dark }` that parses the
   `:root` and `.dark` blocks of `app/assets/css/tailwind.css` (research R5). Pure, no I/O: the caller passes the CSS text.
-- [ ] T008 [P] Write `app/lib/diagrams/geometry.ts`: the connection path (side of `from` to the opposite side of `to`, the
+- [x] T008 [P] Write `app/lib/diagrams/geometry.ts`: the connection path (side of `from` to the opposite side of `to`, the
   lane offset, horizontal-vertical-horizontal with rounded corners), the badge position, the label position (on the
   vertical run or above a straight line) and the failure-marker position (middle of the failed connection), as in the
   "Derived values" section of [data-model.md](data-model.md). Part size is the constant 190 by 62.
-- [ ] T009 Write `app/lib/diagrams/render.ts`: one function `renderScene(diagram, flowId, state, texts, colors)` that returns
+- [x] T009 Write `app/lib/diagrams/render.ts`: one function `renderScene(diagram, flowId, state, texts, colors)` that returns
   the SVG string, where `state` is the step index (the last step for a picture) and `colors` is either CSS variables
   (page) or baked hex values (pictures). It draws parts, connection states `dim`, `later`, `lit`, `cur`, `fail` as
   `data-state` values on stable element ids, number badges ("4·5": a circle for one number, a pill for several), labels,
   the failure cross, the `role="img"` and `aria-label`, and escapes every text. It also exports `renderPicture(…)`, the
   scene plus a divider and the numbered English step list, with no timestamps and no random ids (deterministic, see
   [contracts/export-cli.md](contracts/export-cli.md)). Depends on T003, T005, T007, T008.
-- [ ] T010 [P] Add the keys of [contracts/i18n-keys.md](contracts/i18n-keys.md) under `docs.sync.sections.discovery.connect` in
+- [x] T010 [P] Add the keys of [contracts/i18n-keys.md](contracts/i18n-keys.md) under `docs.sync.sections.discovery.connect` in
   `i18n/locales/en/docs/architecture/sync.json` and `i18n/locales/de/docs/architecture/sync.json`, with the wording of the
   contract. Before keeping a step text, check it against its source in [research.md](research.md) R8 (the contract says so)
   and change the text, not the source, when they differ. Do not touch the sentences to correct yet (T039).
-- [ ] T011 [P] Write `tests/diagram-i18n.test.ts`: every key of the contract exists, is a non-empty string and differs from
+- [x] T011 [P] Write `tests/diagram-i18n.test.ts`: every key of the contract exists, is a non-empty string and differs from
   the key itself in both locales; every `parts.<id>`, `steps.<id>`, `flows.<id>` and labelled `connections.<id>` of
   `connectDiagram` has a key (so adding a part without a text fails); the error line is `i18n <locale>: missing <key>`.
-- [ ] T012 [P] Write `tests/diagram-render.test.ts`: for each flow and each step index, `renderScene` marks exactly the
+- [x] T012 [P] Write `tests/diagram-render.test.ts`: for each flow and each step index, `renderScene` marks exactly the
   connections of the data model's state table as `cur`, `lit`, `later`, `dim` or `fail`; the badge of a shared connection
   shows both numbers; the failed step draws the cross and no moving connection; the output is escaped (a text with `<`
   stays text); two calls give identical strings.
-- [ ] T013 [P] Write `tests/diagram-palette.test.ts`: `oklchToHex` against known values, `composite` of the dark border over
+- [x] T013 [P] Write `tests/diagram-palette.test.ts`: `oklchToHex` against known values, `composite` of the dark border over
   the dark background, `readTokens` on the real `app/assets/css/tailwind.css` returns both blocks with every token the
   scene uses, and a missing token is an error that names it.
-- [ ] T014 [P] Write `tests/diagram-geometry.test.ts`: the path of every connection of `connectDiagram` starts at a part side
+- [x] T014 [P] Write `tests/diagram-geometry.test.ts`: the path of every connection of `connectDiagram` starts at a part side
   and ends at the opposite side of the other part, stays inside `size`, and two connections that leave one side with
   different lanes do not share a start point.
-- [ ] T015 Run `pnpm test` and `pnpm typecheck`; fix what they show. Open PR A.
+- [x] T015 Run `pnpm test` and `pnpm typecheck`; fix what they show. Open PR A.
 
 **Checkpoint**: the data, its rules, the texts and the render function exist and are tested; the site shows nothing new.
 
@@ -166,7 +166,7 @@ matches what the diagram highlights.
 - [ ] T028 [US2] 360 px: the scene sits in a box with `overflow-x: auto` and the SVG has a `min-width`, the controls and the tab
   row wrap, long German step texts wrap, and the page has no sideways scrollbar (FR-011, SC-006).
 - [ ] T029 [P] [US2] Extend `tests/diagram-palette.test.ts` (so after T013) with the contrast test of research R5: the WCAG
-  ratio of foreground on card, muted-foreground on card and primary-foreground on primary is at least 4.5 in both the `:root`
+  ratio of foreground on card and muted-foreground on card (the pairs the scene draws text with; the badge number is foreground on card, not on the primary colour) is at least 4.5 in both the `:root`
   and the `.dark` block; the failure message prints the pair, the block and the ratio (FR-008).
 - [ ] T030 [US2] Check in the running site: quickstart section 2, rows "Keyboard only", "Screen reader", "Reduced motion",
   "360 px", "Dark theme and German" (switch language and theme while a flow plays: the active step stays), and "No

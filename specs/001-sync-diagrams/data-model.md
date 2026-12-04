@@ -83,7 +83,8 @@ needs the JSON files.
 - **Connection path**: from the right or left side of `from` to the opposite side of `to`, with the lane offset,
   horizontal-vertical-horizontal with rounded corners (`geometry.ts`).
 - **Badge**: the step numbers that use a connection in the shown flow, joined by a middle dot ("4·5"), drawn near the
-  start of the connection; one number is a circle, several a pill.
+  start of a bent connection and a quarter along a straight one (at the start it would crowd the other badges at that
+  device); one number is a circle, several a pill.
 - **Label position**: on the vertical run of the connection, or above a straight one.
 - **Failure marker**: at the middle of the failed connection.
 

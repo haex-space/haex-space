@@ -39,6 +39,8 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
+    "diagrams:export": "node scripts/diagrams.ts export",
+    "diagrams:check": "node scripts/diagrams.ts check",
     "test": "node --test \"tests/**/*.test.ts\""
   },
   "type": "module",
