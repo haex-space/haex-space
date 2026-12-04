@@ -64,6 +64,7 @@ const sceneHtml = computed(() =>
 const scene = ref<HTMLElement | null>(null)
 const marker = ref<SVGCircleElement | null>(null)
 const root = ref<HTMLElement | null>(null)
+const viewport = ref<HTMLElement | null>(null)
 
 /** Puts the marker where the player's clock says; hides it when no marker travels. */
 function moveMarker() {
@@ -113,6 +114,33 @@ watch(running, (on) => (on ? clock.resume() : clock.pause()))
 watch(sceneHtml, () => nextTick(moveMarker))
 
 const reducedMotion = usePreferredReducedMotion()
+
+/**
+ * On a narrow screen the scene is wider than its box and scrolls inside it (FR-011). When the step or the flow changes,
+ * the box scrolls to the connections of the new step, so the part that matters is on screen without the visitor
+ * having to look for it. It moves once per step, never per frame, and jumps instead of gliding for reduced motion.
+ */
+function showStep() {
+  const box = viewport.value
+  const d = definition.value
+  const svg = scene.value?.querySelector('svg')
+  if (!box || d === undefined || !svg || box.scrollWidth <= box.clientWidth) return
+  const step = d.steps.find((candidate) => candidate.id === stepIds.value[stepIndex.value])
+  let left = Infinity
+  let right = -Infinity
+  for (const connection of [...(step?.uses ?? []), ...(step?.failed ?? [])]) {
+    const path = scene.value?.querySelector<SVGGraphicsElement>(`[data-connection="${connection}"]`)
+    if (!path) continue
+    const bounds = path.getBBox()
+    left = Math.min(left, bounds.x)
+    right = Math.max(right, bounds.x + bounds.width)
+  }
+  if (!Number.isFinite(left)) return
+  const unit = svg.getBoundingClientRect().width / d.size[0]
+  const centre = ((left + right) / 2) * unit
+  box.scrollTo({ left: Math.max(0, centre - box.clientWidth / 2), behavior: reducedMotion.value === 'reduce' ? 'auto' : 'smooth' })
+}
+watch([flowId, stepIndex], () => nextTick(showStep), { flush: 'post' })
 onMounted(() => {
   if (definition.value !== undefined) {
     apply(createPlayer(definition.value, { reducedMotion: reducedMotion.value === 'reduce' }))
@@ -167,8 +195,8 @@ const size = computed(() => definition.value?.size ?? [1, 1])
 
     <div :id="panelId" role="tabpanel" :aria-labelledby="tabId(flowId)">
       <!-- The box scrolls sideways on a narrow screen, the page does not -->
-      <div class="overflow-x-auto rounded-md border bg-background outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" tabindex="0">
-        <div class="relative min-w-[720px]">
+      <div ref="viewport" class="overflow-x-auto rounded-md border bg-background outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" tabindex="0">
+        <div class="relative min-w-[900px]">
           <div ref="scene" class="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full" v-html="sceneHtml" />
           <svg
             class="pointer-events-none absolute inset-0 h-full w-full"
@@ -189,7 +217,7 @@ const size = computed(() => definition.value?.size ?? [1, 1])
             :disabled="stepIndex === 0"
             @click="act(previous)"
           >
-            <ChevronLeft />
+            <ChevronLeft aria-hidden="true" />
           </Button>
           <Button
             variant="outline"
@@ -197,8 +225,8 @@ const size = computed(() => definition.value?.size ?? [1, 1])
             :aria-label="playing ? t(`${base}.controls.pause`) : t(`${base}.controls.play`)"
             @click="act((_, state) => (state.playing ? pause(state) : play(state)))"
           >
-            <Pause v-if="playing" />
-            <Play v-else />
+            <Pause v-if="playing" aria-hidden="true" />
+            <Play v-else aria-hidden="true" />
           </Button>
           <Button
             variant="outline"
@@ -207,7 +235,7 @@ const size = computed(() => definition.value?.size ?? [1, 1])
             :disabled="stepIndex === stepIds.length - 1"
             @click="act(next)"
           >
-            <ChevronRight />
+            <ChevronRight aria-hidden="true" />
           </Button>
           <span class="ml-2 text-sm text-muted-foreground" aria-live="polite">{{ position }}</span>
         </div>
