@@ -116,37 +116,37 @@ separate so each criterion has a place where it is checked.
 **Independent test**: open the sync page, play all three flows to the end and step through them by hand; each step's text
 matches what the diagram highlights.
 
-- [ ] T016 [US1] Write `app/lib/diagrams/player.ts` (pure): the player state, `selectFlow`, `selectStep`, `next` and
+- [x] T016 [US1] Write `app/lib/diagrams/player.ts` (pure): the player state, `selectFlow`, `selectStep`, `next` and
   `previous` (clamped, not wrapping), `play`, `pause`, `tick(dt)` that advances and, after the last step, wraps to step 0
   while playing, and `frameAt(flow, step, elapsed)` returning `{ segment, reverse, progress }` or `null`. Constants
   `SEGMENT_MS = 1400` and `DWELL_MS = 1400`; a step lasts `segments * SEGMENT_MS + DWELL_MS`, with `segments` doubled when
   `both` ([data-model.md](data-model.md), "Player state"). `elapsed` is clamped at zero (research R3).
-- [ ] T017 [P] [US1] Write `tests/diagram-player.test.ts`: step durations of every step of `connectDiagram`; `tick` crosses a
+- [x] T017 [P] [US1] Write `tests/diagram-player.test.ts`: step durations of every step of `connectDiagram`; `tick` crosses a
   step boundary and wraps after the last step only while playing; `next` at the last step and `previous` at the first
   stay put; `selectStep` resets `elapsed`; a negative `elapsed` (a click that sets the start after the frame time, the bug of
   the prototype) is clamped and never gives a negative segment; `frameAt` is `null` for the failed step and during the
   dwell; a two-way step travels there and back (`reverse`).
-- [ ] T018 [US1] Write `app/components/docs/FlowDiagram.vue` after [contracts/component.md](contracts/component.md): the `diagram`
+- [x] T018 [US1] Write `app/components/docs/FlowDiagram.vue` after [contracts/component.md](contracts/component.md): the `diagram`
   prop (an unknown key renders nothing and logs one development warning), the tabs, the scene through `v-html` of
   `renderScene` with CSS-variable colours, the controls inside `ClientOnly`, the `<ol>` of steps as buttons with
   `aria-current="step"`, the position text `connect.position`. Texts come from `useI18n().t` under
   `docs.sync.sections.discovery.connect`; nothing is typed into the component. Stays under 500 lines.
-- [ ] T019 [US1] Drive the component with the player: `useRafFn` for the clock, `useIntersectionObserver` so it runs only while
+- [x] T019 [US1] Drive the component with the player: `useRafFn` for the clock, `useIntersectionObserver` so it runs only while
   visible and resumes after leaving only if it was playing, one marker circle moved with `getPointAtLength` on the
   connection's own path element and hidden when no marker travels, and `data-state` updated on the existing elements so
   the DOM is not rebuilt every frame. A flow, tab or step change takes effect at once (FR-005).
-- [ ] T020 [US1] Keep the active step across a language or theme change: the state lives in the component, the scene is
+- [x] T020 [US1] Keep the active step across a language or theme change: the state lives in the component, the scene is
   re-rendered from the same `(flow, step)` with the new texts, and colours follow the CSS variables on their own.
-- [ ] T021 [US1] Place `<DocsFlowDiagram diagram="connect" />` in `app/pages/docs/architecture/sync.vue`, in the section
+- [x] T021 [US1] Place `<DocsFlowDiagram diagram="connect" />` in `app/pages/docs/architecture/sync.vue`, in the section
   "Finding Each Other", after its intro paragraph ([contracts/component.md](contracts/component.md)).
-- [ ] T022 [US1] Check in the running site (quickstart, section 2, first two rows): play each flow to the end, step by hand,
+- [x] T022 [US1] Check in the running site (quickstart, section 2, first two rows): play each flow to the end, step by hand,
   the failure marker in step 4 of "Direct path blocked", the two-way step travels there and back, selecting a step from the
   list works, the flow starts again after the last step. Fix what the check shows.
-- [ ] T023 [US1] Check the diagram text in both languages against FR-015: the Nostr relay card says announcements only and no
+- [x] T023 [US1] Check the diagram text in both languages against FR-015: the Nostr relay card says announcements only and no
   vault data and no chat, the iroh relay card says encrypted traffic only. If the part subtitles of the contract do not say
   this plainly enough, change the keys of T010 in both locales and the contract in the same change.
-- [ ] T024 [US1] Run `pnpm test` and `pnpm typecheck`.
-- [ ] T025 [US1] Open PR B.
+- [x] T024 [US1] Run `pnpm test` and `pnpm typecheck`.
+- [x] T025 [US1] Open PR B.
 
 **Checkpoint**: US1 works on the page for sighted mouse users; the rest of the audience is Phase 4.
 

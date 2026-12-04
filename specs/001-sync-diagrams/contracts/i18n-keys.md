@@ -18,13 +18,13 @@ The check requires every key below, non-empty, in both locales. The English file
 | `flows.networks` | Different networks | Verschiedene Netze |
 | `flows.blocked` | Direct path blocked | Direkter Weg blockiert |
 | `parts.phone.title` | Phone | Handy |
-| `parts.phone.sub` | full encrypted copy of the vault | vollständige verschlüsselte Kopie des Vaults |
+| `parts.phone.sub` | full encrypted copy of the vault | komplette Vault-Kopie, verschlüsselt |
 | `parts.desktop.title` | Desktop | Desktop |
-| `parts.desktop.sub` | full encrypted copy of the vault | vollständige verschlüsselte Kopie des Vaults |
+| `parts.desktop.sub` | full encrypted copy of the vault | komplette Vault-Kopie, verschlüsselt |
 | `parts.nostr.title` | Nostr relay | Nostr-Relay |
-| `parts.nostr.sub` | announcements only | nur Ankündigungen |
+| `parts.nostr.sub` | announcements only, no vault data, no chat | nur Ankündigungen, keine Vault-Daten, kein Chat |
 | `parts.iroh.title` | iroh relay | iroh-Relay |
-| `parts.iroh.sub` | used when direct is not open | wenn direkt nicht offen ist |
+| `parts.iroh.sub` | forwards encrypted traffic only | leitet nur verschlüsselten Verkehr weiter |
 | `connections.announce` | announces its address | meldet seine Adresse |
 | `connections.hear` | device hears it | Gerät hört es |
 | `connections.direct` | direct path (QUIC) | direkter Weg (QUIC) |

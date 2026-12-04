@@ -174,11 +174,11 @@
               },
               "nostr": {
                 "title": "Nostr relay",
-                "sub": "announcements only"
+                "sub": "announcements only, no vault data, no chat"
               },
               "iroh": {
                 "title": "iroh relay",
-                "sub": "used when direct is not open"
+                "sub": "forwards encrypted traffic only"
               }
             },
             "connections": {
