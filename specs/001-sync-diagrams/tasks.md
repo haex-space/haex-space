@@ -211,20 +211,20 @@ matches what the diagram highlights.
 
 **Purpose**: FR-016 and the measurements that need the finished page.
 
-- [ ] T039 Correct the sentences of [contracts/i18n-keys.md](contracts/i18n-keys.md), section "Sentences to correct", in
+- [x] T039 Correct the sentences of [contracts/i18n-keys.md](contracts/i18n-keys.md), section "Sentences to correct", in
   `i18n/locales/{en,de}/docs/architecture/sync.json` (`discovery.intro`, `discovery.iroh.description`, the one sentence of
   `discovery.nostr.description`) and in `i18n/locales/{en,de}/docs/architecture/index.json`
   (`sections.services.relays.description`). Grep both locales and the page for any other sentence that presents the iroh
   relay as used only when devices cannot reach each other directly and correct it the same way (FR-016, every call site).
-- [ ] T040 [P] Check that nothing from haex-vault spec 105 appears in a text, a picture or a comment: no second route through the
+- [x] T040 [P] Check that nothing from haex-vault spec 105 appears in a text, a picture or a comment: no second route through the
   relay list, no grace period (FR-016). If spec 105 is fully shipped by then, that is a separate change, as the spec says.
-- [ ] T041 [P] Size (SC-003, quickstart section 4): build before and after on the same machine and compare the compressed script
+- [x] T041 [P] Size (SC-003, quickstart section 4): build before and after on the same machine and compare the compressed script
   of the sync page; it grows by less than 30 KB, and the component does not import Mermaid (FR-017). Put both numbers into the
   PR description.
 - [ ] T042 [P] Real devices (quickstart section 5, research R8): a phone and a desktop with one vault on one Wi-Fi connect directly;
   the phone on mobile data connects through the relay and then moves to a direct path or stays. If what is seen differs from a
   step text, change the text, not the check. Needs a person; record the result in the PR description.
-- [ ] T043 Repeat the "No JavaScript" row of the quickstart (FR-018) now that the pictures exist, and look at the corrected
+- [x] T043 Repeat the "No JavaScript" row of the quickstart (FR-018) now that the pictures exist, and look at the corrected
   sentences on the page in both languages.
 - [ ] T044 [P] Readers (SC-001, quickstart section 6): show the section to five people who do not know the product, one pass through
   "Different networks"; at least four say in which order the devices exchange messages and in which step a relay is involved.

@@ -135,10 +135,10 @@
         },
         "discovery": {
           "title": "Sich finden",
-          "intro": "Geräte müssen sich finden, bevor sie sich verbinden können. Dafür nutzen sie Nostr-Relays, und für Verbindungen, die nicht direkt zustande kommen, können sie iroh-Relays nutzen.",
+          "intro": "Geräte müssen sich finden, bevor sie sich verbinden können. Dafür melden sie auf Nostr-Relays, wo sie erreichbar sind, und verbinden sich danach direkt oder, solange kein direkter Weg offen ist, über ein iroh-Relay.",
           "nostr": {
             "title": "Präsenz über Nostr-Relays",
-            "description": "Jedes Gerät meldet regelmäßig in einer kurzlebigen, verschlüsselten Nachricht auf Nostr-Relays, wo es erreichbar ist; die Relays speichern diese Nachrichten nicht. Die Nachricht geht an ein Postfach, das nur Geräte desselben Vaults berechnen können, und das Postfach wechselt täglich. Ein Gerät, das die Nachricht eines Geräts auf der Geräteliste hört, verbindet sich direkt mit ihm. Voreingestellt sind öffentliche Relays, die Liste kannst du in den Einstellungen ändern."
+            "description": "Jedes Gerät meldet regelmäßig in einer kurzlebigen, verschlüsselten Nachricht auf Nostr-Relays, wo es erreichbar ist; die Relays speichern diese Nachrichten nicht. Die Nachricht geht an ein Postfach, das nur Geräte desselben Vaults berechnen können, und das Postfach wechselt täglich. Ein Gerät, das die Nachricht eines Geräts auf der Geräteliste hört, versucht sich mit ihm zu verbinden, über die direkten Adressen in der Nachricht und über das darin genannte iroh-Relay, beides gleichzeitig. Voreingestellt sind öffentliche Relays, die Liste kannst du in den Einstellungen ändern."
           },
           "nostrSees": {
             "title": "Was ein Nostr-Relay sehen kann",
@@ -146,7 +146,7 @@
           },
           "iroh": {
             "title": "iroh-Relays",
-            "description": "Können sich zwei Geräte nicht direkt erreichen, leitet ein iroh-Relay die verschlüsselte Verbindung zwischen ihnen weiter. Auch diese Liste kannst du in den Einstellungen ändern."
+            "description": "Eine Verbindung kann über ein iroh-Relay beginnen, wenn noch keine direkte Adresse antwortet, und wechselt auf einen direkten Weg, sobald einer offen ist. Öffnet sich keiner, leitet das Relay die verschlüsselte Verbindung weiter. Auch diese Liste kannst du in den Einstellungen ändern."
           },
           "connect": {
             "title": "Wie sich zwei Geräte verbinden",

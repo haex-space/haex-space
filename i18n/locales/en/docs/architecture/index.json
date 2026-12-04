@@ -97,7 +97,7 @@
           "intro": "haex-vault does not need a haex.space account, and there is no sync server. Depending on what you use, it can contact these services:",
           "relays": {
             "title": "Nostr and iroh relays",
-            "description": "Nostr relays carry the short presence messages that devices use to find each other and, if you use the chat, messages to contacts. iroh relays forward encrypted connections between devices that cannot reach each other directly. Both lists can be edited in the settings. Chat attachments go to a Blossom server you choose."
+            "description": "Nostr relays carry the short presence messages that devices use to find each other and, if you use the chat, messages to contacts. iroh relays carry the encrypted connection between devices that cannot reach each other directly yet, and keep carrying it when no direct path opens. Both lists can be edited in the settings. Chat attachments go to a Blossom server you choose."
           },
           "marketplace": {
             "title": "Extension marketplaces",
