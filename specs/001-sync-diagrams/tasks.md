@@ -70,8 +70,9 @@ separate so each criterion has a place where it is checked.
 - [ ] T006 Extend `tests/diagram-model.test.ts` (same file as T004, so not parallel): `validateDiagram(connectDiagram)` is `[]`;
   each flow has the steps of the table in [data-model.md](data-model.md); "same" has 4, "networks" and "blocked" 5; the
   file loads through a plain `import` with its `.ts` extension (this closes T002).
-- [ ] T007 [P] Write `app/lib/diagrams/palette.ts`: token names used by the scene (`--primary`, `--card`, `--border`,
-  `--muted-foreground`, `--foreground`, `--background`, `--destructive`), `oklchToHex`, `composite(color, over)` for the
+- [ ] T007 [P] Write `app/lib/diagrams/palette.ts`: token names used by the scene and contrast checks (`--primary`,
+  `--primary-foreground`, `--card`, `--border`, `--muted-foreground`, `--foreground`, `--background`, `--destructive`),
+  `oklchToHex`, `composite(color, over)` for the
   alpha border of the dark block, `contrastRatio(a, b)` (WCAG 2.1) and `readTokens(css): { light, dark }` that parses the
   `:root` and `.dark` blocks of `app/assets/css/tailwind.css` (research R5). Pure, no I/O: the caller passes the CSS text.
 - [ ] T008 [P] Write `app/lib/diagrams/geometry.ts`: the connection path (side of `from` to the opposite side of `to`, the
