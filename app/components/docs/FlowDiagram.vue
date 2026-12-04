@@ -144,6 +144,7 @@ watch([flowId, stepIndex], () => nextTick(showStep), { flush: 'post' })
 onMounted(() => {
   if (definition.value !== undefined) {
     apply(createPlayer(definition.value, { reducedMotion: reducedMotion.value === 'reduce' }))
+    nextTick(showStep)
   }
 })
 
