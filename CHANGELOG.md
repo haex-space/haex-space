@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.10.0](https://github.com/haex-space/haex-space/compare/v1.9.0...v1.10.0) (2026-12-04)
+
+
+### Features
+
+* **diagrams:** export the six connection pictures and fail the build when they are stale ([e68b81f](https://github.com/haex-space/haex-space/commit/e68b81fab89b3571e7ca3f3bd2cc8fac1f94bbd4))
+* **diagrams:** show the step-by-step connection diagram on the sync page ([7cce945](https://github.com/haex-space/haex-space/commit/7cce945841f71ecb791116a7f2225d270fb723f8))
+
+
+### Bug Fixes
+
+* **diagrams:** regenerate pictures for relay text updates ([6519579](https://github.com/haex-space/haex-space/commit/6519579c3a0e51c34c75173dfa3679f477702cb3))
+
 ## [1.9.0](https://github.com/haex-space/haex-space/compare/v1.8.1...v1.9.0) (2026-12-04)
 
 
