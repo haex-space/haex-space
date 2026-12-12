@@ -35,3 +35,4 @@ graphify-out/
 
 # direnv per-checkout cache
 .direnv/
+.envrc.local
