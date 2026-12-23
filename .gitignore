@@ -36,3 +36,11 @@ graphify-out/
 # direnv per-checkout cache
 .direnv/
 .envrc.local
+
+# Python bytecode from the code-checks scripts
+__pycache__/
+
+# Spec Kit extension state: must be absent in a fresh checkout so that
+# `spaex install` registers the extension commands there again
+.specify/extensions/.registry
+.specify/extensions/*/.specify-dev/
