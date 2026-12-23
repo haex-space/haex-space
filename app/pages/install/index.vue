@@ -136,8 +136,9 @@ const androidDownloads = computed(() => resolveDownloads([
   { label: 'Android x86_64 (.apk)', patterns: ['-x86_64.apk'] },
 ]))
 
-const brewCmd = `brew tap haex-space/vault
-brew install --cask haex-vault`
+// Homebrew 6 and later refuse the short name of a cask from a third-party tap; the full name adds the tap
+// and trusts this one cask (https://docs.brew.sh/Tap-Trust).
+const brewCmd = 'brew install --cask haex-space/vault/haex-vault'
 
 const appimageCmd = `# Make executable and run — no install needed
 chmod +x haexvault-*.AppImage
