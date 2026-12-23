@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.1](https://github.com/haex-space/haex-space/compare/v1.11.0...v1.11.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **install:** name the Homebrew cask in full ([c7d64d8](https://github.com/haex-space/haex-space/commit/c7d64d81effbe9c56905faa571166733e4776505))
+
 ## [1.11.0](https://github.com/haex-space/haex-space/compare/v1.10.0...v1.11.0) (2026-12-04)
 
 
