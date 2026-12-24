@@ -29,11 +29,11 @@ useSeoMeta({
         {{ t('auth.checkEmail.description') }}
       </p>
       <div class="pt-4">
-        <NuxtLinkLocale to="/auth/login">
-          <ShadcnButton variant="outline" class="w-full">
+        <ShadcnButton as-child variant="outline" class="w-full">
+          <NuxtLinkLocale to="/auth/login">
             {{ t('auth.checkEmail.backToLogin') }}
-          </ShadcnButton>
-        </NuxtLinkLocale>
+          </NuxtLinkLocale>
+        </ShadcnButton>
       </div>
     </ShadcnCardContent>
   </ShadcnCard>

@@ -105,16 +105,16 @@ onMounted(async () => {
             {{ t('auth.confirm.error.description') }}
           </p>
           <div class="flex gap-2 justify-center">
-            <NuxtLinkLocale to="/auth/register">
-              <ShadcnButton variant="outline">
+            <ShadcnButton as-child variant="outline">
+              <NuxtLinkLocale to="/auth/register">
                 {{ t('auth.confirm.error.tryAgain') }}
-              </ShadcnButton>
-            </NuxtLinkLocale>
-            <NuxtLinkLocale to="/auth/login">
-              <ShadcnButton>
+              </NuxtLinkLocale>
+            </ShadcnButton>
+            <ShadcnButton as-child>
+              <NuxtLinkLocale to="/auth/login">
                 {{ t('auth.confirm.error.login') }}
-              </ShadcnButton>
-            </NuxtLinkLocale>
+              </NuxtLinkLocale>
+            </ShadcnButton>
           </div>
         </div>
       </template>

@@ -35,18 +35,18 @@ const features = computed(() => [
         {{ t('home.subtitle') }}
       </p>
       <div class="flex gap-4 justify-center">
-        <NuxtLinkLocale to="/install">
-          <ShadcnButton size="lg" class="gap-2">
+        <ShadcnButton as-child size="lg" class="gap-2">
+          <NuxtLinkLocale to="/install">
             <Rocket class="w-5 h-5" />
             {{ t('home.cta.install') }}
-          </ShadcnButton>
-        </NuxtLinkLocale>
-        <NuxtLinkLocale to="/marketplace">
-          <ShadcnButton size="lg" variant="outline" class="gap-2">
+          </NuxtLinkLocale>
+        </ShadcnButton>
+        <ShadcnButton as-child size="lg" variant="outline" class="gap-2">
+          <NuxtLinkLocale to="/marketplace">
             <Store class="w-5 h-5" />
             {{ t('home.cta.browseExtensions') }}
-          </ShadcnButton>
-        </NuxtLinkLocale>
+          </NuxtLinkLocale>
+        </ShadcnButton>
       </div>
     </section>
 
@@ -72,12 +72,12 @@ const features = computed(() => [
         <p class="text-muted-foreground max-w-xl mx-auto mb-8">
           {{ t('home.marketplaceCta.description') }}
         </p>
-        <NuxtLinkLocale to="/marketplace">
-          <ShadcnButton size="lg" class="gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/80">
+        <ShadcnButton as-child size="lg" class="gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/80">
+          <NuxtLinkLocale to="/marketplace">
             <ArrowRight class="w-5 h-5" />
             {{ t('home.marketplaceCta.button') }}
-          </ShadcnButton>
-        </NuxtLinkLocale>
+          </NuxtLinkLocale>
+        </ShadcnButton>
       </div>
     </section>
   </div>
