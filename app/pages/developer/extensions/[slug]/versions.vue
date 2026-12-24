@@ -130,23 +130,22 @@ async function downloadVersion(version: string) {
 
           <!-- Table -->
           <div v-else class="overflow-x-auto">
-            <table class="w-full">
-              <thead class="border-b">
-                <tr class="text-left text-sm text-muted-foreground">
-                  <th class="p-4 font-medium">{{ t('developer.extensions.versions.table.version') }}</th>
-                  <th class="p-4 font-medium hidden md:table-cell">{{ t('developer.extensions.versions.table.size') }}</th>
-                  <th class="p-4 font-medium hidden lg:table-cell">{{ t('developer.extensions.versions.table.published') }}</th>
-                  <th class="p-4 font-medium text-right">{{ t('developer.extensions.versions.table.actions') }}</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y">
-                <tr
+            <ShadcnTable>
+              <ShadcnTableHeader>
+                <ShadcnTableRow>
+                  <ShadcnTableHead class="px-4">{{ t('developer.extensions.versions.table.version') }}</ShadcnTableHead>
+                  <ShadcnTableHead class="px-4 hidden md:table-cell">{{ t('developer.extensions.versions.table.size') }}</ShadcnTableHead>
+                  <ShadcnTableHead class="px-4 hidden lg:table-cell">{{ t('developer.extensions.versions.table.published') }}</ShadcnTableHead>
+                  <ShadcnTableHead class="px-4 text-right">{{ t('developer.extensions.versions.table.actions') }}</ShadcnTableHead>
+                </ShadcnTableRow>
+              </ShadcnTableHeader>
+              <ShadcnTableBody>
+                <ShadcnTableRow
                   v-for="version in versions"
                   :key="version.id"
-                  class="hover:bg-muted/50"
                   :class="{ 'bg-primary/5': version.version === extension.latestVersion }"
                 >
-                  <td class="p-4">
+                  <ShadcnTableCell class="p-4">
                     <div class="flex items-center gap-3">
                       <div class="min-w-0">
                         <div class="flex items-center gap-2">
@@ -160,20 +159,20 @@ async function downloadVersion(version: string) {
                         </p>
                       </div>
                     </div>
-                  </td>
-                  <td class="p-4 hidden md:table-cell">
+                  </ShadcnTableCell>
+                  <ShadcnTableCell class="p-4 hidden md:table-cell">
                     <span class="text-sm text-muted-foreground">
                       {{ formatBytes(version.bundleSize) }}
                     </span>
-                  </td>
-                  <td class="p-4 hidden lg:table-cell">
+                  </ShadcnTableCell>
+                  <ShadcnTableCell class="p-4 hidden lg:table-cell">
                     <div v-if="version.publishedAt" class="flex items-center gap-2 text-sm text-muted-foreground">
                       <Calendar class="h-4 w-4" />
                       {{ formatDate(version.publishedAt) }}
                     </div>
                     <span v-else class="text-sm text-muted-foreground">-</span>
-                  </td>
-                  <td class="p-4 text-right">
+                  </ShadcnTableCell>
+                  <ShadcnTableCell class="p-4 text-right">
                     <ShadcnButton
                       variant="ghost"
                       size="sm"
@@ -182,10 +181,10 @@ async function downloadVersion(version: string) {
                       <Download class="h-4 w-4 mr-2" />
                       {{ t('developer.extensions.versions.download') }}
                     </ShadcnButton>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                  </ShadcnTableCell>
+                </ShadcnTableRow>
+              </ShadcnTableBody>
+            </ShadcnTable>
           </div>
         </ShadcnCardContent>
       </ShadcnCard>
