@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.1](https://github.com/haex-space/haex-space/compare/v1.12.0...v1.12.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **install:** keep the platform tabs above the card on narrow screens ([cc772da](https://github.com/haex-space/haex-space/commit/cc772da2cbaec9ec5ef9bdb8bb008d23ae34124d))
+* **ui:** take the readable dark status colours from @haex-space/ui 0.4.1 ([bb3b0f5](https://github.com/haex-space/haex-space/commit/bb3b0f5524d51a75dd22c04a63178b1f8726a6da))
+
 ## [1.12.0](https://github.com/haex-space/haex-space/compare/v1.11.1...v1.12.0) (2026-12-24)
 
 
