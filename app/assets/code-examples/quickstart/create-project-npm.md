@@ -1,6 +1,6 @@
 ```bash
-# Create a new Vite project
-npm create vite@latest my-extension -- --template vue-ts
+# Create a new Vite project (npm refuses the SDK next to Vite 8)
+npm create vite@7 my-extension -- --template vue-ts
 
 # Navigate to project
 cd my-extension

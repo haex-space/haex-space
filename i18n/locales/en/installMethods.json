@@ -3,12 +3,12 @@
     "linux": {
       "apt": {
         "title": "Debian / Ubuntu — APT",
-        "description": "Add the apt.haex.space repository. Supports amd64 and arm64.",
+        "description": "Add the apt.haex.space repository. Supports amd64.",
         "updateNote": "Updates arrive automatically with:"
       },
       "dnf": {
         "title": "Fedora / RHEL / Rocky / Alma — DNF/YUM",
-        "description": "Add the rpm.haex.space repository. Supports x86_64 and aarch64.",
+        "description": "Add the rpm.haex.space repository. Supports x86_64.",
         "updateNote": "Updates arrive automatically with:"
       },
       "zypper": {
@@ -18,7 +18,7 @@
       },
       "pacman": {
         "title": "Arch / Manjaro / EndeavourOS — Pacman",
-        "description": "Add the arch.haex.space repository. Supports x86_64 and aarch64 (Arch Linux ARM).",
+        "description": "Add the arch.haex.space repository. Supports x86_64.",
         "updateNote": "Updates arrive automatically with:"
       }
     }

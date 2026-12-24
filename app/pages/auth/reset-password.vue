@@ -12,8 +12,8 @@ const marketplaceStore = useMarketplaceStore();
 const passwordLabels = usePasswordLabels();
 
 useSeoMeta({
-  title: t("auth.resetPassword.title") + " - haex.space",
-  description: t("auth.resetPassword.subtitle"),
+  title: () => `${t('auth.resetPassword.title')} - haex.space`,
+  description: () => t('auth.resetPassword.subtitle'),
 });
 
 const password = ref("");

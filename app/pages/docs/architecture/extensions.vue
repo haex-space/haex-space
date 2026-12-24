@@ -8,8 +8,8 @@ definePageMeta({
 const { t } = useI18n()
 
 useSeoMeta({
-  title: 'Extension System Architecture - haex.space',
-  description: 'How haex-vault runs extensions: sandboxed iframes, signed bundles, host-side permissions and the extension lifecycle.',
+  title: () => `${t('docs.extArch.title')} - haex.space`,
+  description: () => t('docs.extArch.subtitle'),
 })
 
 const tableOfContents = useState<Array<{ id: string; title: string; level?: number }>>('docs-toc')
@@ -59,13 +59,13 @@ const devSteps = computed(() => [
   t('docs.extArch.sections.devMode.steps.step3'),
 ])
 
-const lifecycleDiagram = `flowchart LR
-    A["<b>Open a .xt bundle</b><br><div style='text-align:left'>from a file or a marketplace</div>"]
-    --> B["<b>Preview</b><br><div style='text-align:left'>- Verify the signature<br>- Read manifest and permissions</div>"]
-    --> C["<b>You confirm</b><br><div style='text-align:left'>the declared permissions</div>"]
-    --> D["<b>Install</b><br><div style='text-align:left'>- Bundle stored in the vault database<br>- Permissions saved</div>"]
-    --> E["<b>Vault sync</b><br><div style='text-align:left'>delivers it to your other devices</div>"]
-    --> F["<b>First start on each device</b><br><div style='text-align:left'>- Verify the bundle again<br>- Run the extension's migrations</div>"]`
+const lifecycleDiagram = computed(() => `flowchart LR
+    A["<b>${t('docs.extArch.lifecycleDiagram.open.title')}</b><br><div style='text-align:left'>${t('docs.extArch.lifecycleDiagram.open.detail')}</div>"]
+    --> B["<b>${t('docs.extArch.lifecycleDiagram.preview.title')}</b><br><div style='text-align:left'>- ${t('docs.extArch.lifecycleDiagram.preview.verify')}<br>- ${t('docs.extArch.lifecycleDiagram.preview.read')}</div>"]
+    --> C["<b>${t('docs.extArch.lifecycleDiagram.confirm.title')}</b><br><div style='text-align:left'>${t('docs.extArch.lifecycleDiagram.confirm.detail')}</div>"]
+    --> D["<b>${t('docs.extArch.lifecycleDiagram.install.title')}</b><br><div style='text-align:left'>- ${t('docs.extArch.lifecycleDiagram.install.store')}<br>- ${t('docs.extArch.lifecycleDiagram.install.save')}</div>"]
+    --> E["<b>${t('docs.extArch.lifecycleDiagram.sync.title')}</b><br><div style='text-align:left'>${t('docs.extArch.lifecycleDiagram.sync.detail')}</div>"]
+    --> F["<b>${t('docs.extArch.lifecycleDiagram.start.title')}</b><br><div style='text-align:left'>- ${t('docs.extArch.lifecycleDiagram.start.verify')}<br>- ${t('docs.extArch.lifecycleDiagram.start.migrate')}</div>"]`)
 </script>
 
 <template>
@@ -178,7 +178,7 @@ const lifecycleDiagram = `flowchart LR
       <div class="grid md:grid-cols-2 gap-4 mb-6">
         <ShadcnCard>
           <ShadcnCardHeader class="pb-2">
-            <ShadcnCardTitle class="text-base">Database</ShadcnCardTitle>
+            <ShadcnCardTitle class="text-base">{{ t('docs.extArch.sections.permissions.types.database') }}</ShadcnCardTitle>
           </ShadcnCardHeader>
           <ShadcnCardContent>
             <ul class="text-sm text-muted-foreground space-y-1">
@@ -189,7 +189,7 @@ const lifecycleDiagram = `flowchart LR
         </ShadcnCard>
         <ShadcnCard>
           <ShadcnCardHeader class="pb-2">
-            <ShadcnCardTitle class="text-base">Filesystem</ShadcnCardTitle>
+            <ShadcnCardTitle class="text-base">{{ t('docs.extArch.sections.permissions.types.filesystem') }}</ShadcnCardTitle>
           </ShadcnCardHeader>
           <ShadcnCardContent>
             <ul class="text-sm text-muted-foreground space-y-1">

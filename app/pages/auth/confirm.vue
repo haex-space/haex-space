@@ -11,8 +11,8 @@ const localePath = useLocalePath()
 const marketplaceStore = useMarketplaceStore()
 
 useSeoMeta({
-  title: 'Email Verification - haex.space',
-  description: 'Verifying your email address.',
+  title: () => `${t('auth.confirm.loading.title')} - haex.space`,
+  description: () => t('auth.confirm.loading.subtitle'),
 })
 
 const status = ref<'loading' | 'success' | 'error'>('loading')

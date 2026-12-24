@@ -45,7 +45,7 @@
             "extensionName": "Der Extension-Name ist ein Kleinbuchstabe, gefolgt von Kleinbuchstaben, Ziffern und Bindestrichen.",
             "tableName": "Der Tabellenteil ist ein Kleinbuchstabe, gefolgt von Kleinbuchstaben, Ziffern, _ und -. Namen werden ohne Beachtung der Groß- und Kleinschreibung verglichen.",
             "separator": "Ein doppelter Unterstrich trennt die Teile und kann deshalb in keinem Teil vorkommen.",
-            "quoting": "Ein Name mit Bindestrich muss in SQL in doppelte Anführungszeichen gesetzt werden. Die Helfer in client.database erledigen das für dich."
+            "quoting": "Ein Name mit Bindestrich muss in SQL in doppelte Anführungszeichen gesetzt werden. client.getTableName() liefert den Namen schon in Anführungszeichen, und die Helfer in client.database nehmen ihn so an."
           }
         },
         "migrations": {

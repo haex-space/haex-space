@@ -8,8 +8,8 @@ definePageMeta({
 const { t } = useI18n()
 
 useSeoMeta({
-  title: 'Device Sync & CRDT - Architecture - haex.space',
-  description: 'Learn how haex-vault synchronizes data directly between your devices using column-level CRDTs and Hybrid Logical Clocks.',
+  title: () => `${t('docs.sync.title')} - haex.space`,
+  description: () => t('docs.sync.subtitle'),
 })
 
 const tableOfContents = useState<Array<{ id: string; title: string; level?: number }>>('docs-toc')
@@ -61,13 +61,13 @@ const offlineCards = computed(() => [
   { icon: RefreshCw, title: t('docs.sync.sections.offline.versions.title'), description: t('docs.sync.sections.offline.versions.description') },
 ])
 
-const syncFlowDiagram = `flowchart LR
-    A["<b>Write on device A</b><br>one transaction, one HLC"]
-    --> B["<b>Triggers record the change</b><br>column HLCs, delete markers"]
-    --> C["<b>A tells connected devices</b><br>how far it has come"]
-    --> D["<b>Device B sees it is behind</b><br>and pulls the missing changes"]
-    --> E["<b>B applies whole transactions</b><br>newer HLC wins per column"]
-    --> F["<b>B's views update</b>"]`
+const syncFlowDiagram = computed(() => `flowchart LR
+    A["<b>${t('docs.sync.flowDiagram.write.title')}</b><br>${t('docs.sync.flowDiagram.write.detail')}"]
+    --> B["<b>${t('docs.sync.flowDiagram.record.title')}</b><br>${t('docs.sync.flowDiagram.record.detail')}"]
+    --> C["<b>${t('docs.sync.flowDiagram.announce.title')}</b><br>${t('docs.sync.flowDiagram.announce.detail')}"]
+    --> D["<b>${t('docs.sync.flowDiagram.pull.title')}</b><br>${t('docs.sync.flowDiagram.pull.detail')}"]
+    --> E["<b>${t('docs.sync.flowDiagram.apply.title')}</b><br>${t('docs.sync.flowDiagram.apply.detail')}"]
+    --> F["<b>${t('docs.sync.flowDiagram.update')}</b>"]`)
 </script>
 
 <template>

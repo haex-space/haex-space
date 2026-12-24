@@ -82,13 +82,15 @@
             "filesWrite": "Dateien und Ordner lesen und schreiben",
             "web": "HTTP-Methode und Origin sind Teil der Berechtigung",
             "shell": "Ein Programm ausführen (nur Desktop, pro Gerät gemerkt)",
-            "more": "Weitere Arten betreffen Passwörter, Kontakte, Mail, Benachrichtigungen, Remote-Speicher, verschlüsselte Ordner, Agent-Tools, Modelle und Kanäle zu anderen Vaults. Berechtigungen für verschlüsselte Ordner und Modelle kannst nur du auf Nachfrage erteilen, nie ein Manifest."
+            "more": "Weitere Arten betreffen Passwörter, Kontakte, Mail, Benachrichtigungen, Remote-Speicher, verschlüsselte Ordner, Agent-Tools, Modelle und Kanäle zu anderen Vaults. Berechtigungen für verschlüsselte Ordner und Modelle kannst nur du auf Nachfrage erteilen, nie ein Manifest.",
+            "database": "Datenbank",
+            "filesystem": "Dateisystem"
           },
           "behavior": {
             "title": "Wie entschieden wird",
             "confirmed": "Eine Berechtigung, die das Manifest deklariert und die du bei der Installation bestätigt hast, läuft ohne Rückfrage durch.",
             "ask": "Alles andere fragt dich: erlauben oder verweigern, mit der Option, die Entscheidung zu merken. Eine ausdrückliche Verweigerung schlägt eine Erlaubnis.",
-            "scope": "Gemerkte Berechtigungen sind Vault-Daten und gelten auf allen deinen Geräten, außer shell, das nur auf einem Gerät gilt. Vorläufige Berechtigungen gelten, bis der Vault geschlossen wird."
+            "scope": "Gemerkte Berechtigungen sind Vault-Daten und gelten auf allen deinen Geräten. Zwei Ausnahmen gelten nur auf dem Gerät, auf dem du sie erteilt hast: shell und Web-Zugriffe auf Adressen auf diesem Computer oder in deinem eigenen Netzwerk. Vorläufige Berechtigungen gelten, bis der Vault geschlossen wird."
           },
           "enforcement": {
             "title": "Wo Berechtigungen durchgesetzt werden",
@@ -137,6 +139,35 @@
             "title": "Gefiltert auf das, was du lesen darfst",
             "description": "Die Liste enthält nur Tabellen, die die Extension lesen darf: ihre eigenen Tabellen und Tabellen anderer Extensions, für die sie eine Leseberechtigung hat. Kerntabellen erscheinen nie."
           }
+        }
+      },
+      "lifecycleDiagram": {
+        "open": {
+          "title": ".xt-Bundle öffnen",
+          "detail": "aus einer Datei oder einem Marketplace"
+        },
+        "preview": {
+          "title": "Vorschau",
+          "verify": "Signatur prüfen",
+          "read": "Manifest und Berechtigungen lesen"
+        },
+        "confirm": {
+          "title": "Du bestätigst",
+          "detail": "die deklarierten Berechtigungen"
+        },
+        "install": {
+          "title": "Installieren",
+          "store": "Bundle in der Vault-Datenbank gespeichert",
+          "save": "Berechtigungen gespeichert"
+        },
+        "sync": {
+          "title": "Vault-Sync",
+          "detail": "bringt sie auf deine anderen Geräte"
+        },
+        "start": {
+          "title": "Erster Start auf jedem Gerät",
+          "verify": "Bundle erneut prüfen",
+          "migrate": "Migrationen der Extension ausführen"
         }
       }
     }

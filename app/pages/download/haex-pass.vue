@@ -5,8 +5,8 @@ import type { DownloadItem } from '~/components/DownloadLinks.vue'
 const { t } = useI18n()
 
 useSeoMeta({
-  title: 'Download haex-pass - haex.space',
-  description: 'Download the haex-pass browser extension for Firefox and Chrome. Secure password management integrated with haex-vault.',
+  title: () => `${t('downloadPass.title')} - haex.space`,
+  description: () => t('downloadPass.subtitle'),
 })
 
 interface HaexPassRelease {

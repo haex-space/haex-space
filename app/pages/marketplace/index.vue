@@ -7,8 +7,8 @@ const route = useRoute()
 const store = useMarketplaceStore()
 
 useSeoMeta({
-  title: 'Extension Marketplace - haex.space',
-  description: 'Discover and install extensions to enhance your haex.space experience.',
+  title: () => `${t('marketplace.title')} - haex.space`,
+  description: () => t('marketplace.subtitle'),
 })
 
 const loading = ref(true)

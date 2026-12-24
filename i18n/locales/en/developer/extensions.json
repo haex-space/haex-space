@@ -67,7 +67,8 @@
         "iconUploadFailed": "The icon was not uploaded",
         "imageUploadFailed": "The image was not uploaded",
         "deleted": "Extension deleted",
-        "deleteFailed": "The extension could not be deleted"
+        "deleteFailed": "The extension could not be deleted",
+        "title": "Edit Extension"
       },
       "version": {
         "number": "Version Number",

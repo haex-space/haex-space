@@ -45,7 +45,7 @@
             "extensionName": "The extension name is a lowercase letter followed by lowercase letters, digits and hyphens.",
             "tableName": "The table part is a lowercase letter followed by lowercase letters, digits, _ and -. Names are compared without regard to case.",
             "separator": "A double underscore separates the parts, so it cannot appear inside one.",
-            "quoting": "A name with a hyphen must be quoted in SQL with double quotes. The helpers in client.database do that for you."
+            "quoting": "A name with a hyphen must be quoted in SQL with double quotes. client.getTableName() already returns the quoted name, and the helpers in client.database accept it."
           }
         },
         "migrations": {

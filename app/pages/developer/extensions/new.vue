@@ -9,8 +9,8 @@ const localePath = useLocalePath()
 const store = useMarketplaceStore()
 
 useSeoMeta({
-  title: 'Create Extension - haex.space',
-  description: 'Create a new extension for the haex marketplace.',
+  title: () => `${t('developer.extensions.new.title')} - haex.space`,
+  description: () => t('developer.extensions.new.upload.description'),
 })
 
 // Use composable for file upload
@@ -124,7 +124,7 @@ async function handleSubmit() {
           <div v-else class="space-y-6">
             <!-- File Info -->
             <div class="flex items-center gap-4 p-4 bg-muted/50 rounded-lg">
-              <img v-if="iconUrl" :src="iconUrl" alt="Extension icon" class="h-10 w-10 rounded object-contain" />
+              <img v-if="iconUrl" :src="iconUrl" alt="" class="h-10 w-10 rounded object-contain" />
               <FileArchive v-else class="h-10 w-10 text-primary" />
               <div class="flex-1 min-w-0">
                 <p class="font-medium truncate">{{ file?.name }}</p>

@@ -13,8 +13,8 @@ const marketplaceStore = useMarketplaceStore();
 const passwordLabels = usePasswordLabels();
 
 useSeoMeta({
-  title: "Login - haex.space",
-  description: "Sign in to your haex.space marketplace account.",
+  title: () => `${t('common.login')} - haex.space`,
+  description: () => t('auth.login.subtitle'),
 });
 
 const form = reactive({

@@ -23,7 +23,7 @@ const paths = {
   createProjectPnpm: '/quickstart/create-project-pnpm',
   createProjectYarn: '/quickstart/create-project-yarn',
   createProjectBun: '/quickstart/create-project-bun',
-  viteConfig: '/sdk/vite-setup',
+  viteConfig: '/quickstart/vite-config',
   manifestTs: '/sdk/manifest-ts',
   haexTs: '/quickstart/haex-ts',
   appVue: '/quickstart/app-vue',

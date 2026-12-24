@@ -7,13 +7,15 @@
   "target": "<table prefix, origin, program, …>",
   "status": "granted",         // "granted" | "denied" | "ask"
   "declared": true,            // came from the manifest and was confirmed at install
-  "vault_device_uuid": "…"     // nil UUID = every device of the vault
+  "vault_device_uuid": "…"     // nil UUID = every device of the vault; set for shell and for
+                               // web targets on this computer or in your own network
 }
 
 // Kinds and their actions
 //   database          read | readWrite
 //   filesystem        read | readWrite
 //   web               GET | POST | PUT | … | *      (target: an origin)
+//                     connect                        (WebSocket)
 //   shell             execute                        (desktop only, per device)
 //   passwords         read | readWrite
 //   contacts          read

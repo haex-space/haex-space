@@ -58,6 +58,10 @@
         "step3": {
           "title": "Start Development",
           "description": "Start the Vite dev server, then load the project in haex-vault as described below."
+        },
+        "viteConfig": {
+          "title": "Configure Vite",
+          "description": "haex-vault serves your extension below its own path. Replace vite.config.ts so that the built files refer to each other with relative URLs and the SDK plugin is active; otherwise the installed extension shows a blank page."
         }
       },
       "loadDevExtension": {

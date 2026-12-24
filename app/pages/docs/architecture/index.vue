@@ -8,8 +8,8 @@ definePageMeta({
 const { t } = useI18n()
 
 useSeoMeta({
-  title: 'Architecture Overview - Developer Documentation - haex.space',
-  description: 'Architecture of haex-vault: a local encrypted vault on every device, synchronized directly between your devices, with sandboxed extensions.',
+  title: () => `${t('docs.architecture.title')} - haex.space`,
+  description: () => t('docs.architecture.subtitle'),
 })
 
 const tableOfContents = useState<Array<{ id: string; title: string; level?: number }>>('docs-toc')
@@ -26,22 +26,22 @@ const techStack = computed(() => [
   {
     icon: Monitor,
     title: t('docs.architecture.techStack.frontend.title'),
-    items: ['Nuxt 4 + Vue 3 + TypeScript', 'Pinia state management', 'Tailwind CSS']
+    items: ['Nuxt 4 + Vue 3 + TypeScript', t('docs.architecture.techStack.items.pinia'), 'Tailwind CSS']
   },
   {
     icon: Server,
     title: t('docs.architecture.techStack.backend.title'),
-    items: ['Tauri 2 (Rust)', 'SQLite + SQLCipher', 'haex-crdt (column-level CRDT)', 'Extension host']
+    items: ['Tauri 2 (Rust)', 'SQLite + SQLCipher', t('docs.architecture.techStack.items.crdt'), t('docs.architecture.techStack.items.host')]
   },
   {
     icon: RefreshCw,
     title: t('docs.architecture.techStack.sync.title'),
-    items: ['iroh (QUIC) between your devices', 'Nostr relays for presence', 'Signed device list', 'Column-level HLC']
+    items: [t('docs.architecture.techStack.items.iroh'), t('docs.architecture.techStack.items.nostr'), t('docs.architecture.techStack.items.deviceList'), t('docs.architecture.techStack.items.hlc')]
   },
   {
     icon: Puzzle,
     title: t('docs.architecture.techStack.extensions.title'),
-    items: ['Sandboxed iframe in a tab', '@haex-space/vault-sdk', 'Host-side permissions', 'Signed bundles']
+    items: [t('docs.architecture.techStack.items.iframe'), '@haex-space/vault-sdk', t('docs.architecture.techStack.items.permissions'), t('docs.architecture.techStack.items.bundles')]
   }
 ])
 
@@ -73,17 +73,17 @@ const services = computed(() => [
   { title: t('docs.architecture.sections.services.models.title'), description: t('docs.architecture.sections.services.models.description') },
 ])
 
-const overviewDiagram = `graph TD
-    subgraph device["Each of your devices"]
-        UI["Nuxt / Vue frontend<br>(views, Pinia stores, extension frames)"]
-        Backend["Rust backend (Tauri 2)<br>extension host, haex-crdt, sync service"]
+const overviewDiagram = computed(() => `graph TD
+    subgraph device["${t('docs.architecture.diagram.device')}"]
+        UI["${t('docs.architecture.diagram.frontend')}<br>(${t('docs.architecture.diagram.frontendParts')})"]
+        Backend["${t('docs.architecture.diagram.backend')}<br>${t('docs.architecture.diagram.backendParts')}"]
         DB[("vault.db<br>SQLite + SQLCipher")]
-        UI -->|"Tauri commands"| Backend
+        UI -->|"${t('docs.architecture.diagram.commands')}"| Backend
         Backend --> DB
     end
-    Backend <-->|"QUIC, device to device"| Other["Your other devices"]
-    Backend -.->|"presence messages"| Nostr["Nostr relays"]
-    Backend -.->|"encrypted traffic, if needed"| Relay["iroh relays"]`
+    Backend <-->|"${t('docs.architecture.diagram.direct')}"| Other["${t('docs.architecture.diagram.others')}"]
+    Backend -.->|"${t('docs.architecture.diagram.presence')}"| Nostr["Nostr relays"]
+    Backend -.->|"${t('docs.architecture.diagram.relayed')}"| Relay["iroh relays"]`)
 </script>
 
 <template>

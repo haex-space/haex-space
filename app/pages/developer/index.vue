@@ -6,8 +6,8 @@ const { t } = useI18n()
 const store = useMarketplaceStore()
 
 useSeoMeta({
-  title: 'Developer Dashboard - haex.space',
-  description: 'Manage your extensions on the haex marketplace.',
+  title: () => `${t('common.developerDashboard')} - haex.space`,
+  description: () => t('developer.extensions.description'),
 })
 
 const loading = ref(true)

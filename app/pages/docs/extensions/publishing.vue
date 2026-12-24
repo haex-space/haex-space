@@ -20,11 +20,14 @@ tableOfContents.value = [
 
 const code = {
   keygen: `# haex init already created a keypair. To generate another one:
-npx haex keygen -o ./haextension
+npx haex keygen -o ../my-extension-keys
 
 # This creates:
-# - haextension/public.key   (copy it into "publicKey" in manifest.json)
-# - haextension/private.key  (keep secret!)`,
+# - ../my-extension-keys/public.key   (copy it into "publicKey" in manifest.json)
+# - ../my-extension-keys/private.key  (keep secret!)
+#
+# keygen overwrites existing keys without asking. Never point it at the keys of a
+# published extension: without its private key you cannot publish updates.`,
 
   gitignore: `# Add to .gitignore
 haextension/private.key`,

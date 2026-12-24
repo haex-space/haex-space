@@ -7,8 +7,8 @@ const { t } = useI18n()
 const store = useMarketplaceStore()
 
 useSeoMeta({
-  title: 'Publisher Settings - haex.space',
-  description: 'Manage your publisher profile on the haex marketplace.',
+  title: () => `${t('developer.settings.title')} - haex.space`,
+  description: () => t('developer.settings.description'),
 })
 
 // Slug utilities

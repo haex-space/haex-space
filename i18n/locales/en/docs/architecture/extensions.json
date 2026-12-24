@@ -82,13 +82,15 @@
             "filesWrite": "Read and write files and folders",
             "web": "The HTTP method and the origin are part of the permission",
             "shell": "Run a program (desktop only, remembered per device)",
-            "more": "Further kinds cover passwords, contacts, mail, notifications, remote storage, encrypted folders, agent tools, models and channels to other vaults. Permissions for encrypted folders and models can only be granted by you when asked, never from a manifest."
+            "more": "Further kinds cover passwords, contacts, mail, notifications, remote storage, encrypted folders, agent tools, models and channels to other vaults. Permissions for encrypted folders and models can only be granted by you when asked, never from a manifest.",
+            "database": "Database",
+            "filesystem": "Filesystem"
           },
           "behavior": {
             "title": "How decisions are made",
             "confirmed": "A permission that the manifest declared and you confirmed at install passes without a prompt.",
             "ask": "Anything else asks you: allow or deny, with an option to remember the choice. An explicit denial beats a grant.",
-            "scope": "Remembered permissions are vault data and hold on all your devices, except shell, which holds on one device only. Temporary permissions last until the vault is closed."
+            "scope": "Remembered permissions are vault data and hold on all your devices. Two exceptions hold only on the device where you granted them: shell, and web access to addresses on this computer or in your own network. Temporary permissions last until the vault is closed."
           },
           "enforcement": {
             "title": "Where permissions are enforced",
@@ -137,6 +139,35 @@
             "title": "Filtered to what you may read",
             "description": "The list contains only tables the extension may read: its own tables and tables of other extensions it has a read permission for. Core tables never appear."
           }
+        }
+      },
+      "lifecycleDiagram": {
+        "open": {
+          "title": "Open a .xt bundle",
+          "detail": "from a file or a marketplace"
+        },
+        "preview": {
+          "title": "Preview",
+          "verify": "Verify the signature",
+          "read": "Read manifest and permissions"
+        },
+        "confirm": {
+          "title": "You confirm",
+          "detail": "the declared permissions"
+        },
+        "install": {
+          "title": "Install",
+          "store": "Bundle stored in the vault database",
+          "save": "Permissions saved"
+        },
+        "sync": {
+          "title": "Vault sync",
+          "detail": "delivers it to your other devices"
+        },
+        "start": {
+          "title": "First start on each device",
+          "verify": "Verify the bundle again",
+          "migrate": "Run the extension's migrations"
         }
       }
     }

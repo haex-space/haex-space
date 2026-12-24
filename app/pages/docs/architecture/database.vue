@@ -8,8 +8,8 @@ definePageMeta({
 const { t } = useI18n()
 
 useSeoMeta({
-  title: 'Database Schema - Architecture - haex.space',
-  description: 'The haex-vault database: SQLCipher storage, CRDT bookkeeping columns, core tables, device-local tables and extension tables.',
+  title: () => `${t('docs.dbSchema.title')} - haex.space`,
+  description: () => t('docs.dbSchema.subtitle'),
 })
 
 const tableOfContents = useState<Array<{ id: string; title: string; level?: number }>>('docs-toc')

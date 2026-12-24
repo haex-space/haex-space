@@ -53,7 +53,7 @@ const otherTable = client.getDependencyTableName(
 )
 
 // Needs the permission entry shown above
-const rows = await client.query(\`SELECT id FROM "\${otherTable}"\`)`,
+const rows = await client.query(\`SELECT id FROM \${otherTable}\`)`,
 
   filesystemPermissions: `// A folder and everything below it
 { "target": "/srv/exports", "operation": "readWrite" }
