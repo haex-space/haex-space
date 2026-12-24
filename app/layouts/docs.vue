@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen, Puzzle, Rocket, Settings, Shield, Database, Code, ExternalLink, ChevronRight, Menu, X, ChevronDown, Plug, Layers, RefreshCw, Table, TestTube2 } from 'lucide-vue-next'
+import { BookOpen, Puzzle, Rocket, Settings, Shield, Database, Code, ExternalLink, ChevronRight, Menu, X, ChevronDown, Plug, Layers, RefreshCw, Table, TestTube2 } from '@lucide/vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -147,26 +147,26 @@ function scrollToSection(id: string) {
 
         <div class="flex items-center gap-4">
           <div class="hidden md:flex items-center gap-6">
-            <DropdownMenu>
-              <DropdownMenuTrigger class="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <ShadcnDropdownMenu>
+              <ShadcnDropdownMenuTrigger class="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
                 {{ t('common.download') }}
                 <ChevronDown class="h-3 w-3" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuItem as-child>
+              </ShadcnDropdownMenuTrigger>
+              <ShadcnDropdownMenuContent align="start">
+                <ShadcnDropdownMenuItem as-child>
                   <NuxtLinkLocale to="/install" class="flex flex-col items-start cursor-pointer">
                     <span class="font-medium">{{ t('common.downloadVault') }}</span>
                     <span class="text-xs text-muted-foreground">{{ t('common.downloadVaultDesc') }}</span>
                   </NuxtLinkLocale>
-                </DropdownMenuItem>
-                <DropdownMenuItem as-child>
+                </ShadcnDropdownMenuItem>
+                <ShadcnDropdownMenuItem as-child>
                   <NuxtLinkLocale to="/download/haex-pass" class="flex flex-col items-start cursor-pointer">
                     <span class="font-medium">{{ t('common.downloadPass') }}</span>
                     <span class="text-xs text-muted-foreground">{{ t('common.downloadPassDesc') }}</span>
                   </NuxtLinkLocale>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </ShadcnDropdownMenuItem>
+              </ShadcnDropdownMenuContent>
+            </ShadcnDropdownMenu>
             <NuxtLinkLocale
               to="/marketplace"
               class="text-sm text-muted-foreground hover:text-foreground transition-colors"

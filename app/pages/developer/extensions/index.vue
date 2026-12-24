@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Package, Plus, Search, Loader2 } from 'lucide-vue-next'
+import { Package, Plus, Search, Loader2 } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 const { t } = useI18n()
@@ -57,17 +57,17 @@ function formatDate(dateString: string) {
           </p>
         </div>
         <NuxtLinkLocale to="/developer/extensions/new">
-          <Button>
+          <ShadcnButton>
             <Plus class="h-4 w-4 mr-2" />
             {{ t('developer.extensions.create') }}
-          </Button>
+          </ShadcnButton>
         </NuxtLinkLocale>
       </div>
 
       <!-- Search -->
       <div class="relative max-w-md">
         <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
+        <ShadcnInput
           v-model="searchQuery"
           :placeholder="t('developer.extensions.search')"
           class="pl-9"
@@ -75,17 +75,17 @@ function formatDate(dateString: string) {
       </div>
 
       <!-- Extensions List -->
-      <Card>
-        <CardContent class="p-0">
+      <ShadcnCard>
+        <ShadcnCardContent class="p-0">
           <!-- Empty State -->
           <div v-if="filteredExtensions.length === 0" class="text-center py-12">
             <Package class="h-12 w-12 mx-auto text-muted-foreground/50" />
             <p class="mt-4 text-muted-foreground">{{ t('developer.extensions.empty') }}</p>
             <NuxtLinkLocale to="/developer/extensions/new" class="mt-4 inline-block">
-              <Button variant="outline">
+              <ShadcnButton variant="outline">
                 <Plus class="h-4 w-4 mr-2" />
                 {{ t('developer.extensions.create') }}
-              </Button>
+              </ShadcnButton>
             </NuxtLinkLocale>
           </div>
 
@@ -127,15 +127,15 @@ function formatDate(dateString: string) {
                   </td>
                   <td class="p-4 text-right">
                     <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}`">
-                      <Button variant="ghost" size="sm">{{ t('marketplace.extension.edit') }}</Button>
+                      <ShadcnButton variant="ghost" size="sm">{{ t('marketplace.extension.edit') }}</ShadcnButton>
                     </NuxtLinkLocale>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
     </div>
   </div>
 </template>

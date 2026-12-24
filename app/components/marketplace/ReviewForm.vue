@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Star, Loader2 } from 'lucide-vue-next'
+import { Star, Loader2 } from '@lucide/vue'
 import type { ExtensionReview } from '~/stores/marketplace'
 
 const props = defineProps<{
@@ -95,7 +95,7 @@ function setRating(value: number) {
   <form class="space-y-4" @submit.prevent="handleSubmit">
     <!-- Star Rating -->
     <div class="space-y-2">
-      <Label>{{ t('marketplace.reviews.rating') }} *</Label>
+      <ShadcnLabel>{{ t('marketplace.reviews.rating') }} *</ShadcnLabel>
       <div class="flex items-center gap-1">
         <button
           v-for="i in 5"
@@ -112,7 +112,7 @@ function setRating(value: number) {
             class="h-6 w-6 transition-colors"
             :class="[
               (hoverRating || rating) >= i
-                ? 'fill-yellow-400 text-yellow-400'
+                ? 'fill-tertiary text-tertiary'
                 : 'text-muted-foreground'
             ]"
           />
@@ -125,8 +125,8 @@ function setRating(value: number) {
 
     <!-- Title (optional) -->
     <div class="space-y-2">
-      <Label for="review-title">{{ t('marketplace.reviews.reviewTitle') }}</Label>
-      <Input
+      <ShadcnLabel for="review-title">{{ t('marketplace.reviews.reviewTitle') }}</ShadcnLabel>
+      <ShadcnInput
         id="review-title"
         v-model="title"
         :placeholder="t('marketplace.reviews.titlePlaceholder')"
@@ -137,8 +137,8 @@ function setRating(value: number) {
 
     <!-- Content (optional) -->
     <div class="space-y-2">
-      <Label for="review-content">{{ t('marketplace.reviews.content') }}</Label>
-      <Textarea
+      <ShadcnLabel for="review-content">{{ t('marketplace.reviews.content') }}</ShadcnLabel>
+      <ShadcnTextarea
         id="review-content"
         v-model="content"
         :placeholder="t('marketplace.reviews.contentPlaceholder')"
@@ -155,11 +155,11 @@ function setRating(value: number) {
 
     <!-- Actions -->
     <div class="flex items-center gap-2">
-      <Button type="submit" :disabled="submitting || deleting || rating < 1">
+      <ShadcnButton type="submit" :disabled="submitting || deleting || rating < 1">
         <Loader2 v-if="submitting" class="h-4 w-4 mr-2 animate-spin" />
         {{ isEditing ? t('marketplace.reviews.update') : t('marketplace.reviews.submit') }}
-      </Button>
-      <Button
+      </ShadcnButton>
+      <ShadcnButton
         v-if="isEditing"
         type="button"
         variant="destructive"
@@ -168,7 +168,7 @@ function setRating(value: number) {
       >
         <Loader2 v-if="deleting" class="h-4 w-4 mr-2 animate-spin" />
         {{ t('marketplace.reviews.delete') }}
-      </Button>
+      </ShadcnButton>
     </div>
   </form>
 </template>

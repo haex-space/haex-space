@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Loader2, Package, Download, Calendar, FileArchive, History } from 'lucide-vue-next'
+import { ArrowLeft, Loader2, Package, Download, Calendar, FileArchive, History } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 import type { PublisherExtension } from '~/types/marketplace'
 import type { ExtensionVersion } from '@haex-space/marketplace-sdk'
@@ -80,7 +80,7 @@ async function downloadVersion(version: string) {
       <Package class="h-12 w-12 mx-auto text-muted-foreground/50" />
       <p class="mt-4 text-muted-foreground">{{ t('developer.extensions.versions.notFound') }}</p>
       <NuxtLinkLocale to="/developer/extensions" class="mt-4 inline-block">
-        <Button variant="outline">{{ t('developer.extensions.versions.backToList') }}</Button>
+        <ShadcnButton variant="outline">{{ t('developer.extensions.versions.backToList') }}</ShadcnButton>
       </NuxtLinkLocale>
     </div>
 
@@ -112,8 +112,8 @@ async function downloadVersion(version: string) {
       </div>
 
       <!-- Versions Table -->
-      <Card>
-        <CardContent class="p-0">
+      <ShadcnCard>
+        <ShadcnCardContent class="p-0">
           <!-- Empty State -->
           <div v-if="versions.length === 0" class="text-center py-12">
             <FileArchive class="h-12 w-12 mx-auto text-muted-foreground/50" />
@@ -143,9 +143,9 @@ async function downloadVersion(version: string) {
                       <div class="min-w-0">
                         <div class="flex items-center gap-2">
                           <p class="font-mono font-medium">v{{ version.version }}</p>
-                          <Badge v-if="version.version === extension.latestVersion" variant="secondary" class="text-xs">
+                          <ShadcnBadge v-if="version.version === extension.latestVersion" variant="secondary" class="text-xs">
                             {{ t('developer.extensions.versions.latest') }}
-                          </Badge>
+                          </ShadcnBadge>
                         </div>
                         <p v-if="version.changelog" class="text-sm text-muted-foreground mt-1 line-clamp-2">
                           {{ version.changelog }}
@@ -166,21 +166,21 @@ async function downloadVersion(version: string) {
                     <span v-else class="text-sm text-muted-foreground">-</span>
                   </td>
                   <td class="p-4 text-right">
-                    <Button
+                    <ShadcnButton
                       variant="ghost"
                       size="sm"
                       @click="downloadVersion(version.version)"
                     >
                       <Download class="h-4 w-4 mr-2" />
                       {{ t('developer.extensions.versions.download') }}
-                    </Button>
+                    </ShadcnButton>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <!-- Version Details Section (optional expansion) -->
       <div v-if="versions.length > 0" class="text-sm text-muted-foreground">

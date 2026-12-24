@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen, Puzzle, Code, Shield, Rocket, Database, HardDrive, FolderOpen, Globe } from 'lucide-vue-next'
+import { BookOpen, Puzzle, Code, Shield, Rocket, Database, HardDrive, FolderOpen, Globe } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -65,7 +65,7 @@ const guides = computed(() => [
   <div>
     <!-- Header -->
     <div class="mb-12">
-      <Badge class="mb-4">{{ t('docs.badge') }}</Badge>
+      <ShadcnBadge class="mb-4">{{ t('docs.badge') }}</ShadcnBadge>
       <h1 class="text-4xl font-bold mb-4">{{ t('docs.intro.title') }}</h1>
       <p class="text-xl text-muted-foreground">{{ t('docs.intro.subtitle') }}</p>
     </div>
@@ -81,17 +81,17 @@ const guides = computed(() => [
       <p class="text-muted-foreground mb-6">{{ t('docs.intro.sections.whatIsHaex.intro') }}</p>
 
       <div class="grid md:grid-cols-2 gap-4">
-        <Card v-for="feature in features" :key="feature.title">
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base flex items-center gap-2">
+        <ShadcnCard v-for="feature in features" :key="feature.title">
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base flex items-center gap-2">
               <component :is="feature.icon" class="w-4 h-4 text-primary" />
               {{ feature.title }}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ feature.description }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -138,8 +138,8 @@ const guides = computed(() => [
           :to="guide.href"
           class="group"
         >
-          <Card class="transition-colors hover:border-primary/50">
-            <CardContent class="pt-6">
+          <ShadcnCard class="transition-colors hover:border-primary/50">
+            <ShadcnCardContent class="pt-6">
               <div class="flex items-start gap-4">
                 <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                   <component :is="guide.icon" class="w-5 h-5 text-primary" />
@@ -152,8 +152,8 @@ const guides = computed(() => [
                 </div>
                 <span class="text-muted-foreground group-hover:text-primary transition-colors">&rarr;</span>
               </div>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
         </NuxtLinkLocale>
       </div>
     </DocsSection>

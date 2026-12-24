@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RefreshCw, Database, Clock, Zap, Shield, Smartphone, Link2, Radio, WifiOff, FolderSync, ChevronRight } from 'lucide-vue-next'
+import { RefreshCw, Database, Clock, Zap, Shield, Smartphone, Link2, Radio, WifiOff, FolderSync, ChevronRight } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -94,13 +94,13 @@ const syncFlowDiagram = `flowchart LR
       </p>
 
       <div class="grid md:grid-cols-3 gap-4">
-        <Card v-for="card in featureCards" :key="card.title">
-          <CardContent class="pt-6 text-center">
+        <ShadcnCard v-for="card in featureCards" :key="card.title">
+          <ShadcnCardContent class="pt-6 text-center">
             <component :is="card.icon" class="w-8 h-8 text-primary mx-auto mb-2" />
             <h4 class="font-medium">{{ card.title }}</h4>
             <p class="text-sm text-muted-foreground">{{ card.description }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -111,14 +111,14 @@ const syncFlowDiagram = `flowchart LR
       </p>
 
       <div class="space-y-4">
-        <Card v-for="card in deviceCards" :key="card.title">
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ card.title }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <ShadcnCard v-for="card in deviceCards" :key="card.title">
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ card.title }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ card.description }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -181,14 +181,14 @@ const syncFlowDiagram = `flowchart LR
       <h3 id="column-level" class="font-semibold mt-10 mb-4 scroll-mt-20">{{ t('docs.sync.sections.columnLevel.title') }}</h3>
       <p class="text-muted-foreground mb-6">{{ t('docs.sync.sections.columnLevel.intro') }}</p>
 
-      <Card class="mb-6">
-        <CardHeader class="pb-2">
-          <CardTitle class="text-base">{{ t('docs.sync.sections.columnLevel.example.title') }}</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <ShadcnCard class="mb-6">
+        <ShadcnCardHeader class="pb-2">
+          <ShadcnCardTitle class="text-base">{{ t('docs.sync.sections.columnLevel.example.title') }}</ShadcnCardTitle>
+        </ShadcnCardHeader>
+        <ShadcnCardContent>
           <DocsCodeBlock :path="paths.conflictExample" />
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <div class="space-y-4 mb-6">
         <DocsAlert type="info" :title="t('docs.sync.sections.columnLevel.important.title')">
@@ -210,29 +210,29 @@ const syncFlowDiagram = `flowchart LR
         {{ t('docs.sync.sections.syncFlow.intro') }}
       </p>
 
-      <Card class="mb-6">
-        <CardContent class="pt-6">
+      <ShadcnCard class="mb-6">
+        <ShadcnCardContent class="pt-6">
           <MermaidDiagram :diagram="syncFlowDiagram" />
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <div class="space-y-4">
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.sync.sections.syncFlow.cursors.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ t('docs.sync.sections.syncFlow.cursors.title') }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.syncFlow.cursors.description') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.sync.sections.syncFlow.apply.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ t('docs.sync.sections.syncFlow.apply.title') }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.syncFlow.apply.description') }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -259,30 +259,30 @@ const syncFlowDiagram = `flowchart LR
       <DocsFlowDiagram diagram="connect" />
 
       <div class="space-y-4">
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.sync.sections.discovery.nostr.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ t('docs.sync.sections.discovery.nostr.title') }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.discovery.nostr.description') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.sync.sections.discovery.nostrSees.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ t('docs.sync.sections.discovery.nostrSees.title') }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.discovery.nostrSees.description') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.sync.sections.discovery.iroh.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ t('docs.sync.sections.discovery.iroh.title') }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.discovery.iroh.description') }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -293,17 +293,17 @@ const syncFlowDiagram = `flowchart LR
       </p>
 
       <div class="grid md:grid-cols-2 gap-4">
-        <Card v-for="card in offlineCards" :key="card.title">
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base flex items-center gap-2">
+        <ShadcnCard v-for="card in offlineCards" :key="card.title">
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base flex items-center gap-2">
               <component :is="card.icon" class="w-4 h-4 text-primary" />
               {{ card.title }}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ card.description }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -314,22 +314,22 @@ const syncFlowDiagram = `flowchart LR
       </p>
 
       <div class="space-y-4">
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.sync.sections.scope.fileSync.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ t('docs.sync.sections.scope.fileSync.title') }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.scope.fileSync.description') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.sync.sections.scope.storages.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ t('docs.sync.sections.scope.storages.title') }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.sync.sections.scope.storages.description') }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 

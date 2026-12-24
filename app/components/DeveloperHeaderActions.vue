@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { User, LogOut, Settings } from 'lucide-vue-next'
+import { User, LogOut, Settings } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 const { t } = useI18n()
@@ -13,37 +13,37 @@ async function handleLogout() {
 </script>
 
 <template>
-  <DropdownMenu v-if="store.isAuthenticated">
-    <DropdownMenuTrigger as-child>
-      <Button variant="outline" size="sm" class="gap-2">
+  <ShadcnDropdownMenu v-if="store.isAuthenticated">
+    <ShadcnDropdownMenuTrigger as-child>
+      <ShadcnButton variant="outline" size="sm" class="gap-2">
         <User class="h-4 w-4" />
         <span class="hidden sm:inline-block max-w-32 truncate">
           {{ store.user?.email }}
         </span>
-      </Button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="w-56">
-      <DropdownMenuLabel>
+      </ShadcnButton>
+    </ShadcnDropdownMenuTrigger>
+    <ShadcnDropdownMenuContent align="end" class="w-56">
+      <ShadcnDropdownMenuLabel>
         {{ store.user?.email }}
-      </DropdownMenuLabel>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem as-child>
+      </ShadcnDropdownMenuLabel>
+      <ShadcnDropdownMenuSeparator />
+      <ShadcnDropdownMenuItem as-child>
         <NuxtLinkLocale to="/developer" class="flex items-center gap-2 cursor-pointer">
           <User class="h-4 w-4" />
           Dashboard
         </NuxtLinkLocale>
-      </DropdownMenuItem>
-      <DropdownMenuItem as-child>
+      </ShadcnDropdownMenuItem>
+      <ShadcnDropdownMenuItem as-child>
         <NuxtLinkLocale to="/developer/settings" class="flex items-center gap-2 cursor-pointer">
           <Settings class="h-4 w-4" />
           {{ t('developer.nav.settings') }}
         </NuxtLinkLocale>
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem @click="handleLogout" class="text-destructive focus:text-destructive cursor-pointer">
+      </ShadcnDropdownMenuItem>
+      <ShadcnDropdownMenuSeparator />
+      <ShadcnDropdownMenuItem @click="handleLogout" class="text-destructive focus:text-destructive cursor-pointer">
         <LogOut class="h-4 w-4 mr-2" />
         {{ t('developer.nav.logout') }}
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
+      </ShadcnDropdownMenuItem>
+    </ShadcnDropdownMenuContent>
+  </ShadcnDropdownMenu>
 </template>

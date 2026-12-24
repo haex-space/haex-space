@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Database, HardDrive, Table, Puzzle, Zap, ChevronRight } from 'lucide-vue-next'
+import { Database, HardDrive, Table, Puzzle, Zap, ChevronRight } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -95,28 +95,28 @@ const paths = {
       </p>
 
       <div class="grid md:grid-cols-2 gap-4">
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base flex items-center gap-2">
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base flex items-center gap-2">
               <HardDrive class="w-4 h-4 text-primary" />
               {{ t('docs.dbSchema.sections.overview.local.title') }}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.dbSchema.sections.overview.local.description') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base flex items-center gap-2">
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base flex items-center gap-2">
               <Table class="w-4 h-4 text-primary" />
               {{ t('docs.dbSchema.sections.overview.migrations.title') }}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.dbSchema.sections.overview.migrations.description') }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -138,8 +138,8 @@ const paths = {
         {{ t('docs.dbSchema.sections.coreTables.intro') }}
       </p>
 
-      <Card>
-        <CardContent class="pt-6">
+      <ShadcnCard>
+        <ShadcnCardContent class="pt-6">
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>
@@ -156,8 +156,8 @@ const paths = {
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
     </DocsSection>
 
     <!-- CRDT Infrastructure -->
@@ -166,8 +166,8 @@ const paths = {
         {{ t('docs.dbSchema.sections.crdtInfra.intro') }}
       </p>
 
-      <Card class="mb-6">
-        <CardContent class="pt-6">
+      <ShadcnCard class="mb-6">
+        <ShadcnCardContent class="pt-6">
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>
@@ -182,15 +182,15 @@ const paths = {
                   <td class="py-2 pr-4 font-mono text-primary">{{ table.name }}</td>
                   <td class="py-2 px-4">{{ table.description }}</td>
                   <td class="py-2 pl-4 text-center">
-                    <Badge v-if="table.synced" variant="default" class="bg-green-500/10 text-green-600">{{ t('docs.dbSchema.sections.crdtInfra.syncedYes') }}</Badge>
-                    <Badge v-else variant="secondary">{{ t('docs.dbSchema.sections.crdtInfra.localOnly') }}</Badge>
+                    <ShadcnBadge v-if="table.synced" variant="default" class="bg-success/10 text-success">{{ t('docs.dbSchema.sections.crdtInfra.syncedYes') }}</ShadcnBadge>
+                    <ShadcnBadge v-else variant="secondary">{{ t('docs.dbSchema.sections.crdtInfra.localOnly') }}</ShadcnBadge>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <h3 class="font-semibold mb-4">{{ t('docs.dbSchema.sections.crdtInfra.bookkeeping') }}</h3>
       <DocsCodeBlock :path="paths.dirtyTablesSchema" />
@@ -202,8 +202,8 @@ const paths = {
         {{ t('docs.dbSchema.sections.deviceLocal.intro') }}
       </p>
 
-      <Card class="mb-6">
-        <CardContent class="pt-6">
+      <ShadcnCard class="mb-6">
+        <ShadcnCardContent class="pt-6">
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>
@@ -220,8 +220,8 @@ const paths = {
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <DocsAlert type="warning" :title="t('docs.dbSchema.sections.deviceLocal.copy.title')">
         {{ t('docs.dbSchema.sections.deviceLocal.copy.description') }}

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Terminal, Code, Package, Key, Database, Shield, Rocket, FileCode, Settings, Layers, ExternalLink, ChevronRight, Check } from 'lucide-vue-next'
+import { Terminal, Code, Package, Key, Database, Shield, Rocket, FileCode, Settings, Layers, ExternalLink, ChevronRight, Check } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -122,8 +122,8 @@ const paths = {
 
     <!-- Prerequisites -->
     <DocsSection id="prerequisites" :title="t('docs.sections.prerequisites.title')" :icon="Settings">
-      <Card>
-        <CardContent class="pt-6">
+      <ShadcnCard>
+        <ShadcnCardContent class="pt-6">
           <ul class="space-y-3">
             <li v-for="item in prerequisites" :key="item.name" class="flex items-start gap-3">
               <div class="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
@@ -138,8 +138,8 @@ const paths = {
               </div>
             </li>
           </ul>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
     </DocsSection>
 
     <!-- Quickstart -->
@@ -150,17 +150,17 @@ const paths = {
 
       <div class="space-y-6">
         <DocsStep :number="1" :title="t('docs.sections.quickstart.step1.title')">
-          <Tabs default-value="npm" class="mb-3">
-            <TabsList class="grid w-full grid-cols-4">
-              <TabsTrigger v-for="pm in packageManagers" :key="pm" :value="pm" class="flex items-center gap-2">
+          <ShadcnTabs default-value="npm" class="mb-3">
+            <ShadcnTabsList class="grid w-full grid-cols-4">
+              <ShadcnTabsTrigger v-for="pm in packageManagers" :key="pm" :value="pm" class="flex items-center gap-2">
                 <Icon :name="`simple-icons:${pm}`" class="w-4 h-4" />
                 {{ pm }}
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent v-for="pm in packageManagers" :key="pm" :value="pm" class="mt-4">
+              </ShadcnTabsTrigger>
+            </ShadcnTabsList>
+            <ShadcnTabsContent v-for="pm in packageManagers" :key="pm" :value="pm" class="mt-4">
               <DocsCodeBlock :path="`/extensions/install-${pm}`" />
-            </TabsContent>
-          </Tabs>
+            </ShadcnTabsContent>
+          </ShadcnTabs>
           <p class="text-sm text-muted-foreground mb-3">
             {{ t('docs.sections.quickstart.step1.description') }}
           </p>
@@ -232,8 +232,8 @@ const paths = {
       <p class="text-muted-foreground mb-6">
         {{ t('docs.sections.projectStructure.intro') }}
       </p>
-      <Card>
-        <CardContent class="pt-6">
+      <ShadcnCard>
+        <ShadcnCardContent class="pt-6">
           <pre class="text-sm leading-relaxed"><code>my-extension/
 ├── haextension/
 │   ├── manifest.json      # {{ t('docs.sections.projectStructure.files.manifest') }}
@@ -247,8 +247,8 @@ const paths = {
 ├── haextension.config.json # {{ t('docs.sections.projectStructure.files.config') }}
 ├── package.json
 └── vite.config.ts</code></pre>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
     </DocsSection>
 
     <!-- Manifest -->
@@ -271,17 +271,17 @@ const paths = {
         {{ t('docs.sections.sdkSetup.intro') }}
       </p>
 
-      <Tabs default-value="vue" class="mb-6">
-        <TabsList class="flex w-full">
-          <TabsTrigger v-for="fw in frameworks" :key="fw.id" :value="fw.id" class="flex-1 flex items-center justify-center gap-2">
+      <ShadcnTabs default-value="vue" class="mb-6">
+        <ShadcnTabsList class="flex w-full">
+          <ShadcnTabsTrigger v-for="fw in frameworks" :key="fw.id" :value="fw.id" class="flex-1 flex items-center justify-center gap-2">
             <Icon :name="fw.icon" class="w-4 h-4" />
             {{ fw.label }}
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent v-for="fw in frameworks" :key="fw.id" :value="fw.id" class="mt-4">
+          </ShadcnTabsTrigger>
+        </ShadcnTabsList>
+        <ShadcnTabsContent v-for="fw in frameworks" :key="fw.id" :value="fw.id" class="mt-4">
           <DocsCodeBlock :path="`/extensions/${fw.id}-setup`" />
-        </TabsContent>
-      </Tabs>
+        </ShadcnTabsContent>
+      </ShadcnTabs>
 
       <DocsAlert type="info" :title="t('docs.sections.sdkSetup.tip.title')">
         {{ t('docs.sections.sdkSetup.tip.description') }}
@@ -371,8 +371,8 @@ const paths = {
         {{ t('docs.sections.publish.intro') }}
       </p>
 
-      <Card class="mb-4">
-        <CardContent class="pt-6">
+      <ShadcnCard class="mb-4">
+        <ShadcnCardContent class="pt-6">
           <ol class="space-y-4">
             <li v-for="(step, index) in publishSteps" :key="step" class="flex gap-4">
               <span class="w-6 h-6 rounded-full bg-primary text-primary-foreground text-sm flex items-center justify-center shrink-0">{{ index + 1 }}</span>
@@ -382,8 +382,8 @@ const paths = {
               </div>
             </li>
           </ol>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <NuxtLinkLocale to="/docs/extensions/publishing" class="text-primary hover:underline text-sm">
         {{ t('docs.sections.publish.reference') }} &rarr;

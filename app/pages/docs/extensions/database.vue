@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Database, Table, GitBranch, Code, Layers, RefreshCw } from 'lucide-vue-next'
+import { Database, Table, GitBranch, Code, Layers, RefreshCw } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -198,7 +198,7 @@ const noSyncExamples = [
           <tbody>
             <tr v-for="example in noSyncExamples" :key="example.name" class="border-b last:border-0">
               <td class="py-3 px-4"><code class="text-primary">{{ example.name }}</code></td>
-              <td class="py-3 px-4" :class="example.synced ? 'text-green-500' : 'text-red-500'">{{ example.synced ? '✓' : '✗' }}</td>
+              <td class="py-3 px-4" :class="example.synced ? 'text-success' : 'text-destructive'">{{ example.synced ? '✓' : '✗' }}</td>
               <td class="py-3 px-4 text-muted-foreground">{{ t(`docs.database.sections.noSyncTables.${example.key}`) }}</td>
             </tr>
           </tbody>

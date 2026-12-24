@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderOpen, Save, FileUp, Image, Code, HardDrive } from 'lucide-vue-next'
+import { FolderOpen, Save, FileUp, Image, Code, HardDrive } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'

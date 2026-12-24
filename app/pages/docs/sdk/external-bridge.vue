@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plug, Code } from 'lucide-vue-next'
+import { Plug, Code } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, CheckCircle, XCircle } from "lucide-vue-next";
+import { Loader2, CheckCircle, XCircle } from "@lucide/vue";
 import { useMarketplaceStore } from "~/stores/marketplace";
 
 definePageMeta({
@@ -108,15 +108,15 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <Card class="w-full max-w-md">
-    <CardHeader class="text-center">
-      <CardTitle class="text-2xl">{{ t("auth.resetPassword.title") }}</CardTitle>
-      <CardDescription>
+  <ShadcnCard class="w-full max-w-md">
+    <ShadcnCardHeader class="text-center">
+      <ShadcnCardTitle class="text-2xl">{{ t("auth.resetPassword.title") }}</ShadcnCardTitle>
+      <ShadcnCardDescription>
         {{ t("auth.resetPassword.subtitle") }}
-      </CardDescription>
-    </CardHeader>
+      </ShadcnCardDescription>
+    </ShadcnCardHeader>
 
-    <CardContent>
+    <ShadcnCardContent>
       <div v-if="initializing" class="flex justify-center py-8">
         <Loader2 class="w-8 h-8 animate-spin text-primary" />
       </div>
@@ -129,9 +129,9 @@ async function handleSubmit() {
           {{ error || t("auth.resetPassword.errors.invalidToken") }}
         </p>
         <NuxtLinkLocale to="/auth/forgot-password">
-          <Button variant="outline" class="w-full">
+          <ShadcnButton variant="outline" class="w-full">
             {{ t("auth.resetPassword.requestNewLink") }}
-          </Button>
+          </ShadcnButton>
         </NuxtLinkLocale>
       </div>
 
@@ -143,16 +143,16 @@ async function handleSubmit() {
           {{ t("auth.resetPassword.successMessage") }}
         </p>
         <NuxtLinkLocale to="/auth/login">
-          <Button class="w-full">
+          <ShadcnButton class="w-full">
             {{ t("auth.resetPassword.goToLogin") }}
-          </Button>
+          </ShadcnButton>
         </NuxtLinkLocale>
       </div>
 
       <form v-else class="space-y-4" @submit.prevent="handleSubmit">
         <div class="space-y-2">
-          <Label for="password">{{ t("auth.resetPassword.password") }}</Label>
-          <Input
+          <ShadcnLabel for="password">{{ t("auth.resetPassword.password") }}</ShadcnLabel>
+          <ShadcnInput
             id="password"
             v-model="password"
             type="password"
@@ -166,8 +166,8 @@ async function handleSubmit() {
         </div>
 
         <div class="space-y-2">
-          <Label for="confirm-password">{{ t("auth.resetPassword.confirmPassword") }}</Label>
-          <Input
+          <ShadcnLabel for="confirm-password">{{ t("auth.resetPassword.confirmPassword") }}</ShadcnLabel>
+          <ShadcnInput
             id="confirm-password"
             v-model="confirmPassword"
             type="password"
@@ -184,15 +184,15 @@ async function handleSubmit() {
           {{ error }}
         </p>
 
-        <Button
+        <ShadcnButton
           type="submit"
           class="w-full"
           :disabled="loading || !passwordValid || !passwordsMatch"
         >
           <Loader2 v-if="loading" class="w-4 h-4 mr-2 animate-spin" />
           {{ t("auth.resetPassword.submit") }}
-        </Button>
+        </ShadcnButton>
       </form>
-    </CardContent>
-  </Card>
+    </ShadcnCardContent>
+  </ShadcnCard>
 </template>

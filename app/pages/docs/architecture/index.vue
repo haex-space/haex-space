@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Layers, Server, Database, Shield, RefreshCw, Puzzle, Monitor, Globe, ChevronRight } from 'lucide-vue-next'
+import { Layers, Server, Database, Shield, RefreshCw, Puzzle, Monitor, Globe, ChevronRight } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -107,11 +107,11 @@ const overviewDiagram = `graph TD
         {{ t('docs.architecture.sections.overview.intro') }}
       </p>
 
-      <Card class="mb-6 overflow-hidden">
-        <CardContent class="pt-6">
+      <ShadcnCard class="mb-6 overflow-hidden">
+        <ShadcnCardContent class="pt-6">
           <MermaidDiagram :diagram="overviewDiagram" />
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <p class="text-muted-foreground leading-relaxed">
         {{ t('docs.architecture.sections.overview.description') }}
@@ -125,22 +125,22 @@ const overviewDiagram = `graph TD
       </p>
 
       <div class="grid md:grid-cols-2 gap-4">
-        <Card v-for="tech in techStack" :key="tech.title">
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base flex items-center gap-2">
+        <ShadcnCard v-for="tech in techStack" :key="tech.title">
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base flex items-center gap-2">
               <component :is="tech.icon" class="w-4 h-4 text-primary" />
               {{ tech.title }}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <ul class="text-sm text-muted-foreground space-y-1">
               <li v-for="item in tech.items" :key="item" class="flex items-center gap-2">
                 <span class="w-1.5 h-1.5 rounded-full bg-primary/50" />
                 {{ item }}
               </li>
             </ul>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -150,8 +150,8 @@ const overviewDiagram = `graph TD
         {{ t('docs.architecture.sections.repositories.intro') }}
       </p>
 
-      <Card>
-        <CardContent class="pt-6">
+      <ShadcnCard>
+        <ShadcnCardContent class="pt-6">
           <div class="space-y-4">
             <div v-for="repo in repositories" :key="repo.name" class="flex items-start gap-4 pb-4 border-b last:border-0 last:pb-0">
               <div class="flex-1">
@@ -165,11 +165,11 @@ const overviewDiagram = `graph TD
                 </a>
                 <p class="text-sm text-muted-foreground mt-1">{{ repo.description }}</p>
               </div>
-              <Badge variant="secondary" class="shrink-0">{{ repo.stack }}</Badge>
+              <ShadcnBadge variant="secondary" class="shrink-0">{{ repo.stack }}</ShadcnBadge>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
     </DocsSection>
 
     <!-- Data Flow -->
@@ -198,14 +198,14 @@ const overviewDiagram = `graph TD
       </p>
 
       <div class="space-y-4">
-        <Card v-for="card in securityCards" :key="card.title">
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ card.title }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <ShadcnCard v-for="card in securityCards" :key="card.title">
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ card.title }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ card.description }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -216,14 +216,14 @@ const overviewDiagram = `graph TD
       </p>
 
       <div class="grid md:grid-cols-2 gap-4 mb-6">
-        <Card v-for="service in services" :key="service.title">
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ service.title }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <ShadcnCard v-for="service in services" :key="service.title">
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ service.title }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ service.description }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
 
       <DocsAlert type="info" :title="t('docs.architecture.sections.services.noAccount.title')">

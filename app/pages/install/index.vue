@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ExternalLink, FlaskConical } from 'lucide-vue-next'
+import { ExternalLink, FlaskConical } from '@lucide/vue'
 import type { DownloadItem } from '~/components/DownloadLinks.vue'
 
 const { t } = useI18n()
@@ -151,9 +151,9 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
   <div>
     <!-- Hero -->
     <section class="container mx-auto px-4 py-16 text-center">
-      <Badge variant="secondary" class="mb-4">
+      <ShadcnBadge variant="secondary" class="mb-4">
         {{ t('download.badge') }}
-      </Badge>
+      </ShadcnBadge>
       <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">
         {{ t('download.title') }}
       </h1>
@@ -163,14 +163,14 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
 
       <!-- Release channel -->
       <div class="flex justify-center gap-2 mb-4">
-        <Button
+        <ShadcnButton
           :variant="activeTab === 'stable' ? 'default' : 'outline'"
           size="sm"
           @click="activeTab = 'stable'"
         >
           {{ t('download.stable') }}
-        </Button>
-        <Button
+        </ShadcnButton>
+        <ShadcnButton
           :variant="activeTab === 'nightly' ? 'default' : 'outline'"
           size="sm"
           :disabled="!nightlyRelease"
@@ -178,7 +178,7 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
         >
           <FlaskConical class="w-4 h-4 mr-1" />
           {{ t('download.nightly') }}
-        </Button>
+        </ShadcnButton>
       </div>
 
       <p class="text-sm text-muted-foreground">
@@ -200,10 +200,10 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
       </p>
 
       <div v-if="activeTab === 'nightly'" class="mt-4 max-w-xl mx-auto">
-        <div class="flex items-start gap-3 p-4 rounded-lg border border-yellow-500/50 bg-yellow-500/10 text-left">
-          <FlaskConical class="h-5 w-5 text-yellow-500 shrink-0 mt-0.5" />
+        <div class="flex items-start gap-3 p-4 rounded-lg border border-warning/50 bg-warning/10 text-left">
+          <FlaskConical class="h-5 w-5 text-warning shrink-0 mt-0.5" />
           <div>
-            <p class="font-medium text-yellow-600 dark:text-yellow-400">{{ t('download.nightlyWarning.title') }}</p>
+            <p class="font-medium text-warning">{{ t('download.nightlyWarning.title') }}</p>
             <p class="text-sm text-muted-foreground mt-1">{{ t('download.nightlyWarning.description') }}</p>
           </div>
         </div>
@@ -212,35 +212,35 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
 
     <!-- Platforms -->
     <section class="container mx-auto px-4 pb-16">
-      <Tabs v-model="platformTab" class="max-w-4xl mx-auto">
-        <TabsList class="grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
-          <TabsTrigger value="macos">
+      <ShadcnTabs v-model="platformTab" class="max-w-4xl mx-auto">
+        <ShadcnTabsList class="grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
+          <ShadcnTabsTrigger value="macos">
             <Icon name="mdi:apple" class="w-4 h-4 mr-2" />
             macOS
-          </TabsTrigger>
-          <TabsTrigger value="linux">
+          </ShadcnTabsTrigger>
+          <ShadcnTabsTrigger value="linux">
             <Icon name="mdi:linux" class="w-4 h-4 mr-2" />
             Linux
-          </TabsTrigger>
-          <TabsTrigger value="windows">
+          </ShadcnTabsTrigger>
+          <ShadcnTabsTrigger value="windows">
             <Icon name="mdi:microsoft-windows" class="w-4 h-4 mr-2" />
             Windows
-          </TabsTrigger>
-          <TabsTrigger value="mobile">
+          </ShadcnTabsTrigger>
+          <ShadcnTabsTrigger value="mobile">
             <Icon name="mdi:cellphone" class="w-4 h-4 mr-2" />
             {{ t('download.mobile') }}
-          </TabsTrigger>
-        </TabsList>
+          </ShadcnTabsTrigger>
+        </ShadcnTabsList>
 
         <!-- macOS -->
-        <TabsContent value="macos" class="space-y-6">
-          <Card>
-            <CardHeader>
-              <Badge variant="default" class="w-fit mb-2">{{ t('download.recommended') }}</Badge>
-              <CardTitle>{{ t('download.macos.brew.title') }}</CardTitle>
-              <CardDescription>{{ t('download.macos.brew.description') }}</CardDescription>
-            </CardHeader>
-            <CardContent class="space-y-4">
+        <ShadcnTabsContent value="macos" class="space-y-6">
+          <ShadcnCard>
+            <ShadcnCardHeader>
+              <ShadcnBadge variant="default" class="w-fit mb-2">{{ t('download.recommended') }}</ShadcnBadge>
+              <ShadcnCardTitle>{{ t('download.macos.brew.title') }}</ShadcnCardTitle>
+              <ShadcnCardDescription>{{ t('download.macos.brew.description') }}</ShadcnCardDescription>
+            </ShadcnCardHeader>
+            <ShadcnCardContent class="space-y-4">
               <DocsCodeBlock language="bash" :code="brewCmd" />
               <p class="text-sm text-muted-foreground">
                 {{ t('download.updateNote') }}
@@ -250,21 +250,21 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
                 <p class="text-sm font-medium">{{ t('download.direct.title') }} · {{ versionLabel }}</p>
                 <DownloadLinks :items="macosDownloads" :pending="currentPending" :has-release="!!currentRelease" />
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+            </ShadcnCardContent>
+          </ShadcnCard>
+        </ShadcnTabsContent>
 
         <!-- Linux -->
-        <TabsContent value="linux" class="space-y-6">
-          <Card v-for="method in linuxMethods" :key="method.key">
-            <CardHeader>
-              <Badge v-if="method.key === 'apt'" variant="default" class="w-fit mb-2">
+        <ShadcnTabsContent value="linux" class="space-y-6">
+          <ShadcnCard v-for="method in linuxMethods" :key="method.key">
+            <ShadcnCardHeader>
+              <ShadcnBadge v-if="method.key === 'apt'" variant="default" class="w-fit mb-2">
                 {{ t('download.recommended') }}
-              </Badge>
-              <CardTitle>{{ t(`${method.i18nBase}.title`) }}</CardTitle>
-              <CardDescription>{{ t(`${method.i18nBase}.description`) }}</CardDescription>
-            </CardHeader>
-            <CardContent class="space-y-4">
+              </ShadcnBadge>
+              <ShadcnCardTitle>{{ t(`${method.i18nBase}.title`) }}</ShadcnCardTitle>
+              <ShadcnCardDescription>{{ t(`${method.i18nBase}.description`) }}</ShadcnCardDescription>
+            </ShadcnCardHeader>
+            <ShadcnCardContent class="space-y-4">
               <DocsCodeBlock language="bash" :code="method.snippet" />
               <p class="text-sm text-muted-foreground">
                 {{ t(`${method.i18nBase}.updateNote`) }}
@@ -278,76 +278,76 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
                   :has-release="!!currentRelease"
                 />
               </div>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>AppImage</CardTitle>
-              <CardDescription>{{ t('download.linux.appimageHint') }}</CardDescription>
-            </CardHeader>
-            <CardContent class="space-y-4">
+          <ShadcnCard>
+            <ShadcnCardHeader>
+              <ShadcnCardTitle>AppImage</ShadcnCardTitle>
+              <ShadcnCardDescription>{{ t('download.linux.appimageHint') }}</ShadcnCardDescription>
+            </ShadcnCardHeader>
+            <ShadcnCardContent class="space-y-4">
               <DocsCodeBlock language="bash" :code="appimageCmd" />
               <div class="pt-4 border-t border-border space-y-2">
                 <p class="text-sm font-medium">{{ t('download.direct.title') }} · {{ versionLabel }}</p>
                 <DownloadLinks :items="linuxAppImage" :pending="currentPending" :has-release="!!currentRelease" />
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+            </ShadcnCardContent>
+          </ShadcnCard>
+        </ShadcnTabsContent>
 
         <!-- Windows -->
-        <TabsContent value="windows" class="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Windows</CardTitle>
-              <CardDescription>{{ t('download.windows.direct') }} · {{ versionLabel }}</CardDescription>
-            </CardHeader>
-            <CardContent>
+        <ShadcnTabsContent value="windows" class="space-y-6">
+          <ShadcnCard>
+            <ShadcnCardHeader>
+              <ShadcnCardTitle>Windows</ShadcnCardTitle>
+              <ShadcnCardDescription>{{ t('download.windows.direct') }} · {{ versionLabel }}</ShadcnCardDescription>
+            </ShadcnCardHeader>
+            <ShadcnCardContent>
               <DownloadLinks :items="windowsDownloads" :pending="currentPending" :has-release="!!currentRelease" />
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>winget</CardTitle>
-              <CardDescription>{{ t('download.windows.winget') }}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Badge variant="secondary">{{ t('download.comingSoon') }}</Badge>
-            </CardContent>
-          </Card>
-        </TabsContent>
+          <ShadcnCard>
+            <ShadcnCardHeader>
+              <ShadcnCardTitle>winget</ShadcnCardTitle>
+              <ShadcnCardDescription>{{ t('download.windows.winget') }}</ShadcnCardDescription>
+            </ShadcnCardHeader>
+            <ShadcnCardContent>
+              <ShadcnBadge variant="secondary">{{ t('download.comingSoon') }}</ShadcnBadge>
+            </ShadcnCardContent>
+          </ShadcnCard>
+        </ShadcnTabsContent>
 
         <!-- Mobile -->
-        <TabsContent value="mobile" class="space-y-6">
-          <Card>
-            <CardHeader>
+        <ShadcnTabsContent value="mobile" class="space-y-6">
+          <ShadcnCard>
+            <ShadcnCardHeader>
               <div class="flex items-center gap-2">
                 <Icon name="mdi:android" class="w-5 h-5" />
-                <CardTitle>Android</CardTitle>
+                <ShadcnCardTitle>Android</ShadcnCardTitle>
               </div>
-              <CardDescription>{{ t('download.mobileInfo.android') }} · {{ versionLabel }}</CardDescription>
-            </CardHeader>
-            <CardContent>
+              <ShadcnCardDescription>{{ t('download.mobileInfo.android') }} · {{ versionLabel }}</ShadcnCardDescription>
+            </ShadcnCardHeader>
+            <ShadcnCardContent>
               <DownloadLinks :items="androidDownloads" :pending="currentPending" :has-release="!!currentRelease" />
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
 
-          <Card>
-            <CardHeader>
+          <ShadcnCard>
+            <ShadcnCardHeader>
               <div class="flex items-center gap-2">
                 <Icon name="mdi:apple-ios" class="w-5 h-5" />
-                <CardTitle>iOS</CardTitle>
+                <ShadcnCardTitle>iOS</ShadcnCardTitle>
               </div>
-              <CardDescription>{{ t('download.mobileInfo.ios') }}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Badge variant="secondary">{{ t('download.comingSoon') }}</Badge>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+              <ShadcnCardDescription>{{ t('download.mobileInfo.ios') }}</ShadcnCardDescription>
+            </ShadcnCardHeader>
+            <ShadcnCardContent>
+              <ShadcnBadge variant="secondary">{{ t('download.comingSoon') }}</ShadcnBadge>
+            </ShadcnCardContent>
+          </ShadcnCard>
+        </ShadcnTabsContent>
+      </ShadcnTabs>
     </section>
 
     <!-- System Requirements -->
@@ -356,8 +356,8 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
         {{ t('download.requirements.title') }}
       </h2>
       <div class="max-w-2xl mx-auto">
-        <Card>
-          <CardContent class="pt-6">
+        <ShadcnCard>
+          <ShadcnCardContent class="pt-6">
             <div class="space-y-4">
               <div class="flex justify-between py-2 border-b border-border">
                 <span class="font-medium">{{ t('download.requirements.desktop') }}</span>
@@ -380,8 +380,8 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
                 <span class="text-muted-foreground text-sm">x64, ARM64</span>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </section>
   </div>

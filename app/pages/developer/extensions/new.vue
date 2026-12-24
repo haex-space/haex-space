@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Loader2, FileArchive, CheckCircle2, AlertCircle } from 'lucide-vue-next'
+import { ArrowLeft, Loader2, FileArchive, CheckCircle2, AlertCircle } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 import { useExtensionUpload } from '~/composables/useExtensionUpload'
 
@@ -107,8 +107,8 @@ async function handleSubmit() {
       </div>
 
       <!-- Upload Area -->
-      <Card>
-        <CardContent class="pt-6">
+      <ShadcnCard>
+        <ShadcnCardContent class="pt-6">
           <div v-if="!manifest" class="space-y-4">
             <DeveloperBundleDropzone :invalid="!!parseError" @select="processFile" />
 
@@ -131,9 +131,9 @@ async function handleSubmit() {
                   {{ formatBytes(file?.size ?? 0, 1) }}
                 </p>
               </div>
-              <Button variant="ghost" size="sm" @click="clearFile">
+              <ShadcnButton variant="ghost" size="sm" @click="clearFile">
                 {{ t('common.remove') }}
-              </Button>
+              </ShadcnButton>
             </div>
 
             <!-- Extension Details -->
@@ -167,9 +167,9 @@ async function handleSubmit() {
                 <div v-if="manifest.permissions?.http?.length" class="py-2">
                   <span class="text-muted-foreground block mb-1">{{ t('developer.extensions.new.upload.permissions') }}</span>
                   <div class="flex flex-wrap gap-1">
-                    <Badge v-for="perm in manifest.permissions.http" :key="perm.target" variant="secondary">
+                    <ShadcnBadge v-for="perm in manifest.permissions.http" :key="perm.target" variant="secondary">
                       {{ perm.target }}
-                    </Badge>
+                    </ShadcnBadge>
                   </div>
                 </div>
               </div>
@@ -183,17 +183,17 @@ async function handleSubmit() {
 
             <!-- Submit -->
             <div class="flex gap-4 pt-4">
-              <Button @click="handleSubmit" :disabled="creating || !isValidExtension">
+              <ShadcnButton @click="handleSubmit" :disabled="creating || !isValidExtension">
                 <Loader2 v-if="creating" class="h-4 w-4 mr-2 animate-spin" />
                 {{ creating ? t('developer.extensions.new.creating') : t('developer.extensions.new.submit') }}
-              </Button>
-              <Button variant="outline" @click="clearFile">
+              </ShadcnButton>
+              <ShadcnButton variant="outline" @click="clearFile">
                 {{ t('common.cancel') }}
-              </Button>
+              </ShadcnButton>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
     </div>
   </div>
 </template>

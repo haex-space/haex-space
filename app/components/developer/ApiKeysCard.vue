@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, AlertCircle, Key, Trash2, Copy, Plus, Check } from 'lucide-vue-next'
+import { Loader2, AlertCircle, Key, Trash2, Copy, Plus, Check } from '@lucide/vue'
 import { useClipboard } from '@vueuse/core'
 import { useMarketplaceStore, type ApiKey } from '~/stores/marketplace'
 
@@ -99,25 +99,25 @@ function formatDate(dateString: string) {
 </script>
 
 <template>
-  <Card>
-    <CardHeader>
+  <ShadcnCard>
+    <ShadcnCardHeader>
       <div class="flex items-center justify-between">
         <div>
-          <CardTitle class="flex items-center gap-2">
+          <ShadcnCardTitle class="flex items-center gap-2">
             <Key class="h-5 w-5" />
             {{ t('developer.settings.apiKeys.title') }}
-          </CardTitle>
-          <CardDescription>
+          </ShadcnCardTitle>
+          <ShadcnCardDescription>
             {{ t('developer.settings.apiKeys.description') }}
-          </CardDescription>
+          </ShadcnCardDescription>
         </div>
-        <Button size="sm" @click="showCreateDialog = true">
+        <ShadcnButton size="sm" @click="showCreateDialog = true">
           <Plus class="h-4 w-4 mr-2" />
           {{ t('developer.settings.apiKeys.create') }}
-        </Button>
+        </ShadcnButton>
       </div>
-    </CardHeader>
-    <CardContent>
+    </ShadcnCardHeader>
+    <ShadcnCardContent>
       <div v-if="loading" class="flex items-center justify-center py-8">
         <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
@@ -143,9 +143,9 @@ function formatDate(dateString: string) {
           <div class="space-y-1">
             <div class="flex items-center gap-2">
               <span class="font-medium">{{ key.name }}</span>
-              <Badge v-if="key.expired" variant="destructive">
+              <ShadcnBadge v-if="key.expired" variant="destructive">
                 {{ t('developer.settings.apiKeys.expired') }}
-              </Badge>
+              </ShadcnBadge>
             </div>
             <div class="text-sm text-muted-foreground space-x-4">
               <span>{{ key.keyPrefix }}...</span>
@@ -155,82 +155,82 @@ function formatDate(dateString: string) {
               </span>
             </div>
           </div>
-          <Button
+          <ShadcnButton
             variant="ghost"
             size="icon"
             :aria-label="`${t('developer.settings.apiKeys.deleteTitle')}: ${key.name}`"
             @click="confirmDeleteKey(key)"
           >
             <Trash2 class="h-4 w-4 text-destructive" />
-          </Button>
+          </ShadcnButton>
         </div>
       </div>
-    </CardContent>
-  </Card>
+    </ShadcnCardContent>
+  </ShadcnCard>
 
-  <Dialog v-model:open="showDeleteDialog">
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>{{ t('developer.settings.apiKeys.deleteTitle') }}</DialogTitle>
-        <DialogDescription>
+  <ShadcnDialog v-model:open="showDeleteDialog">
+    <ShadcnDialogContent>
+      <ShadcnDialogHeader>
+        <ShadcnDialogTitle>{{ t('developer.settings.apiKeys.deleteTitle') }}</ShadcnDialogTitle>
+        <ShadcnDialogDescription>
           {{ t('developer.settings.apiKeys.deleteDescription', { name: keyToDelete?.name }) }}
-        </DialogDescription>
-      </DialogHeader>
+        </ShadcnDialogDescription>
+      </ShadcnDialogHeader>
       <div v-if="actionError" class="flex items-center gap-2 text-sm text-destructive">
         <AlertCircle class="h-4 w-4 shrink-0" />
         {{ actionError }}
       </div>
-      <DialogFooter>
-        <Button type="button" variant="outline" :disabled="deleting" @click="showDeleteDialog = false">
+      <ShadcnDialogFooter>
+        <ShadcnButton type="button" variant="outline" :disabled="deleting" @click="showDeleteDialog = false">
           {{ t('developer.settings.apiKeys.cancel') }}
-        </Button>
-        <Button type="button" variant="destructive" :disabled="deleting" @click="handleDeleteKey">
+        </ShadcnButton>
+        <ShadcnButton type="button" variant="destructive" :disabled="deleting" @click="handleDeleteKey">
           <Loader2 v-if="deleting" class="h-4 w-4 mr-2 animate-spin" />
           {{ t('developer.settings.apiKeys.deleteConfirm') }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+        </ShadcnButton>
+      </ShadcnDialogFooter>
+    </ShadcnDialogContent>
+  </ShadcnDialog>
 
-  <Dialog v-model:open="showCreateDialog">
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>{{ t('developer.settings.apiKeys.createTitle') }}</DialogTitle>
-        <DialogDescription>
+  <ShadcnDialog v-model:open="showCreateDialog">
+    <ShadcnDialogContent>
+      <ShadcnDialogHeader>
+        <ShadcnDialogTitle>{{ t('developer.settings.apiKeys.createTitle') }}</ShadcnDialogTitle>
+        <ShadcnDialogDescription>
           {{ t('developer.settings.apiKeys.createDescription') }}
-        </DialogDescription>
-      </DialogHeader>
+        </ShadcnDialogDescription>
+      </ShadcnDialogHeader>
 
       <div v-if="createdKey" class="space-y-4">
         <div class="p-4 rounded-lg bg-muted">
           <p class="text-sm font-medium mb-2">{{ t('developer.settings.apiKeys.yourKey') }}</p>
           <div class="flex items-center gap-2">
             <code class="flex-1 text-sm bg-background p-2 rounded border break-all">{{ createdKey }}</code>
-            <Button
+            <ShadcnButton
               size="icon"
               variant="outline"
               :aria-label="t('developer.settings.apiKeys.copy')"
               @click="copy(createdKey)"
             >
-              <Check v-if="copied" class="h-4 w-4 text-green-500" />
+              <Check v-if="copied" class="h-4 w-4 text-success" />
               <Copy v-else class="h-4 w-4" />
-            </Button>
+            </ShadcnButton>
           </div>
           <p class="text-sm text-destructive mt-2">
             {{ t('developer.settings.apiKeys.keyWarning') }}
           </p>
         </div>
-        <DialogFooter>
-          <Button @click="showCreateDialog = false">
+        <ShadcnDialogFooter>
+          <ShadcnButton @click="showCreateDialog = false">
             {{ t('developer.settings.apiKeys.done') }}
-          </Button>
-        </DialogFooter>
+          </ShadcnButton>
+        </ShadcnDialogFooter>
       </div>
 
       <form v-else class="space-y-4" @submit.prevent="handleCreateKey">
         <div class="space-y-2">
-          <Label for="keyName">{{ t('developer.settings.apiKeys.name') }}</Label>
-          <Input
+          <ShadcnLabel for="keyName">{{ t('developer.settings.apiKeys.name') }}</ShadcnLabel>
+          <ShadcnInput
             id="keyName"
             v-model="newKeyName"
             :placeholder="t('developer.settings.apiKeys.namePlaceholder')"
@@ -238,33 +238,33 @@ function formatDate(dateString: string) {
           />
         </div>
         <div class="space-y-2">
-          <Label for="keyExpiry">{{ t('developer.settings.apiKeys.expiry') }}</Label>
-          <Select v-model="newKeyExpiry">
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem :value="30">30 {{ t('developer.settings.apiKeys.days') }}</SelectItem>
-              <SelectItem :value="90">90 {{ t('developer.settings.apiKeys.days') }}</SelectItem>
-              <SelectItem :value="180">180 {{ t('developer.settings.apiKeys.days') }}</SelectItem>
-              <SelectItem :value="365">365 {{ t('developer.settings.apiKeys.days') }}</SelectItem>
-            </SelectContent>
-          </Select>
+          <ShadcnLabel for="keyExpiry">{{ t('developer.settings.apiKeys.expiry') }}</ShadcnLabel>
+          <ShadcnSelect v-model="newKeyExpiry">
+            <ShadcnSelectTrigger>
+              <ShadcnSelectValue />
+            </ShadcnSelectTrigger>
+            <ShadcnSelectContent>
+              <ShadcnSelectItem :value="30">30 {{ t('developer.settings.apiKeys.days') }}</ShadcnSelectItem>
+              <ShadcnSelectItem :value="90">90 {{ t('developer.settings.apiKeys.days') }}</ShadcnSelectItem>
+              <ShadcnSelectItem :value="180">180 {{ t('developer.settings.apiKeys.days') }}</ShadcnSelectItem>
+              <ShadcnSelectItem :value="365">365 {{ t('developer.settings.apiKeys.days') }}</ShadcnSelectItem>
+            </ShadcnSelectContent>
+          </ShadcnSelect>
         </div>
         <div v-if="actionError" class="flex items-center gap-2 text-sm text-destructive">
           <AlertCircle class="h-4 w-4 shrink-0" />
           {{ actionError }}
         </div>
-        <DialogFooter>
-          <Button type="button" variant="outline" @click="showCreateDialog = false">
+        <ShadcnDialogFooter>
+          <ShadcnButton type="button" variant="outline" @click="showCreateDialog = false">
             {{ t('developer.settings.apiKeys.cancel') }}
-          </Button>
-          <Button type="submit" :disabled="creating || !newKeyName.trim()">
+          </ShadcnButton>
+          <ShadcnButton type="submit" :disabled="creating || !newKeyName.trim()">
             <Loader2 v-if="creating" class="h-4 w-4 mr-2 animate-spin" />
             {{ t('developer.settings.apiKeys.createButton') }}
-          </Button>
-        </DialogFooter>
+          </ShadcnButton>
+        </ShadcnDialogFooter>
       </form>
-    </DialogContent>
-  </Dialog>
+    </ShadcnDialogContent>
+  </ShadcnDialog>
 </template>

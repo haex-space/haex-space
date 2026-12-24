@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { HardDrive, Code, Save, Trash2, List } from 'lucide-vue-next'
+import { HardDrive, Code, Save, Trash2, List } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'

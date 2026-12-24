@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import { composite, contrastRatio, cssColors, oklchToHex, readTokens, tokenNames } from "../app/lib/diagrams/palette.ts";
 
-const stylesheet = fs.readFileSync(new URL("../app/assets/css/tailwind.css", import.meta.url), "utf8");
+const stylesheet = fs.readFileSync(new URL("../node_modules/@haex-space/ui/assets/css/theme.css", import.meta.url), "utf8");
 
 test("oklch converts to the hex values of the site's palette", () => {
   assert.equal(oklchToHex("oklch(1 0 0)"), "#ffffff");
@@ -35,8 +35,8 @@ test("the real stylesheet gives every colour of the scene in both themes", () =>
     assert.deepEqual(Object.keys(theme).sort(), Object.keys(tokenNames).sort());
     for (const value of Object.values(theme)) assert.match(value, /^#[0-9a-f]{6}$/);
   }
-  assert.equal(light.background, "#ffffff");
-  assert.equal(dark.background, "#040d12");
+  assert.equal(light.background, "#ebf1f6");
+  assert.equal(dark.background, "#0f181f");
 });
 
 test("the page colours are the site's variables", () => {

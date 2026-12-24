@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Languages, Moon, Sun, Monitor, Check, LogOut, User, ChevronDown, Store } from 'lucide-vue-next'
+import { Languages, Moon, Sun, Monitor, Check, LogOut, User, ChevronDown, Store } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 const { t, locale, locales, setLocale } = useI18n()
@@ -50,26 +50,26 @@ async function handleMarketplaceLogout() {
             <img src="/logo.png" alt="haex.space" class="h-8 w-auto" />
           </NuxtLinkLocale>
           <div class="hidden md:flex items-center gap-6">
-            <DropdownMenu>
-              <DropdownMenuTrigger class="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors">
+            <ShadcnDropdownMenu>
+              <ShadcnDropdownMenuTrigger class="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors">
                 {{ t('common.download') }}
                 <ChevronDown class="h-3 w-3" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuItem as-child>
+              </ShadcnDropdownMenuTrigger>
+              <ShadcnDropdownMenuContent align="start">
+                <ShadcnDropdownMenuItem as-child>
                   <NuxtLinkLocale to="/install" class="flex flex-col items-start cursor-pointer">
                     <span class="font-medium">{{ t('common.downloadVault') }}</span>
                     <span class="text-xs text-muted-foreground">{{ t('common.downloadVaultDesc') }}</span>
                   </NuxtLinkLocale>
-                </DropdownMenuItem>
-                <DropdownMenuItem as-child>
+                </ShadcnDropdownMenuItem>
+                <ShadcnDropdownMenuItem as-child>
                   <NuxtLinkLocale to="/download/haex-pass" class="flex flex-col items-start cursor-pointer">
                     <span class="font-medium">{{ t('common.downloadPass') }}</span>
                     <span class="text-xs text-muted-foreground">{{ t('common.downloadPassDesc') }}</span>
                   </NuxtLinkLocale>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </ShadcnDropdownMenuItem>
+              </ShadcnDropdownMenuContent>
+            </ShadcnDropdownMenu>
             <NuxtLinkLocale
               to="/marketplace"
               class="text-muted-foreground hover:text-foreground transition-colors"
@@ -88,17 +88,17 @@ async function handleMarketplaceLogout() {
         </div>
         <div class="flex items-center gap-2">
           <!-- Language Switcher -->
-          <DropdownMenu>
-            <DropdownMenuTrigger as-child>
-              <Button variant="ghost" size="icon">
+          <ShadcnDropdownMenu>
+            <ShadcnDropdownMenuTrigger as-child>
+              <ShadcnButton variant="ghost" size="icon">
                 <Languages class="h-4 w-4" />
                 <span class="sr-only">{{ t('common.language') }}</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{{ t('common.language') }}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
+              </ShadcnButton>
+            </ShadcnDropdownMenuTrigger>
+            <ShadcnDropdownMenuContent align="end">
+              <ShadcnDropdownMenuLabel>{{ t('common.language') }}</ShadcnDropdownMenuLabel>
+              <ShadcnDropdownMenuSeparator />
+              <ShadcnDropdownMenuItem
                 v-for="loc in availableLocales"
                 :key="loc.code"
                 class="flex items-center justify-between"
@@ -106,75 +106,75 @@ async function handleMarketplaceLogout() {
               >
                 {{ loc.name }}
                 <Check v-if="locale === loc.code" class="h-4 w-4 ml-2" />
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </ShadcnDropdownMenuItem>
+            </ShadcnDropdownMenuContent>
+          </ShadcnDropdownMenu>
 
           <!-- Theme Switcher -->
-          <DropdownMenu>
-            <DropdownMenuTrigger as-child>
-              <Button variant="ghost" size="icon">
+          <ShadcnDropdownMenu>
+            <ShadcnDropdownMenuTrigger as-child>
+              <ShadcnButton variant="ghost" size="icon">
                 <component :is="themeIcon" class="h-4 w-4" />
                 <span class="sr-only">{{ t('common.theme') }}</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{{ t('common.theme') }}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem class="flex items-center justify-between" @click="setTheme('light')">
+              </ShadcnButton>
+            </ShadcnDropdownMenuTrigger>
+            <ShadcnDropdownMenuContent align="end">
+              <ShadcnDropdownMenuLabel>{{ t('common.theme') }}</ShadcnDropdownMenuLabel>
+              <ShadcnDropdownMenuSeparator />
+              <ShadcnDropdownMenuItem class="flex items-center justify-between" @click="setTheme('light')">
                 <span class="flex items-center gap-2">
                   <Sun class="h-4 w-4" />
                   {{ t('common.themeLight') }}
                 </span>
                 <Check v-if="colorMode.preference === 'light'" class="h-4 w-4 ml-2" />
-              </DropdownMenuItem>
-              <DropdownMenuItem class="flex items-center justify-between" @click="setTheme('dark')">
+              </ShadcnDropdownMenuItem>
+              <ShadcnDropdownMenuItem class="flex items-center justify-between" @click="setTheme('dark')">
                 <span class="flex items-center gap-2">
                   <Moon class="h-4 w-4" />
                   {{ t('common.themeDark') }}
                 </span>
                 <Check v-if="colorMode.preference === 'dark'" class="h-4 w-4 ml-2" />
-              </DropdownMenuItem>
-              <DropdownMenuItem class="flex items-center justify-between" @click="setTheme('system')">
+              </ShadcnDropdownMenuItem>
+              <ShadcnDropdownMenuItem class="flex items-center justify-between" @click="setTheme('system')">
                 <span class="flex items-center gap-2">
                   <Monitor class="h-4 w-4" />
                   {{ t('common.themeSystem') }}
                 </span>
                 <Check v-if="colorMode.preference === 'system'" class="h-4 w-4 ml-2" />
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </ShadcnDropdownMenuItem>
+            </ShadcnDropdownMenuContent>
+          </ShadcnDropdownMenu>
 
           <!-- Header Actions Slot (default: marketplace login/logout) -->
           <slot name="header-actions">
             <template v-if="marketplaceStore.isAuthenticated">
-              <DropdownMenu>
-                <DropdownMenuTrigger as-child>
-                  <Button variant="ghost" size="icon">
+              <ShadcnDropdownMenu>
+                <ShadcnDropdownMenuTrigger as-child>
+                  <ShadcnButton variant="ghost" size="icon">
                     <Store class="h-4 w-4" />
                     <span class="sr-only">{{ t('common.account') }}</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>{{ marketplaceStore.user?.email }}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem as-child>
+                  </ShadcnButton>
+                </ShadcnDropdownMenuTrigger>
+                <ShadcnDropdownMenuContent align="end">
+                  <ShadcnDropdownMenuLabel>{{ marketplaceStore.user?.email }}</ShadcnDropdownMenuLabel>
+                  <ShadcnDropdownMenuSeparator />
+                  <ShadcnDropdownMenuItem as-child>
                     <NuxtLinkLocale to="/developer" class="flex items-center gap-2 cursor-pointer">
                       <User class="h-4 w-4" />
                       {{ t('common.developerDashboard') }}
                     </NuxtLinkLocale>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem class="flex items-center gap-2 cursor-pointer text-destructive" @click="handleMarketplaceLogout">
+                  </ShadcnDropdownMenuItem>
+                  <ShadcnDropdownMenuSeparator />
+                  <ShadcnDropdownMenuItem class="flex items-center gap-2 cursor-pointer text-destructive" @click="handleMarketplaceLogout">
                     <LogOut class="h-4 w-4" />
                     {{ t('common.logout') }}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </ShadcnDropdownMenuItem>
+                </ShadcnDropdownMenuContent>
+              </ShadcnDropdownMenu>
             </template>
             <template v-else>
               <NuxtLinkLocale to="/auth/login">
-                <Button variant="outline">{{ t('common.login') }}</Button>
+                <ShadcnButton variant="outline">{{ t('common.login') }}</ShadcnButton>
               </NuxtLinkLocale>
             </template>
           </slot>

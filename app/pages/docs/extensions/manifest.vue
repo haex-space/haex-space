@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Code, FileJson, Key, Settings, Puzzle } from 'lucide-vue-next'
+import { Code, FileJson, Key, Settings, Puzzle } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -132,8 +132,8 @@ const optionalFields = computed(() => [
       <p class="text-muted-foreground mb-6">{{ t('docs.manifest.sections.requiredFields.intro') }}</p>
 
       <div class="space-y-4">
-        <Card v-for="field in requiredFields" :key="field.name">
-          <CardContent class="pt-6">
+        <ShadcnCard v-for="field in requiredFields" :key="field.name">
+          <ShadcnCardContent class="pt-6">
             <div class="flex items-start gap-4">
               <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                 <component :is="field.icon" class="w-5 h-5 text-primary" />
@@ -141,14 +141,14 @@ const optionalFields = computed(() => [
               <div class="flex-1">
                 <div class="flex items-center gap-2 mb-1">
                   <code class="text-sm font-semibold">{{ field.name }}</code>
-                  <Badge variant="secondary" class="text-xs">{{ field.type }}</Badge>
-                  <Badge variant="destructive" class="text-xs">{{ t('docs.manifest.required') }}</Badge>
+                  <ShadcnBadge variant="secondary" class="text-xs">{{ field.type }}</ShadcnBadge>
+                  <ShadcnBadge variant="destructive" class="text-xs">{{ t('docs.manifest.required') }}</ShadcnBadge>
                 </div>
                 <p class="text-sm text-muted-foreground">{{ field.description }}</p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 

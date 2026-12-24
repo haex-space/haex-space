@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Star, User } from 'lucide-vue-next'
+import { Star, User } from '@lucide/vue'
 import type { ExtensionReview } from '~/stores/marketplace'
 
 defineProps<{
@@ -39,7 +39,7 @@ function formatDate(dateString: string) {
                   class="h-4 w-4"
                   :class="[
                     i <= review.rating
-                      ? 'fill-yellow-400 text-yellow-400'
+                      ? 'fill-tertiary text-tertiary'
                       : 'text-muted-foreground/30'
                   ]"
                 />

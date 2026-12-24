@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Rocket, Key, Package, Upload, CheckCircle, FileArchive, Terminal } from 'lucide-vue-next'
+import { Rocket, Key, Package, Upload, CheckCircle, FileArchive, Terminal } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -107,8 +107,8 @@ const submitSteps = ['step1', 'step2', 'step3', 'step4']
       <p class="text-muted-foreground mb-6">{{ t('docs.publishing.sections.overview.intro') }}</p>
 
       <div class="grid md:grid-cols-2 gap-4">
-        <Card v-for="step in publishingSteps" :key="step.title">
-          <CardContent class="pt-6">
+        <ShadcnCard v-for="step in publishingSteps" :key="step.title">
+          <ShadcnCardContent class="pt-6">
             <div class="flex items-start gap-4">
               <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                 <component :is="step.icon" class="w-5 h-5 text-primary" />
@@ -118,8 +118,8 @@ const submitSteps = ['step1', 'step2', 'step3', 'step4']
                 <p class="text-sm text-muted-foreground">{{ step.description }}</p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -200,7 +200,7 @@ const submitSteps = ['step1', 'step2', 'step3', 'step4']
         <h4 class="font-semibold mb-2">{{ t('docs.publishing.sections.submitting.checklist.title') }}</h4>
         <ul class="text-sm space-y-2">
           <li v-for="item in checklistItems" :key="item" class="flex items-center gap-2">
-            <CheckCircle class="w-4 h-4 text-green-500" />
+            <CheckCircle class="w-4 h-4 text-success" />
             {{ t(`docs.publishing.sections.submitting.checklist.${item}`) }}
           </li>
         </ul>

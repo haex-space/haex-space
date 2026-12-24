@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Globe, Code, ExternalLink, FileJson, FileText, Image } from 'lucide-vue-next'
+import { Globe, Code, ExternalLink, FileJson, FileText, Image } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'

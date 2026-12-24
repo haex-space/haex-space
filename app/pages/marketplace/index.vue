@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Puzzle, Download, Star, Code, Loader2, Package, Tag } from 'lucide-vue-next'
+import { Puzzle, Download, Star, Code, Loader2, Package, Tag } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 const { t } = useI18n()
@@ -79,27 +79,27 @@ watch([activeCategory, activeTag], loadExtensions)
               :aria-current="activeCategory === category.slug ? 'true' : undefined"
               class="group"
             >
-              <Card class="transition-colors hover:border-primary/50" :class="{ 'border-primary': activeCategory === category.slug }">
-                <CardHeader class="pb-3">
-                  <CardTitle class="text-base">{{ category.name }}</CardTitle>
-                </CardHeader>
-              </Card>
+              <ShadcnCard class="transition-colors hover:border-primary/50" :class="{ 'border-primary': activeCategory === category.slug }">
+                <ShadcnCardHeader class="pb-3">
+                  <ShadcnCardTitle class="text-base">{{ category.name }}</ShadcnCardTitle>
+                </ShadcnCardHeader>
+              </ShadcnCard>
             </NuxtLinkLocale>
           </div>
         </section>
 
-        <Separator v-if="store.categories.length > 0" class="container mx-auto" />
+        <ShadcnSeparator v-if="store.categories.length > 0" class="container mx-auto" />
 
         <!-- Extensions -->
         <section class="container mx-auto px-4 py-12">
           <div class="flex flex-wrap items-center gap-3 mb-6">
             <h2 class="text-xl font-semibold">{{ t('marketplace.featured') }}</h2>
             <NuxtLinkLocale v-if="activeTag" to="/marketplace">
-              <Badge variant="secondary" class="gap-1">
+              <ShadcnBadge variant="secondary" class="gap-1">
                 <Tag class="w-3 h-3" />
                 {{ activeTag }}
                 <span aria-hidden="true">×</span>
-              </Badge>
+              </ShadcnBadge>
             </NuxtLinkLocale>
           </div>
 
@@ -117,8 +117,8 @@ watch([activeCategory, activeTag], loadExtensions)
               :to="`/marketplace/${ext.slug}`"
               class="group"
             >
-              <Card class="h-full transition-all hover:border-primary/50 hover:shadow-lg">
-                <CardHeader class="pb-4">
+              <ShadcnCard class="h-full transition-all hover:border-primary/50 hover:shadow-lg">
+                <ShadcnCardHeader class="pb-4">
                   <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mb-4">
                     <img
                       v-if="ext.iconUrl"
@@ -128,14 +128,14 @@ watch([activeCategory, activeTag], loadExtensions)
                     />
                     <Puzzle v-else class="w-8 h-8 text-primary" />
                   </div>
-                  <CardTitle class="text-lg group-hover:text-primary transition-colors">
+                  <ShadcnCardTitle class="text-lg group-hover:text-primary transition-colors">
                     {{ ext.name }}
-                  </CardTitle>
-                  <CardDescription class="line-clamp-2 min-h-10">
+                  </ShadcnCardTitle>
+                  <ShadcnCardDescription class="line-clamp-2 min-h-10">
                     {{ ext.shortDescription }}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent class="pt-0">
+                  </ShadcnCardDescription>
+                </ShadcnCardHeader>
+                <ShadcnCardContent class="pt-0">
                   <div class="flex flex-col gap-3 text-sm text-muted-foreground">
                     <span>{{ t('marketplace.by') }} {{ ext.publisher?.displayName || t('marketplace.publisherUnknown') }}</span>
                     <div class="grid grid-cols-3 gap-2">
@@ -158,8 +158,8 @@ watch([activeCategory, activeTag], loadExtensions)
                       </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </ShadcnCardContent>
+              </ShadcnCard>
             </NuxtLinkLocale>
           </div>
         </section>
@@ -174,12 +174,12 @@ watch([activeCategory, activeTag], loadExtensions)
           <p class="text-muted-foreground max-w-xl mx-auto mb-8">
             {{ t('marketplace.publishCta.description') }}
           </p>
-          <Button as-child size="lg" variant="secondary" class="gap-2">
+          <ShadcnButton as-child size="lg" variant="secondary" class="gap-2">
             <NuxtLinkLocale to="/developer">
               <Code class="w-5 h-5" />
               {{ t('marketplace.publishCta.button') }}
             </NuxtLinkLocale>
-          </Button>
+          </ShadcnButton>
         </div>
       </section>
   </div>
