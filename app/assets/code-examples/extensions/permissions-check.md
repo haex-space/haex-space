@@ -1,8 +1,9 @@
 ```typescript
-import { isPermissionDeniedError } from '@haex-space/vault-sdk'
+import { getTableName, isPermissionDeniedError } from '@haex-space/vault-sdk'
 
-// Check without triggering a prompt. The database check uses "read" | "write".
-const otherTable = client.getDependencyTableName(
+// Check without triggering a prompt. The database check uses "read" | "write"
+// and the plain table name; client.getDependencyTableName() returns a quoted one for SQL.
+const otherTable = getTableName(
   '<publicKey of the other extension>',
   'other-extension',
   'items',

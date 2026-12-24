@@ -27,7 +27,9 @@
       "sdkWeb": "Web API",
       "sdkExternalBridge": "External Bridge",
       "resources": "Ressourcen",
-      "e2eArtifacts": "E2E-Test-Artefakte"
+      "e2eArtifacts": "E2E-Test-Artefakte",
+      "sdkRepository": "SDK-Repository",
+      "vaultRepository": "haex-vault-Repository"
     },
     "toc": {
       "overview": "Übersicht",

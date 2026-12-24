@@ -61,7 +61,7 @@
             },
             "step2": {
               "title": "Scan or paste it",
-              "description": "On the new installation you scan the QR code or paste the link text. The new device finds the main device through Nostr relays and connects to it directly."
+              "description": "On the new installation you scan the QR code or paste the link text. The new device finds the main device through Nostr relays and connects to it."
             },
             "step3": {
               "title": "Prove and confirm",
@@ -69,12 +69,12 @@
             },
             "step4": {
               "title": "Transfer",
-              "description": "After you confirm, the main device sends a snapshot of the vault data over the direct connection. A device that becomes a main device also receives the private key of the vault this way. The new device creates its own vault file with its own passphrase and applies the snapshot. The main device then publishes the updated device list, and the other devices pick it up."
+              "description": "After you confirm, the main device sends a snapshot of the vault data over the encrypted connection. A device that becomes a main device also receives the private key of the vault this way. The new device creates its own vault file with its own passphrase and applies the snapshot. The main device then publishes the updated device list, and the other devices pick it up."
             }
           },
           "note": {
             "title": "Good to know",
-            "description": "Both devices must run compatible versions of haex-vault. If the transfer is interrupted before it is complete, the new device keeps nothing."
+            "description": "Both devices must run compatible versions of haex-vault. If the connection breaks, the transfer pauses and continues by itself within 24 hours. Cancelling it, or a failure that cannot be continued, removes the incomplete vault from the new device."
           }
         },
         "crdtBasics": {
@@ -121,7 +121,7 @@
           },
           "apply": {
             "title": "Whole transactions",
-            "description": "Changes arrive in pages and are applied as whole transactions: columns that were written together arrive together. A device checks a transaction, applies it in one database transaction and only then advances its progress. If the connection drops halfway, it continues from the last committed progress."
+            "description": "Changes arrive in pages and are applied as whole transactions: columns that were written together arrive together. A device checks a transaction, including the device signature of every column, applies it in one database transaction and only then advances its progress. If the connection drops halfway, it continues from the last committed progress."
           }
         },
         "softDelete": {
@@ -231,6 +231,29 @@
             "description": "Storages you configure hold files for the file browser, sync rules and encrypted folders, and extensions can use them with a permission. They are not used to carry vault data between your devices."
           }
         }
+      },
+      "flowDiagram": {
+        "write": {
+          "title": "Write on device A",
+          "detail": "one transaction, one HLC"
+        },
+        "record": {
+          "title": "Triggers record the change",
+          "detail": "column HLCs, delete markers"
+        },
+        "announce": {
+          "title": "A tells connected devices",
+          "detail": "how far it has come"
+        },
+        "pull": {
+          "title": "Device B sees it is behind",
+          "detail": "and pulls the missing changes"
+        },
+        "apply": {
+          "title": "B applies whole transactions",
+          "detail": "newer HLC wins per column"
+        },
+        "update": "B's views update"
       }
     }
   }

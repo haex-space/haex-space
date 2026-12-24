@@ -58,6 +58,10 @@
         "step3": {
           "title": "Entwicklung starten",
           "description": "Starte den Vite-Entwicklungsserver und lade das Projekt wie unten beschrieben in haex-vault."
+        },
+        "viteConfig": {
+          "title": "Vite konfigurieren",
+          "description": "haex-vault liefert deine Extension unter einem eigenen Pfad aus. Ersetze die vite.config.ts, damit die gebauten Dateien mit relativen URLs aufeinander verweisen und das SDK-Plugin aktiv ist; sonst zeigt die installierte Extension eine leere Seite."
         }
       },
       "loadDevExtension": {

@@ -13,8 +13,8 @@ const marketplaceStore = useMarketplaceStore()
 const passwordLabels = usePasswordLabels()
 
 useSeoMeta({
-  title: 'Create Account - haex.space',
-  description: 'Create your haex.space marketplace account to publish extensions.',
+  title: () => `${t('auth.register.title')} - haex.space`,
+  description: () => t('auth.register.subtitle'),
 })
 
 const form = reactive({

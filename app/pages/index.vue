@@ -4,8 +4,8 @@ import { Rocket, Store, Shield, RefreshCw, Puzzle, Layers, WifiOff, Lock, ArrowR
 const { t } = useI18n()
 
 useSeoMeta({
-  title: 'haex.space - Secure Sync & Extensions',
-  description: 'Synchronize your data securely across devices and discover powerful extensions for your workflow.',
+  title: () => t('home.seo.title'),
+  description: () => t('home.seo.description'),
 })
 
 const features = computed(() => [

@@ -16,8 +16,8 @@ const colorMode = useColorMode()
 const extensionSlug = computed(() => route.params.slug as string)
 
 useSeoMeta({
-  title: 'Edit Extension - haex.space',
-  description: 'Edit your extension on the haex marketplace.',
+  title: () => `${t('developer.extensions.edit.title')} - haex.space`,
+  description: () => t('developer.extensions.description'),
 })
 
 // Extension data
@@ -379,7 +379,7 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
               <!-- Selected file info (preview only - upload happens on save) -->
               <div v-else class="space-y-3">
                 <div class="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
-                  <img v-if="versionIconUrl" :src="versionIconUrl" alt="Extension icon" class="h-8 w-8 rounded object-contain" />
+                  <img v-if="versionIconUrl" :src="versionIconUrl" alt="" class="h-8 w-8 rounded object-contain" />
                   <FileArchive v-else class="h-8 w-8 text-primary shrink-0" />
                   <div class="flex-1 min-w-0">
                     <p class="text-sm font-medium truncate">{{ versionFile?.name }}</p>

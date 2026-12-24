@@ -34,6 +34,18 @@
         },
         "extensions": {
           "title": "Extensions"
+        },
+        "items": {
+          "pinia": "Pinia für den Zustand",
+          "crdt": "haex-crdt (CRDT pro Spalte)",
+          "host": "Extension-Host",
+          "iroh": "iroh (QUIC) zwischen deinen Geräten",
+          "nostr": "Nostr-Relays für die Präsenz",
+          "deviceList": "Signierte Geräteliste",
+          "hlc": "HLC pro Spalte",
+          "iframe": "Iframe mit Sandbox in einem Tab",
+          "permissions": "Berechtigungen, die der Host prüft",
+          "bundles": "Signierte Bundles"
         }
       },
       "sections": {
@@ -116,6 +128,18 @@
             "description": "haex-vault hat kein haex.space-Konto und enthält keinen Telemetrie- oder Analytics-Code. Installer werden als GitHub-Releases veröffentlicht."
           }
         }
+      },
+      "diagram": {
+        "device": "Jedes deiner Geräte",
+        "frontend": "Nuxt-/Vue-Frontend",
+        "frontendParts": "Ansichten, Pinia-Stores, Extension-Frames",
+        "backend": "Rust-Backend (Tauri 2)",
+        "backendParts": "Extension-Host, haex-crdt, Sync-Dienst",
+        "commands": "Tauri-Commands",
+        "direct": "QUIC, von Gerät zu Gerät",
+        "others": "Deine anderen Geräte",
+        "presence": "Präsenznachrichten",
+        "relayed": "verschlüsselter Verkehr, falls nötig"
       }
     }
   }

@@ -9,6 +9,16 @@
 }
 ```
 
+```json
+// haextension.config.json: where `haex sign` finds the migrations
+{
+  "build": {
+    "distDir": "dist",
+    "migrationsSourceDir": "src/database/migrations"
+  }
+}
+```
+
 ```typescript
 // src/database/schema.ts
 import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'

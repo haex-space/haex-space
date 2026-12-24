@@ -6,8 +6,8 @@ const { t } = useI18n()
 const store = useMarketplaceStore()
 
 useSeoMeta({
-  title: 'Your Extensions - haex.space',
-  description: 'Manage your extensions on the haex marketplace.',
+  title: () => `${t('developer.extensions.title')} - haex.space`,
+  description: () => t('developer.extensions.description'),
 })
 
 // Fetch extensions on mount (middleware already ensures auth)

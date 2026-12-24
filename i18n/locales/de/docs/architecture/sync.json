@@ -61,7 +61,7 @@
             },
             "step2": {
               "title": "Scannen oder einfügen",
-              "description": "Auf der neuen Installation scannst du den QR-Code oder fügst den Link-Text ein. Das neue Gerät findet das Hauptgerät über Nostr-Relays und verbindet sich direkt mit ihm."
+              "description": "Auf der neuen Installation scannst du den QR-Code oder fügst den Link-Text ein. Das neue Gerät findet das Hauptgerät über Nostr-Relays und verbindet sich mit ihm."
             },
             "step3": {
               "title": "Nachweisen und bestätigen",
@@ -69,12 +69,12 @@
             },
             "step4": {
               "title": "Übertragung",
-              "description": "Nach deiner Bestätigung sendet das Hauptgerät über die direkte Verbindung einen Schnappschuss der Vault-Daten. Ein Gerät, das Hauptgerät wird, erhält auf diesem Weg auch den privaten Schlüssel des Vaults. Das neue Gerät legt seine eigene Vault-Datei mit eigener Passphrase an und übernimmt den Schnappschuss. Danach veröffentlicht das Hauptgerät die aktualisierte Geräteliste, und die anderen Geräte übernehmen sie."
+              "description": "Nach deiner Bestätigung sendet das Hauptgerät über die verschlüsselte Verbindung einen Schnappschuss der Vault-Daten. Ein Gerät, das Hauptgerät wird, erhält auf diesem Weg auch den privaten Schlüssel des Vaults. Das neue Gerät legt seine eigene Vault-Datei mit eigener Passphrase an und übernimmt den Schnappschuss. Danach veröffentlicht das Hauptgerät die aktualisierte Geräteliste, und die anderen Geräte übernehmen sie."
             }
           },
           "note": {
             "title": "Gut zu wissen",
-            "description": "Beide Geräte müssen kompatible Versionen von haex-vault haben. Wird die Übertragung vor ihrem Ende unterbrochen, behält das neue Gerät nichts."
+            "description": "Beide Geräte müssen kompatible Versionen von haex-vault haben. Bricht die Verbindung ab, pausiert die Übertragung und läuft innerhalb von 24 Stunden von selbst weiter. Brichst du sie ab oder lässt sie sich nicht fortsetzen, wird der unvollständige Vault vom neuen Gerät entfernt."
           }
         },
         "crdtBasics": {
@@ -121,7 +121,7 @@
           },
           "apply": {
             "title": "Ganze Transaktionen",
-            "description": "Änderungen kommen seitenweise an und werden als ganze Transaktionen angewendet: Spalten, die zusammen geschrieben wurden, kommen zusammen an. Ein Gerät prüft eine Transaktion, wendet sie in einer Datenbank-Transaktion an und setzt erst dann seinen Fortschritt weiter. Bricht die Verbindung mittendrin ab, macht es beim zuletzt bestätigten Fortschritt weiter."
+            "description": "Änderungen kommen seitenweise an und werden als ganze Transaktionen angewendet: Spalten, die zusammen geschrieben wurden, kommen zusammen an. Ein Gerät prüft eine Transaktion samt der Gerätesignatur jeder Spalte, wendet sie in einer Datenbank-Transaktion an und setzt erst dann seinen Fortschritt weiter. Bricht die Verbindung mittendrin ab, macht es beim zuletzt bestätigten Fortschritt weiter."
           }
         },
         "softDelete": {
@@ -231,6 +231,29 @@
             "description": "Speicher, die du einrichtest, halten Dateien für den Dateibrowser, Sync-Regeln und verschlüsselte Ordner, und Extensions können sie mit einer Berechtigung nutzen. Sie transportieren keine Vault-Daten zwischen deinen Geräten."
           }
         }
+      },
+      "flowDiagram": {
+        "write": {
+          "title": "Schreiben auf Gerät A",
+          "detail": "eine Transaktion, ein HLC"
+        },
+        "record": {
+          "title": "Trigger halten die Änderung fest",
+          "detail": "HLC pro Spalte, Löschmarken"
+        },
+        "announce": {
+          "title": "A meldet verbundenen Geräten",
+          "detail": "wie weit es ist"
+        },
+        "pull": {
+          "title": "Gerät B sieht den Rückstand",
+          "detail": "und holt die fehlenden Änderungen"
+        },
+        "apply": {
+          "title": "B übernimmt ganze Transaktionen",
+          "detail": "pro Spalte gewinnt der neuere HLC"
+        },
+        "update": "Die Ansichten von B aktualisieren sich"
       }
     }
   }

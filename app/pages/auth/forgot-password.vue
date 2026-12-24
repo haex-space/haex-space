@@ -11,8 +11,8 @@ const { t } = useI18n();
 const marketplaceStore = useMarketplaceStore();
 
 useSeoMeta({
-  title: t("auth.forgotPassword.title") + " - haex.space",
-  description: t("auth.forgotPassword.subtitle"),
+  title: () => `${t('auth.forgotPassword.title')} - haex.space`,
+  description: () => t('auth.forgotPassword.subtitle'),
 });
 
 const email = ref("");

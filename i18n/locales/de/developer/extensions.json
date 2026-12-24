@@ -67,7 +67,8 @@
         "iconUploadFailed": "Das Icon wurde nicht hochgeladen",
         "imageUploadFailed": "Das Bild wurde nicht hochgeladen",
         "deleted": "Extension gelöscht",
-        "deleteFailed": "Extension konnte nicht gelöscht werden"
+        "deleteFailed": "Extension konnte nicht gelöscht werden",
+        "title": "Extension bearbeiten"
       },
       "version": {
         "number": "Versionsnummer",

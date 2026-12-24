@@ -16,7 +16,6 @@ if (await client.filesystem.exists(`${notes}/todo.txt`)) {
 
 await client.filesystem.rename(`${notes}/todo.txt`, `${notes}/done.txt`)
 await client.filesystem.copy(`${notes}/done.txt`, `${notes}/backup.txt`)
-await client.filesystem.remove(notes, true) // true removes folders recursively
 
 // Watch a folder (not available on Android and iOS)
 await client.filesystem.watch('notes-watch', notes)
@@ -25,4 +24,6 @@ client.on(HAEXTENSION_EVENTS.FILE_CHANGED, (event) => {
   console.log(ruleId, changeType, path)
 })
 await client.filesystem.unwatch('notes-watch')
+
+await client.filesystem.remove(notes, true) // true removes folders recursively
 ```

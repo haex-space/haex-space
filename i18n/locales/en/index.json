@@ -49,6 +49,10 @@
       "title": "Explore the Marketplace",
       "description": "Browse our growing collection of extensions built by the community. Find tools that enhance your productivity and workflow.",
       "button": "View All Extensions"
+    },
+    "seo": {
+      "title": "haex.space - Secure Sync & Extensions",
+      "description": "Synchronize your data securely across devices and discover powerful extensions for your workflow."
     }
   }
 }

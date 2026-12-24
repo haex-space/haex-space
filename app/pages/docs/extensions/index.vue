@@ -8,8 +8,8 @@ definePageMeta({
 const { t } = useI18n()
 
 useSeoMeta({
-  title: 'Build Extensions - Developer Documentation - haex.space',
-  description: 'Learn how to build your own extensions for haex-vault using the official SDK. Step-by-step guide with examples.',
+  title: () => `${t('docs.extensions.title')} - haex.space`,
+  description: () => t('docs.extensions.subtitle'),
 })
 
 // Table of contents for right sidebar
@@ -83,6 +83,7 @@ const frameworks = [
 
 // Content paths for code examples
 const paths = {
+  viteConfig: '/quickstart/vite-config',
   runDev: '/extensions/run-dev',
   devConfig: '/extensions/dev-config',
   manifestBasic: '/extensions/manifest-basic',
@@ -178,7 +179,14 @@ const paths = {
           </DocsAlert>
         </DocsStep>
 
-        <DocsStep :number="3" :title="t('docs.sections.quickstart.step3.title')">
+        <DocsStep :number="3" :title="t('docs.sections.quickstart.viteConfig.title')">
+          <p class="text-muted-foreground mb-3">
+            {{ t('docs.sections.quickstart.viteConfig.description') }}
+          </p>
+          <DocsCodeBlock :path="paths.viteConfig" />
+        </DocsStep>
+
+        <DocsStep :number="4" :title="t('docs.sections.quickstart.step3.title')">
           <DocsCodeBlock :path="paths.runDev" />
           <p class="text-sm text-muted-foreground mt-3">
             {{ t('docs.sections.quickstart.step3.description') }}

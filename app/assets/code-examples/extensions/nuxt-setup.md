@@ -1,7 +1,7 @@
 ```typescript
-// nuxt.config.ts
+// nuxt.config.ts (the store below needs Pinia: npx nuxi module add pinia)
 export default defineNuxtConfig({
-  modules: ['@haex-space/vault-sdk/nuxt'],
+  modules: ['@pinia/nuxt', '@haex-space/vault-sdk/nuxt'],
   haexVault: {
     extensionDir: 'haextension'
   }

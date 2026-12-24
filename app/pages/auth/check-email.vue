@@ -8,8 +8,8 @@ definePageMeta({
 const { t } = useI18n()
 
 useSeoMeta({
-  title: 'Check Your Email - haex.space',
-  description: 'Please check your email to verify your account.',
+  title: () => `${t('auth.checkEmail.title')} - haex.space`,
+  description: () => t('auth.checkEmail.subtitle'),
 })
 </script>
 

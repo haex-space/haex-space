@@ -268,7 +268,7 @@ function scrollToSection(id: string) {
                   class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                 >
                   <Code class="w-4 h-4" />
-                  SDK Repository
+                  {{ t('docs.nav.sdkRepository') }}
                   <ExternalLink class="w-3 h-3 ml-auto" />
                 </a>
               </li>
@@ -279,7 +279,7 @@ function scrollToSection(id: string) {
                   class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                 >
                   <Database class="w-4 h-4" />
-                  haex-vault Repository
+                  {{ t('docs.nav.vaultRepository') }}
                   <ExternalLink class="w-3 h-3 ml-auto" />
                 </a>
               </li>
