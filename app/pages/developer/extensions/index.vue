@@ -99,18 +99,18 @@ function formatDate(dateString: string) {
 
           <!-- Table -->
           <div v-else class="overflow-x-auto">
-            <table class="w-full">
-              <thead class="border-b">
-                <tr class="text-left text-sm text-muted-foreground">
-                  <th class="p-4 font-medium">{{ t('developer.extensions.table.name') }}</th>
-                  <th class="p-4 font-medium hidden md:table-cell">{{ t('developer.extensions.table.downloads') }}</th>
-                  <th class="p-4 font-medium hidden lg:table-cell">{{ t('developer.extensions.table.updated') }}</th>
-                  <th class="p-4 font-medium text-right">{{ t('developer.extensions.table.actions') }}</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y">
-                <tr v-for="extension in filteredExtensions" :key="extension.id" class="hover:bg-muted/50">
-                  <td class="p-4">
+            <ShadcnTable>
+              <ShadcnTableHeader>
+                <ShadcnTableRow>
+                  <ShadcnTableHead class="px-4">{{ t('developer.extensions.table.name') }}</ShadcnTableHead>
+                  <ShadcnTableHead class="px-4 hidden md:table-cell">{{ t('developer.extensions.table.downloads') }}</ShadcnTableHead>
+                  <ShadcnTableHead class="px-4 hidden lg:table-cell">{{ t('developer.extensions.table.updated') }}</ShadcnTableHead>
+                  <ShadcnTableHead class="px-4 text-right">{{ t('developer.extensions.table.actions') }}</ShadcnTableHead>
+                </ShadcnTableRow>
+              </ShadcnTableHeader>
+              <ShadcnTableBody>
+                <ShadcnTableRow v-for="extension in filteredExtensions" :key="extension.id">
+                  <ShadcnTableCell class="p-4">
                     <div class="flex items-center gap-3">
                       <div class="w-10 h-10 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
                         <img
@@ -126,21 +126,21 @@ function formatDate(dateString: string) {
                         <p class="text-sm text-muted-foreground truncate">{{ extension.shortDescription }}</p>
                       </div>
                     </div>
-                  </td>
-                  <td class="p-4 hidden md:table-cell">
+                  </ShadcnTableCell>
+                  <ShadcnTableCell class="p-4 hidden md:table-cell">
                     {{ extension.totalDownloads.toLocaleString() }}
-                  </td>
-                  <td class="p-4 hidden lg:table-cell text-muted-foreground">
+                  </ShadcnTableCell>
+                  <ShadcnTableCell class="p-4 hidden lg:table-cell text-muted-foreground">
                     {{ formatDate(extension.updatedAt) }}
-                  </td>
-                  <td class="p-4 text-right">
+                  </ShadcnTableCell>
+                  <ShadcnTableCell class="p-4 text-right">
                     <ShadcnButton as-child variant="ghost" size="sm">
                       <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}`">{{ t('marketplace.extension.edit') }}</NuxtLinkLocale>
                     </ShadcnButton>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+                  </ShadcnTableCell>
+                </ShadcnTableRow>
+              </ShadcnTableBody>
+            </ShadcnTable>
           </div>
         </ShadcnCardContent>
       </ShadcnCard>
