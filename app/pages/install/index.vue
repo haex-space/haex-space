@@ -203,7 +203,7 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
         <div class="flex items-start gap-3 p-4 rounded-lg border border-warning/50 bg-warning/10 text-left">
           <FlaskConical class="h-5 w-5 text-warning shrink-0 mt-0.5" />
           <div>
-            <p class="font-medium text-warning">{{ t('download.nightlyWarning.title') }}</p>
+            <p class="font-medium text-foreground">{{ t('download.nightlyWarning.title') }}</p>
             <p class="text-sm text-muted-foreground mt-1">{{ t('download.nightlyWarning.description') }}</p>
           </div>
         </div>

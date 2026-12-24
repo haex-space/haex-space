@@ -5,8 +5,8 @@ defineProps<{
 }>()
 
 const typeClasses = {
-  info: 'bg-tertiary/10 border-tertiary/20 text-tertiary',
-  warning: 'bg-warning/10 border-warning/20 text-warning',
+  info: 'bg-tertiary/10 border-tertiary/40 text-foreground',
+  warning: 'bg-warning/10 border-warning/40 text-foreground',
   danger: 'bg-destructive/10 border-destructive/20 text-destructive'
 }
 </script>
