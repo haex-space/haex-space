@@ -1,0 +1,10 @@
+{
+  "themeFile": "node_modules/@haex-space/ui/assets/css/theme.css",
+  "migration": false,
+  "exceptions": [
+    {
+      "path": "tests/diagram-palette.test.ts",
+      "reason": "Colour values are the fixtures of the colour conversion tests."
+    }
+  ]
+}
