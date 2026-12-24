@@ -204,8 +204,8 @@ async function handleSubmit() {
             </div>
 
             <!-- Success/Error messages -->
-            <div v-if="saveSuccess" class="flex items-center gap-2 text-sm text-success">
-              <CheckCircle class="h-4 w-4" />
+            <div v-if="saveSuccess" class="flex items-center gap-2 text-sm text-foreground">
+              <CheckCircle class="h-4 w-4 text-success" />
               {{ t('developer.settings.profile.saved') }}
             </div>
             <div v-if="saveError" class="flex items-center gap-2 text-sm text-destructive">
