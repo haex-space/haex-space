@@ -27,6 +27,10 @@
     "cancel": "Cancel",
     "close": "Close",
     "notifications": "Notifications",
-    "logoutFailed": "Sign-out failed"
+    "logoutFailed": "Sign-out failed",
+    "loadFailed": "Loading failed. Please try again later.",
+    "retry": "Try again",
+    "loadMore": "Load more",
+    "menu": "Menu"
   }
 }

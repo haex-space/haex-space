@@ -25,11 +25,12 @@ interface Release {
 const { linux: linuxMethods } = useInstallMethods()
 
 // Fetch latest stable release (via cached server API)
-const { data: release, pending } = await useFetch<Release>('/api/releases/latest')
+const { data: release, pending, error: releaseError } = await useFetch<Release>('/api/releases/latest')
 
 // Fetch latest nightly release
 const nightlyRelease = ref<Release | null>(null)
 const nightlyPending = ref(true)
+const nightlyFailed = ref(false)
 
 type PlatformTab = 'macos' | 'linux' | 'windows' | 'mobile'
 const platformTab = ref<PlatformTab>('macos')
@@ -47,8 +48,8 @@ onMounted(async () => {
     if (nightly) {
       nightlyRelease.value = nightly
     }
-  } catch (e) {
-    console.error('Failed to fetch nightly releases:', e)
+  } catch {
+    nightlyFailed.value = true
   } finally {
     nightlyPending.value = false
   }
@@ -63,6 +64,10 @@ const currentRelease = computed(() =>
 
 const currentPending = computed(() =>
   activeTab.value === 'stable' ? pending.value : nightlyPending.value
+)
+
+const currentFailed = computed(() =>
+  activeTab.value === 'stable' ? !!releaseError.value : nightlyFailed.value
 )
 
 const version = computed(() => {
@@ -248,7 +253,7 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
               </p>
               <div class="pt-4 border-t border-border space-y-2">
                 <p class="text-sm font-medium">{{ t('download.direct.title') }} · {{ versionLabel }}</p>
-                <DownloadLinks :items="macosDownloads" :pending="currentPending" :has-release="!!currentRelease" />
+                <DownloadLinks :items="macosDownloads" :pending="currentPending" :has-release="!!currentRelease" :failed="currentFailed" />
               </div>
             </ShadcnCardContent>
           </ShadcnCard>
@@ -276,6 +281,7 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
                   :items="linuxMethodDownloads[method.key]!"
                   :pending="currentPending"
                   :has-release="!!currentRelease"
+                  :failed="currentFailed"
                 />
               </div>
             </ShadcnCardContent>
@@ -290,7 +296,7 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
               <DocsCodeBlock language="bash" :code="appimageCmd" />
               <div class="pt-4 border-t border-border space-y-2">
                 <p class="text-sm font-medium">{{ t('download.direct.title') }} · {{ versionLabel }}</p>
-                <DownloadLinks :items="linuxAppImage" :pending="currentPending" :has-release="!!currentRelease" />
+                <DownloadLinks :items="linuxAppImage" :pending="currentPending" :has-release="!!currentRelease" :failed="currentFailed" />
               </div>
             </ShadcnCardContent>
           </ShadcnCard>
@@ -304,7 +310,7 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
               <ShadcnCardDescription>{{ t('download.windows.direct') }} · {{ versionLabel }}</ShadcnCardDescription>
             </ShadcnCardHeader>
             <ShadcnCardContent>
-              <DownloadLinks :items="windowsDownloads" :pending="currentPending" :has-release="!!currentRelease" />
+              <DownloadLinks :items="windowsDownloads" :pending="currentPending" :has-release="!!currentRelease" :failed="currentFailed" />
             </ShadcnCardContent>
           </ShadcnCard>
 
@@ -330,7 +336,7 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
               <ShadcnCardDescription>{{ t('download.mobileInfo.android') }} · {{ versionLabel }}</ShadcnCardDescription>
             </ShadcnCardHeader>
             <ShadcnCardContent>
-              <DownloadLinks :items="androidDownloads" :pending="currentPending" :has-release="!!currentRelease" />
+              <DownloadLinks :items="androidDownloads" :pending="currentPending" :has-release="!!currentRelease" :failed="currentFailed" />
             </ShadcnCardContent>
           </ShadcnCard>
 

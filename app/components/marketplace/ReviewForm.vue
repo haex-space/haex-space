@@ -22,6 +22,7 @@ const content = ref(props.existingReview?.content ?? '')
 const hoverRating = ref(0)
 const submitting = ref(false)
 const deleting = ref(false)
+const deleteDialogOpen = ref(false)
 const error = ref('')
 
 const isEditing = computed(() => !!props.existingReview)
@@ -50,8 +51,8 @@ async function handleSubmit() {
   try {
     const data = {
       rating: Math.min(5, Math.max(1, Math.round(rating.value))), // Ensure integer 1-5
-      title: title.value.slice(0, 100) || undefined,
-      content: content.value.slice(0, 2000) || undefined,
+      title: title.value.slice(0, 100),
+      content: content.value.slice(0, 2000),
     }
 
     let review: ExtensionReview
@@ -71,8 +72,6 @@ async function handleSubmit() {
 }
 
 async function handleDelete() {
-  if (!confirm(t('marketplace.reviews.confirmDelete'))) return
-
   deleting.value = true
   error.value = ''
 
@@ -81,6 +80,7 @@ async function handleDelete() {
     rating.value = 0
     title.value = ''
     content.value = ''
+    deleteDialogOpen.value = false
     toast.success(t('marketplace.reviews.deleted'))
     emit('deleted')
   } catch (e: unknown) {
@@ -169,11 +169,28 @@ function setRating(value: number) {
         type="button"
         variant="destructive"
         :disabled="submitting || deleting"
-        @click="handleDelete"
+        @click="deleteDialogOpen = true"
       >
-        <Loader2 v-if="deleting" class="h-4 w-4 mr-2 animate-spin" />
         {{ t('marketplace.reviews.delete') }}
       </ShadcnButton>
     </div>
+
+    <ShadcnAlertDialog v-model:open="deleteDialogOpen">
+      <ShadcnAlertDialogContent>
+        <ShadcnAlertDialogHeader>
+          <ShadcnAlertDialogTitle>{{ t('marketplace.reviews.delete') }}</ShadcnAlertDialogTitle>
+          <ShadcnAlertDialogDescription>
+            {{ t('marketplace.reviews.confirmDelete') }}
+          </ShadcnAlertDialogDescription>
+        </ShadcnAlertDialogHeader>
+        <ShadcnAlertDialogFooter>
+          <ShadcnAlertDialogCancel :disabled="deleting">{{ t('common.cancel') }}</ShadcnAlertDialogCancel>
+          <ShadcnButton type="button" variant="destructive" :disabled="deleting" @click="handleDelete">
+            <Loader2 v-if="deleting" class="h-4 w-4 mr-2 animate-spin" />
+            {{ t('marketplace.reviews.delete') }}
+          </ShadcnButton>
+        </ShadcnAlertDialogFooter>
+      </ShadcnAlertDialogContent>
+    </ShadcnAlertDialog>
   </form>
 </template>

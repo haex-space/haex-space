@@ -24,6 +24,7 @@ useSeoMeta({
 const extension = ref<PublisherExtension | null>(null)
 const loading = ref(true)
 const notFound = ref(false)
+const loadFailed = ref(false)
 
 // Form state (only editable fields - name/shortDescription come from manifest)
 const form = reactive({
@@ -87,7 +88,9 @@ watch(() => form.marketplaceDescription, (newDescription) => {
 })
 
 // Load extension data
-onMounted(async () => {
+async function load() {
+  loading.value = true
+  loadFailed.value = false
   try {
     let found = store.extensions.find(e => e.slug === extensionSlug.value)
 
@@ -107,10 +110,14 @@ onMounted(async () => {
     } else {
       notFound.value = true
     }
+  } catch {
+    loadFailed.value = true
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(load)
 
 // Handle save (including version upload if a new version is selected)
 async function handleSave() {
@@ -118,6 +125,9 @@ async function handleSave() {
 
   saving.value = true
   versionUploadError.value = ''
+
+  // The form stays editable while saving: only what is sent counts as saved
+  const { marketplaceDescription: savedDescription, tags: savedTags } = form
 
   try {
     // Upload new version if one is selected
@@ -147,13 +157,13 @@ async function handleSave() {
     }
 
     // Update marketplace description and tags
-    const tags = form.tags
+    const tags = savedTags
       .split(',')
       .map(tag => tag.trim())
       .filter(tag => tag.length > 0)
 
     await store.updateExtension(extension.value.slug, {
-      description: form.marketplaceDescription || undefined,
+      description: savedDescription,
       tags,
     })
 
@@ -162,10 +172,9 @@ async function handleSave() {
     const updated = store.extensions.find(e => e.slug === extension.value!.slug)
     if (updated) {
       extension.value = updated
-      // Update original values to match current form (no more unsaved changes)
-      originalDescription.value = form.marketplaceDescription
-      originalTags.value = form.tags
-      delete store.descriptionDrafts[updated.slug]
+      originalDescription.value = savedDescription
+      originalTags.value = savedTags
+      if (form.marketplaceDescription === savedDescription) delete store.descriptionDrafts[updated.slug]
     }
 
     toast.success(t('developer.extensions.edit.saved'))
@@ -206,13 +215,15 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
       <Loader2 class="h-8 w-8 animate-spin text-primary" />
     </div>
 
+    <LoadError v-else-if="loadFailed" @retry="load" />
+
     <!-- Not found -->
     <div v-else-if="notFound" class="text-center py-12">
       <Package class="h-12 w-12 mx-auto text-muted-foreground/50" />
       <p class="mt-4 text-muted-foreground">{{ t('developer.extensions.versions.notFound') }}</p>
-      <NuxtLinkLocale to="/developer/extensions" class="mt-4 inline-block">
-        <ShadcnButton variant="outline">{{ t('developer.extensions.versions.backToList') }}</ShadcnButton>
-      </NuxtLinkLocale>
+      <ShadcnButton as-child variant="outline" class="mt-4">
+        <NuxtLinkLocale to="/developer/extensions">{{ t('developer.extensions.versions.backToList') }}</NuxtLinkLocale>
+      </ShadcnButton>
     </div>
 
     <!-- Edit form -->
@@ -236,7 +247,7 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
             <Package v-else class="h-8 w-8 text-muted-foreground" />
             <!-- Indicator for pending icon update -->
             <div v-if="versionIconUrl" class="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
-              <span class="text-[10px] text-primary-foreground font-bold">!</span>
+              <span class="text-xs leading-none text-primary-foreground font-bold">!</span>
             </div>
           </div>
           <div>
@@ -250,12 +261,12 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
           </div>
         </div>
         <div class="flex gap-2">
-          <NuxtLinkLocale :to="`/marketplace/${extension.slug}`">
-            <ShadcnButton variant="outline" size="sm">
+          <ShadcnButton as-child variant="outline" size="sm">
+            <NuxtLinkLocale :to="`/marketplace/${extension.slug}`">
               <ExternalLink class="h-4 w-4 mr-2" />
               {{ t('developer.extensions.edit.preview') }}
-            </ShadcnButton>
-          </NuxtLinkLocale>
+            </NuxtLinkLocale>
+          </ShadcnButton>
           <ShadcnButton size="sm" :disabled="saving || !hasUnsavedChanges" @click="handleSave">
             <Loader2 v-if="saving" class="h-4 w-4 mr-2 animate-spin" />
             <Save v-else class="h-4 w-4 mr-2" />
@@ -415,12 +426,12 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
               <ShadcnCardTitle class="text-base">{{ t('developer.extensions.versions.title') }}</ShadcnCardTitle>
             </ShadcnCardHeader>
             <ShadcnCardContent>
-              <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}/versions`">
-                <ShadcnButton variant="outline" class="w-full">
+              <ShadcnButton as-child variant="outline" class="w-full">
+                <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}/versions`">
                   <History class="h-4 w-4 mr-2" />
                   {{ t('developer.extensions.edit.versions') }}
-                </ShadcnButton>
-              </NuxtLinkLocale>
+                </NuxtLinkLocale>
+              </ShadcnButton>
             </ShadcnCardContent>
           </ShadcnCard>
 

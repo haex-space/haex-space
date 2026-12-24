@@ -20,6 +20,7 @@ Components of this site:
 
 | Component | Use it for | Path |
 | --------- | ---------- | ---- |
+| `LoadError` | a load that failed, in place of the content, with a retry | `app/components/LoadError.vue` |
 | `DocsSection`, `DocsStep`, `DocsCodeBlock`, `DocsAlert`, `DocsFeatureGrid`, `DocsFlowDiagram` | documentation pages | `app/components/docs` |
 
 The Toaster is mounted once in `app/app.vue`; features call `toast` from

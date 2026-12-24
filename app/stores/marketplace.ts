@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { createClient, type SupabaseClient, type User, type Session } from '@supabase/supabase-js'
 import {
   createMarketplaceClient,
+  MarketplaceApiError,
   type MarketplaceClient,
   type CategoryWithCount,
   type ExtensionListItem,
@@ -41,6 +42,8 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
   const loading = ref(true)
   const initialized = ref(false)
   const publisher = ref<Publisher | null>(null)
+  // Set when it is unknown whether the user has a publisher profile
+  const publisherLoadFailed = ref(false)
   const extensions = ref<PublisherExtension[]>([])
   const categories = ref<CategoryWithCount[]>([])
   // Unsaved marketplace descriptions by extension slug, shown by the preview
@@ -92,15 +95,15 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
 
       // Listen for auth changes
       supabase.auth.onAuthStateChange((_event, newSession) => {
+        // Signing in with another account does not sign out first
+        const switchedUser = newSession?.user.id !== user.value?.id
+        if (switchedUser) clearAccountData()
+
         session.value = newSession
         user.value = newSession?.user ?? null
 
-        // Clear publisher when logged out
-        if (!newSession) {
-          publisher.value = null
-          extensions.value = []
-          descriptionDrafts.value = {}
-        }
+        // Supabase must not be called from within this callback
+        if (switchedUser && newSession) setTimeout(fetchPublisher)
       })
 
       // Load publisher if authenticated
@@ -111,6 +114,13 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
       loading.value = false
       initialized.value = true
     }
+  }
+
+  function clearAccountData() {
+    publisher.value = null
+    publisherLoadFailed.value = false
+    extensions.value = []
+    descriptionDrafts.value = {}
   }
 
   // Auth actions
@@ -160,9 +170,7 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
 
     user.value = null
     session.value = null
-    publisher.value = null
-    extensions.value = []
-    descriptionDrafts.value = {}
+    clearAccountData()
   }
 
   // API helper
@@ -185,7 +193,7 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
 
     if (!response.ok) {
       const error = await response.json().catch(() => null)
-      throw new Error(error?.error || 'Request failed')
+      throw new MarketplaceApiError(error?.error || 'Request failed', response.status)
     }
 
     // Deletes may answer without a body, which `json()` cannot parse
@@ -201,9 +209,11 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
     try {
       const data = await fetchApi<{ publisher: Publisher }>('/publishers/me')
       publisher.value = data.publisher
-    } catch {
-      // No publisher profile yet - that's ok
+      publisherLoadFailed.value = false
+    } catch (error) {
       publisher.value = null
+      // 404: the user has no publisher profile yet
+      publisherLoadFailed.value = !isNotFoundError(error)
     }
   }
 
@@ -357,12 +367,8 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
   }
 
   async function getMyReview(slug: string) {
-    try {
-      const data = await fetchApi<{ review: ExtensionReview | null }>(`/extensions/${slug}/reviews/me`)
-      return data.review
-    } catch {
-      return null
-    }
+    const data = await fetchApi<{ review: ExtensionReview | null }>(`/extensions/${slug}/reviews/me`)
+    return data.review
   }
 
   async function createReview(slug: string, data: { rating: number; title?: string; content?: string }) {
@@ -415,6 +421,7 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
     loading,
     initialized,
     publisher,
+    publisherLoadFailed,
     extensions,
     categories,
     descriptionDrafts,
