@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { Loader2 } from "@lucide/vue";
 import { useMarketplaceStore } from "~/stores/marketplace";
 
@@ -38,7 +39,7 @@ async function handleLogin() {
     await marketplaceStore.signIn(form.email, form.password, turnstileToken.value);
     await navigateTo(localePath("/developer"));
   } catch (e: unknown) {
-    form.error = (e instanceof Error && e.message) || t("auth.login.errors.failed");
+    toast.error(t("auth.login.errors.failed"), { description: errorMessage(e) });
     turnstileRef.value?.reset();
   } finally {
     form.loading = false;

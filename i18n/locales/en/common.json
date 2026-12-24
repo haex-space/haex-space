@@ -26,6 +26,7 @@
     "remove": "Remove",
     "cancel": "Cancel",
     "close": "Close",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "logoutFailed": "Sign-out failed"
   }
 }

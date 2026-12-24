@@ -46,7 +46,10 @@
         "ratingRequired": "Bitte wähle eine Bewertung zwischen 1 und 5 Sternen.",
         "submitFailed": "Bewertung konnte nicht gespeichert werden. Bitte versuche es erneut.",
         "deleteFailed": "Bewertung konnte nicht gelöscht werden. Bitte versuche es erneut."
-      }
+      },
+      "submitted": "Bewertung gespeichert",
+      "updated": "Bewertung aktualisiert",
+      "deleted": "Bewertung gelöscht"
     },
     "publisherUnknown": "Unbekannt"
   }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { Loader2, AlertCircle, Key, Trash2, Copy, Plus, Check } from '@lucide/vue'
 import { useClipboard } from '@vueuse/core'
 import { useMarketplaceStore, type ApiKey } from '~/stores/marketplace'
@@ -9,8 +10,6 @@ const store = useMarketplaceStore()
 const apiKeys = ref<ApiKey[]>([])
 const loading = ref(false)
 const loadError = ref('')
-// Failures of creating or deleting a key belong to the open dialog; the list stays usable
-const actionError = ref('')
 
 const showCreateDialog = ref(false)
 const newKeyName = ref('')
@@ -25,17 +24,13 @@ const deleting = ref(false)
 
 const { copy, copied } = useClipboard({ copiedDuring: 2000 })
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
 async function loadApiKeys() {
   loading.value = true
   loadError.value = ''
   try {
     apiKeys.value = await store.fetchApiKeys()
   } catch (error) {
-    loadError.value = errorMessage(error)
+    loadError.value = errorMessage(error) ?? String(error)
   } finally {
     loading.value = false
   }
@@ -45,19 +40,13 @@ onMounted(loadApiKeys)
 
 // The secret is shown once: however the dialog is closed, it must be gone
 watch(showCreateDialog, (open) => {
-  actionError.value = ''
   if (!open) createdKey.value = null
-})
-
-watch(showDeleteDialog, () => {
-  actionError.value = ''
 })
 
 async function handleCreateKey() {
   if (!newKeyName.value.trim()) return
 
   creating.value = true
-  actionError.value = ''
   try {
     const result = await store.createApiKey(newKeyName.value.trim(), newKeyExpiry.value)
     createdKey.value = result.apiKey.key
@@ -65,7 +54,7 @@ async function handleCreateKey() {
     newKeyExpiry.value = 90
     await loadApiKeys()
   } catch (error) {
-    actionError.value = errorMessage(error)
+    toast.error(t('developer.settings.apiKeys.createFailed'), { description: errorMessage(error) })
   } finally {
     creating.value = false
   }
@@ -76,13 +65,13 @@ async function handleDeleteKey() {
 
   const keyId = keyToDelete.value.id
   deleting.value = true
-  actionError.value = ''
   try {
     await store.deleteApiKey(keyId)
     apiKeys.value = apiKeys.value.filter(k => k.id !== keyId)
     showDeleteDialog.value = false
+    toast.success(t('developer.settings.apiKeys.deleted'))
   } catch (error) {
-    actionError.value = errorMessage(error)
+    toast.error(t('developer.settings.apiKeys.deleteFailed'), { description: errorMessage(error) })
   } finally {
     deleting.value = false
   }
@@ -169,17 +158,13 @@ function formatDate(dateString: string) {
   </ShadcnCard>
 
   <ShadcnDialog v-model:open="showDeleteDialog">
-    <ShadcnDialogContent>
+    <ShadcnDialogContent @interact-outside="keepOpenOnToast">
       <ShadcnDialogHeader>
         <ShadcnDialogTitle>{{ t('developer.settings.apiKeys.deleteTitle') }}</ShadcnDialogTitle>
         <ShadcnDialogDescription>
           {{ t('developer.settings.apiKeys.deleteDescription', { name: keyToDelete?.name }) }}
         </ShadcnDialogDescription>
       </ShadcnDialogHeader>
-      <div v-if="actionError" class="flex items-center gap-2 text-sm text-destructive">
-        <AlertCircle class="h-4 w-4 shrink-0" />
-        {{ actionError }}
-      </div>
       <ShadcnDialogFooter>
         <ShadcnButton type="button" variant="outline" :disabled="deleting" @click="showDeleteDialog = false">
           {{ t('developer.settings.apiKeys.cancel') }}
@@ -193,7 +178,7 @@ function formatDate(dateString: string) {
   </ShadcnDialog>
 
   <ShadcnDialog v-model:open="showCreateDialog">
-    <ShadcnDialogContent>
+    <ShadcnDialogContent @interact-outside="keepOpenOnToast">
       <ShadcnDialogHeader>
         <ShadcnDialogTitle>{{ t('developer.settings.apiKeys.createTitle') }}</ShadcnDialogTitle>
         <ShadcnDialogDescription>
@@ -250,10 +235,6 @@ function formatDate(dateString: string) {
               <ShadcnSelectItem :value="365">365 {{ t('developer.settings.apiKeys.days') }}</ShadcnSelectItem>
             </ShadcnSelectContent>
           </ShadcnSelect>
-        </div>
-        <div v-if="actionError" class="flex items-center gap-2 text-sm text-destructive">
-          <AlertCircle class="h-4 w-4 shrink-0" />
-          {{ actionError }}
         </div>
         <ShadcnDialogFooter>
           <ShadcnButton type="button" variant="outline" @click="showCreateDialog = false">

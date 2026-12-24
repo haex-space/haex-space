@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { Languages, Moon, Sun, Monitor, Check, LogOut, User, ChevronDown, Store } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
@@ -33,7 +34,7 @@ async function handleMarketplaceLogout() {
   try {
     await marketplaceStore.signOut()
   } catch (error) {
-    console.error('Failed to sign out:', error)
+    toast.error(t('common.logoutFailed'), { description: errorMessage(error) })
     return
   }
   await navigateTo(localePath('/marketplace'))

@@ -30,7 +30,8 @@ delivery by pull request: met. No violation to justify.
 - **Extended**: `errorMessage(error)` (`app/components/developer/ApiKeysCard.vue:28`)
   moves to `app/utils/errorMessage.ts`; its callers and the pages that repeat
   `instanceof Error ? …` use it.
-- **New**: nothing else. A toast wrapper was considered and rejected: it would
+- **New**: `keepOpenOnToast` (`app/utils/keepOpenOnToast.ts`, found necessary
+  during implementation, see `research.md`). No toast wrapper: it would
   only rename `toast.success` and `toast.error`.
 
 ## UI Building Blocks

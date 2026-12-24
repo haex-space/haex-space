@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { ArrowLeft, Loader2, FileArchive, CheckCircle2, AlertCircle } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 import { useExtensionUpload } from '~/composables/useExtensionUpload'
@@ -69,19 +70,19 @@ async function handleSubmit() {
       try {
         await store.uploadExtensionIcon(slug, iconFile)
       } catch (iconErr) {
-        console.error('Failed to upload icon:', iconErr)
+        toast.error(t('developer.extensions.edit.iconUploadFailed'), { description: errorMessage(iconErr) })
         // Don't fail the whole submission for icon upload failure
       }
     }
 
+    toast.success(t('developer.extensions.new.created'))
     await navigateTo(localePath(`/developer/extensions/${slug}`))
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err)
-    // Map API error messages to i18n keys
-    if (message.includes('Version already exists')) {
+    // A version that already exists concerns the chosen file and stays beside it
+    if (errorMessage(err)?.includes('Version already exists')) {
       error.value = t('developer.extensions.new.upload.versionExists')
     } else {
-      error.value = message
+      toast.error(t('developer.extensions.new.createFailed'), { description: errorMessage(err) })
     }
   } finally {
     creating.value = false

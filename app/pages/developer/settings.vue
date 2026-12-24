@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { User, Globe, Mail, FileText, Loader2, CheckCircle, AlertCircle } from '@lucide/vue'
+import { toast } from 'vue-sonner'
+import { User, Globe, Mail, FileText, Loader2 } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 const { t } = useI18n()
@@ -23,8 +24,6 @@ const form = reactive({
 
 // UI state
 const saving = ref(false)
-const saveSuccess = ref(false)
-const saveError = ref('')
 
 // Initialize form when publisher data loads
 watch(() => store.publisher, (publisher) => {
@@ -42,8 +41,6 @@ async function handleSubmit() {
   if (!form.displayName || !slug.value) return
 
   saving.value = true
-  saveSuccess.value = false
-  saveError.value = ''
   slugError.value = ''
 
   try {
@@ -65,16 +62,13 @@ async function handleSubmit() {
         email: form.email || undefined,
       })
     }
-    saveSuccess.value = true
-    setTimeout(() => {
-      saveSuccess.value = false
-    }, 3000)
+    toast.success(t('developer.settings.profile.saved'))
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error'
     if (message.includes('slug') || message.includes('taken') || message.includes('duplicate')) {
       setSlugError(t('developer.settings.profile.slugTaken'))
     } else {
-      saveError.value = t('developer.settings.profile.error')
+      toast.error(t('developer.settings.profile.error'), { description: errorMessage(error) })
     }
   } finally {
     saving.value = false
@@ -201,16 +195,6 @@ async function handleSubmit() {
               <p class="text-sm text-muted-foreground">
                 {{ t('developer.settings.profile.bioDescription') }}
               </p>
-            </div>
-
-            <!-- Success/Error messages -->
-            <div v-if="saveSuccess" class="flex items-center gap-2 text-sm text-foreground">
-              <CheckCircle class="h-4 w-4 text-success" />
-              {{ t('developer.settings.profile.saved') }}
-            </div>
-            <div v-if="saveError" class="flex items-center gap-2 text-sm text-destructive">
-              <AlertCircle class="h-4 w-4" />
-              {{ saveError }}
             </div>
 
             <!-- Submit Button -->

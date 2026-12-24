@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { AlertCircle, Loader2, Trash2 } from '@lucide/vue'
+import { toast } from 'vue-sonner'
+import { Loader2, Trash2 } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 const props = defineProps<{
@@ -13,14 +14,12 @@ const store = useMarketplaceStore()
 const dialogOpen = ref(false)
 const confirmName = ref('')
 const deleting = ref(false)
-const error = ref('')
 
 const canConfirm = computed(() => confirmName.value === props.extension.name)
 
 watch(dialogOpen, (open) => {
   if (!open) {
     confirmName.value = ''
-    error.value = ''
   }
 })
 
@@ -28,13 +27,13 @@ async function handleDelete() {
   if (!canConfirm.value) return
 
   deleting.value = true
-  error.value = ''
 
   try {
     await store.deleteExtension(props.extension.slug)
+    toast.success(t('developer.extensions.edit.deleted'))
     await navigateTo(localePath('/developer/extensions'))
   } catch (err: unknown) {
-    error.value = err instanceof Error ? err.message : String(err)
+    toast.error(t('developer.extensions.edit.deleteFailed'), { description: errorMessage(err) })
   } finally {
     deleting.value = false
   }
@@ -71,10 +70,6 @@ async function handleDelete() {
           :placeholder="extension.name"
           autocomplete="off"
         />
-        <div v-if="error" class="flex items-center gap-2 text-sm text-destructive">
-          <AlertCircle class="h-4 w-4 shrink-0" />
-          <span>{{ error }}</span>
-        </div>
       </div>
       <ShadcnAlertDialogFooter>
         <ShadcnAlertDialogCancel :disabled="deleting">{{ t('common.cancel') }}</ShadcnAlertDialogCancel>

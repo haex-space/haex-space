@@ -49,7 +49,9 @@
           "permissions": "HTTP Berechtigungen",
           "versionExists": "Diese Version existiert bereits. Bitte erhöhe die Versionsnummer in deinem Manifest.",
           "uploadFailed": "Extension-Paket konnte nicht hochgeladen werden."
-        }
+        },
+        "created": "Extension hochgeladen",
+        "createFailed": "Extension konnte nicht hochgeladen werden"
       },
       "edit": {
         "title": "Extension bearbeiten",
@@ -85,7 +87,11 @@
         "statistics": "Statistiken",
         "downloads": "Downloads",
         "rating": "Bewertung",
-        "unsavedChanges": "Ungespeicherte Änderungen"
+        "unsavedChanges": "Ungespeicherte Änderungen",
+        "iconUploadFailed": "Das Icon wurde nicht hochgeladen",
+        "imageUploadFailed": "Das Bild wurde nicht hochgeladen",
+        "deleted": "Extension gelöscht",
+        "deleteFailed": "Extension konnte nicht gelöscht werden"
       },
       "version": {
         "title": "Version hochladen",
@@ -120,7 +126,8 @@
           "size": "Größe",
           "published": "Veröffentlicht",
           "actions": "Aktionen"
-        }
+        },
+        "downloadFailed": "Download fehlgeschlagen"
       }
     }
   }

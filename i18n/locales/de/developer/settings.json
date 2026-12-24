@@ -60,7 +60,10 @@
         "deleteTitle": "API-Schlüssel löschen",
         "deleteDescription": "Bist du sicher, dass du den Schlüssel \"{name}\" löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
         "deleteConfirm": "Löschen",
-        "copy": "Schlüssel kopieren"
+        "copy": "Schlüssel kopieren",
+        "deleted": "API-Schlüssel gelöscht",
+        "createFailed": "API-Schlüssel konnte nicht erstellt werden",
+        "deleteFailed": "API-Schlüssel konnte nicht gelöscht werden"
       }
     }
   }

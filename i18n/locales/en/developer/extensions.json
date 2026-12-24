@@ -49,7 +49,9 @@
           "permissions": "HTTP Permissions",
           "versionExists": "This version already exists. Please increment the version number in your manifest.",
           "uploadFailed": "Failed to upload extension bundle."
-        }
+        },
+        "created": "Extension uploaded",
+        "createFailed": "The extension could not be uploaded"
       },
       "edit": {
         "title": "Edit Extension",
@@ -85,7 +87,11 @@
         "statistics": "Statistics",
         "downloads": "Downloads",
         "rating": "Rating",
-        "unsavedChanges": "Unsaved changes"
+        "unsavedChanges": "Unsaved changes",
+        "iconUploadFailed": "The icon was not uploaded",
+        "imageUploadFailed": "The image was not uploaded",
+        "deleted": "Extension deleted",
+        "deleteFailed": "The extension could not be deleted"
       },
       "version": {
         "title": "Upload Version",
@@ -120,7 +126,8 @@
           "size": "Size",
           "published": "Published",
           "actions": "Actions"
-        }
+        },
+        "downloadFailed": "Download failed"
       }
     }
   }

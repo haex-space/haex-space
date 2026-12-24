@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { ArrowLeft, Loader2, Package, Download, Calendar, FileArchive, History } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 import type { PublisherExtension } from '~/types/marketplace'
@@ -63,7 +64,7 @@ async function downloadVersion(version: string) {
     // gesture, so browsers block the new window as a popup.
     window.location.assign(res.downloadUrl)
   } catch (error) {
-    console.error('Failed to get download URL:', error)
+    toast.error(t('developer.extensions.versions.downloadFailed'), { description: errorMessage(error) })
   }
 }
 </script>
