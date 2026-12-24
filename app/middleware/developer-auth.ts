@@ -19,8 +19,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return navigateTo(localePath('/auth/login'))
   }
 
-  // Redirect to settings if no publisher profile (except settings page itself)
-  if (!store.hasPublisher && !to.path.includes('/developer/settings')) {
+  // Redirect to settings if no publisher profile (except settings page itself).
+  // When loading it failed, the page shows that instead.
+  if (!store.hasPublisher && !store.publisherLoadFailed && !to.path.includes('/developer/settings')) {
     return navigateTo(localePath('/developer/settings'))
   }
 })

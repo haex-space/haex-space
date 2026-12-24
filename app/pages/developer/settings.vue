@@ -48,7 +48,7 @@ async function handleSubmit() {
       // Update existing publisher
       await store.updatePublisher({
         displayName: form.displayName,
-        description: form.description || undefined,
+        description: form.description,
         website: form.website || undefined,
         email: form.email || undefined,
       })

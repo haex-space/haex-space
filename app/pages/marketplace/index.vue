@@ -22,28 +22,57 @@ function queryValue(value: unknown): string | undefined {
 const activeCategory = computed(() => queryValue(route.query.category))
 const activeTag = computed(() => queryValue(route.query.tag))
 
-async function loadExtensions() {
-  loading.value = true
+const loadFailed = ref(false)
+const categoriesFailed = ref(false)
+const loadingMore = ref(false)
+const page = ref(1)
+const hasMore = ref(false)
+let latestRequest = 0
+
+async function loadPage(number: number) {
+  // A changed filter makes the answer to an earlier request obsolete
+  const request = ++latestRequest
+  loadFailed.value = false
   try {
     const result = await store.fetchPublicExtensions({
+      page: number,
       limit: 12,
       category: activeCategory.value,
       tags: activeTag.value,
     })
-    extensions.value = result.extensions
-  } catch (error) {
-    console.error('Failed to load marketplace extensions:', error)
+    if (request !== latestRequest) return
+    extensions.value = number === 1 ? result.extensions : [...extensions.value, ...result.extensions]
+    page.value = number
+    hasMore.value = number < result.pagination.totalPages
+  } catch {
+    if (request === latestRequest) loadFailed.value = true
   } finally {
-    loading.value = false
+    if (request === latestRequest) loading.value = loadingMore.value = false
+  }
+}
+
+function loadExtensions() {
+  loading.value = true
+  extensions.value = []
+  return loadPage(1)
+}
+
+function loadMore() {
+  loadingMore.value = true
+  return loadPage(page.value + 1)
+}
+
+async function loadCategories() {
+  categoriesFailed.value = false
+  try {
+    await store.fetchCategories()
+  } catch {
+    categoriesFailed.value = true
   }
 }
 
 onMounted(async () => {
-  try {
-    await store.fetchCategories()
-  } catch (error) {
-    console.error('Failed to load marketplace categories:', error)
-  }
+  await loadCategories()
   await loadExtensions()
 })
 
@@ -69,6 +98,9 @@ watch([activeCategory, activeTag], loadExtensions)
 
       <template v-else>
         <!-- Categories -->
+        <div v-if="categoriesFailed" class="container mx-auto px-4 pb-12">
+          <LoadError @retry="loadCategories" />
+        </div>
         <section v-if="store.categories.length > 0" class="container mx-auto px-4 pb-12">
           <h2 class="text-xl font-semibold mb-6">{{ t('marketplace.categories') }}</h2>
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -103,8 +135,10 @@ watch([activeCategory, activeTag], loadExtensions)
             </NuxtLinkLocale>
           </div>
 
+          <LoadError v-if="loadFailed && extensions.length === 0" @retry="loadExtensions" />
+
           <!-- Empty State -->
-          <div v-if="extensions.length === 0" class="text-center py-12">
+          <div v-else-if="extensions.length === 0" class="text-center py-12">
             <Package class="h-12 w-12 mx-auto text-muted-foreground/50" />
             <p class="mt-4 text-muted-foreground">{{ t('marketplace.empty') }}</p>
           </div>
@@ -161,6 +195,16 @@ watch([activeCategory, activeTag], loadExtensions)
                 </ShadcnCardContent>
               </ShadcnCard>
             </NuxtLinkLocale>
+          </div>
+
+          <div v-if="extensions.length > 0 && hasMore" class="mt-8">
+            <LoadError v-if="loadFailed" @retry="loadMore" />
+            <div v-else class="text-center">
+              <ShadcnButton variant="outline" :disabled="loadingMore" @click="loadMore">
+                <Loader2 v-if="loadingMore" class="h-4 w-4 mr-2 animate-spin" />
+                {{ t('common.loadMore') }}
+              </ShadcnButton>
+            </div>
           </div>
         </section>
       </template>

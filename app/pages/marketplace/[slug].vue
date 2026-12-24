@@ -20,6 +20,7 @@ const extensionSlug = computed(() => route.params.slug as string)
 const extension = ref<ExtensionDetail | PublisherExtension | null>(null)
 const loading = ref(true)
 const notFound = ref(false)
+const loadFailed = ref(false)
 
 // Check if this is a publisher extension (for owner-specific functionality)
 const isPublisherExtension = computed(() => {
@@ -43,21 +44,27 @@ const myReview = ref<ExtensionReview | null>(null)
 const loadingReviews = ref(false)
 const showReviewForm = ref(false)
 
-// Load reviews
-async function loadReviews() {
+const reviewsFailed = ref(false)
+const reviewsPage = ref(1)
+const hasMoreReviews = ref(false)
+
+async function loadReviews(page = 1) {
   if (!extension.value) return
 
   loadingReviews.value = true
+  reviewsFailed.value = false
   try {
-    const response = await store.listReviews(extensionSlug.value)
-    reviews.value = response.reviews
+    const response = await store.listReviews(extensionSlug.value, { page })
+    reviews.value = page === 1 ? response.reviews : [...reviews.value, ...response.reviews]
+    reviewsPage.value = page
+    hasMoreReviews.value = page < response.pagination.totalPages
 
     // Load user's own review if logged in
-    if (store.user) {
+    if (page === 1 && store.user) {
       myReview.value = await store.getMyReview(extensionSlug.value)
     }
-  } catch (e) {
-    console.error('Failed to load reviews:', e)
+  } catch {
+    reviewsFailed.value = true
   } finally {
     loadingReviews.value = false
   }
@@ -88,7 +95,9 @@ function handleReviewDeleted() {
 }
 
 // Load extension and publisher info
-onMounted(async () => {
+async function load() {
+  loading.value = true
+  loadFailed.value = false
   try {
     // Initialize store if not yet done
     if (!store.initialized) {
@@ -97,11 +106,7 @@ onMounted(async () => {
 
     // Load publisher info if logged in (for owner check)
     if (store.user && !store.publisher) {
-      try {
-        await store.fetchPublisher()
-      } catch {
-        // Ignore - user might not have a publisher profile
-      }
+      await store.fetchPublisher()
     }
 
     // The owner's list also knows extensions that are not public yet
@@ -129,12 +134,15 @@ onMounted(async () => {
 
     // Load reviews after extension is loaded
     await loadReviews()
-  } catch {
-    notFound.value = true
+  } catch (error) {
+    if (isNotFoundError(error)) notFound.value = true
+    else loadFailed.value = true
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(load)
 
 // The owner previews an unsaved description from the edit page
 const description = computed(() => {
@@ -156,13 +164,15 @@ useSeoMeta({
       <Loader2 class="h-8 w-8 animate-spin text-primary" />
     </div>
 
+    <LoadError v-else-if="loadFailed" @retry="load" />
+
     <!-- Not found -->
     <div v-else-if="notFound" class="text-center py-12">
       <Package class="h-12 w-12 mx-auto text-muted-foreground/50" />
       <p class="mt-4 text-muted-foreground">{{ t('marketplace.extension.notFound') }}</p>
-      <NuxtLinkLocale to="/marketplace" class="mt-4 inline-block">
-        <ShadcnButton variant="outline">{{ t('marketplace.extension.backToMarketplace') }}</ShadcnButton>
-      </NuxtLinkLocale>
+      <ShadcnButton as-child variant="outline" class="mt-4">
+        <NuxtLinkLocale to="/marketplace">{{ t('marketplace.extension.backToMarketplace') }}</NuxtLinkLocale>
+      </ShadcnButton>
     </div>
 
     <!-- Extension details -->
@@ -188,7 +198,7 @@ useSeoMeta({
             <Puzzle v-else class="w-8 h-8 text-muted-foreground" />
           </div>
           <div>
-            <h1 class="text-3xl font-bold">{{ extension.name }}</h1>
+            <h1 class="text-3xl md:text-4xl font-bold">{{ extension.name }}</h1>
             <p class="text-muted-foreground mt-1">{{ extension.shortDescription }}</p>
             <div class="flex items-center gap-4 mt-3 text-muted-foreground">
               <StarRating
@@ -204,12 +214,12 @@ useSeoMeta({
             </div>
           </div>
         </div>
-        <NuxtLinkLocale v-if="isOwner" :to="`/developer/extensions/${extension.slug}`">
-          <ShadcnButton variant="outline" size="sm">
+        <ShadcnButton v-if="isOwner" as-child variant="outline" size="sm">
+          <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}`">
             <Pencil class="h-4 w-4 mr-2" />
             {{ t('marketplace.extension.edit') }}
-          </ShadcnButton>
-        </NuxtLinkLocale>
+          </NuxtLinkLocale>
+        </ShadcnButton>
       </div>
 
       <div class="grid lg:grid-cols-3 gap-8">
@@ -246,7 +256,7 @@ useSeoMeta({
                 </ShadcnCardTitle>
                 <!-- Write review button (only for logged-in users who haven't reviewed yet and don't own the extension) -->
                 <ShadcnButton
-                  v-if="store.user && !myReview && !isOwner"
+                  v-if="store.user && !myReview && !isOwner && !reviewsFailed"
                   size="sm"
                   @click="showReviewForm = !showReviewForm"
                 >
@@ -290,13 +300,21 @@ useSeoMeta({
               </div>
 
               <!-- Loading state -->
-              <div v-if="loadingReviews" class="flex justify-center py-4">
+              <div v-if="loadingReviews && reviews.length === 0" class="flex justify-center py-4">
                 <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
 
+              <LoadError v-else-if="reviewsFailed" @retry="loadReviews()" />
+
               <!-- Reviews list -->
-              <div v-else-if="reviews.length > 0">
+              <div v-else-if="reviews.length > 0" class="space-y-4">
                 <MarketplaceReviewList :reviews="reviews.filter(r => r.id !== myReview?.id)" />
+                <div v-if="hasMoreReviews" class="text-center">
+                  <ShadcnButton variant="outline" size="sm" :disabled="loadingReviews" @click="loadReviews(reviewsPage + 1)">
+                    <Loader2 v-if="loadingReviews" class="h-4 w-4 mr-2 animate-spin" />
+                    {{ t('common.loadMore') }}
+                  </ShadcnButton>
+                </div>
               </div>
 
               <!-- No reviews yet -->

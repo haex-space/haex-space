@@ -51,29 +51,6 @@ async function hasSignatureFor(zip: JSZip, publicKey: string): Promise<boolean> 
     && signature.publicKey === publicKey
 }
 
-/**
- * Compare two semver version strings
- * Returns: 1 if a > b, -1 if a < b, 0 if equal
- */
-function compareSemver(a: string, b: string): number {
-  const parseVersion = (v: string) => {
-    const parts = v.replace(/^v/, '').split('.')
-    return {
-      major: parseInt(parts[0] || '0', 10),
-      minor: parseInt(parts[1] || '0', 10),
-      patch: parseInt(parts[2] || '0', 10),
-    }
-  }
-
-  const vA = parseVersion(a)
-  const vB = parseVersion(b)
-
-  if (vA.major !== vB.major) return vA.major > vB.major ? 1 : -1
-  if (vA.minor !== vB.minor) return vA.minor > vB.minor ? 1 : -1
-  if (vA.patch !== vB.patch) return vA.patch > vB.patch ? 1 : -1
-  return 0
-}
-
 const ICON_MIME_TYPES: Record<string, string> = {
   svg: 'image/svg+xml',
   png: 'image/png',

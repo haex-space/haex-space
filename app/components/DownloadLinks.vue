@@ -12,6 +12,8 @@ defineProps<{
   items: DownloadItem[]
   pending: boolean
   hasRelease: boolean
+  /** The release could not be loaded, so it is unknown whether there is one */
+  failed?: boolean
 }>()
 
 const { t } = useI18n()
@@ -23,7 +25,7 @@ const { t } = useI18n()
       <div v-for="i in Math.max(items.length, 1)" :key="i" class="h-12 rounded-lg bg-muted animate-pulse" />
     </template>
     <div v-else-if="!hasRelease" class="p-3 rounded-lg border border-dashed border-border text-center">
-      <span class="text-sm text-muted-foreground">{{ t('download.noRelease') }}</span>
+      <span class="text-sm text-muted-foreground">{{ t(failed ? 'common.loadFailed' : 'download.noRelease') }}</span>
     </div>
     <template v-else>
       <template v-for="item in items" :key="item.label">

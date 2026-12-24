@@ -12,15 +12,21 @@ useSeoMeta({
 
 // Fetch extensions on mount (middleware already ensures auth)
 const loading = ref(true)
-onMounted(async () => {
+const loadFailed = ref(false)
+
+async function loadExtensions() {
+  loading.value = true
+  loadFailed.value = false
   try {
     await store.fetchMyExtensions()
-  } catch (error) {
-    console.error('Failed to load extensions:', error)
+  } catch {
+    loadFailed.value = true
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(loadExtensions)
 
 // Search
 const searchQuery = ref('')
@@ -56,12 +62,12 @@ function formatDate(dateString: string) {
             {{ t('developer.extensions.description') }}
           </p>
         </div>
-        <NuxtLinkLocale to="/developer/extensions/new">
-          <ShadcnButton>
+        <ShadcnButton as-child>
+          <NuxtLinkLocale to="/developer/extensions/new">
             <Plus class="h-4 w-4 mr-2" />
             {{ t('developer.extensions.create') }}
-          </ShadcnButton>
-        </NuxtLinkLocale>
+          </NuxtLinkLocale>
+        </ShadcnButton>
       </div>
 
       <!-- Search -->
@@ -74,19 +80,21 @@ function formatDate(dateString: string) {
         />
       </div>
 
+      <LoadError v-if="loadFailed" @retry="loadExtensions" />
+
       <!-- Extensions List -->
-      <ShadcnCard>
+      <ShadcnCard v-else>
         <ShadcnCardContent class="p-0">
           <!-- Empty State -->
           <div v-if="filteredExtensions.length === 0" class="text-center py-12">
             <Package class="h-12 w-12 mx-auto text-muted-foreground/50" />
             <p class="mt-4 text-muted-foreground">{{ t('developer.extensions.empty') }}</p>
-            <NuxtLinkLocale to="/developer/extensions/new" class="mt-4 inline-block">
-              <ShadcnButton variant="outline">
+            <ShadcnButton as-child variant="outline" class="mt-4">
+              <NuxtLinkLocale to="/developer/extensions/new">
                 <Plus class="h-4 w-4 mr-2" />
                 {{ t('developer.extensions.create') }}
-              </ShadcnButton>
-            </NuxtLinkLocale>
+              </NuxtLinkLocale>
+            </ShadcnButton>
           </div>
 
           <!-- Table -->
@@ -126,9 +134,9 @@ function formatDate(dateString: string) {
                     {{ formatDate(extension.updatedAt) }}
                   </td>
                   <td class="p-4 text-right">
-                    <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}`">
-                      <ShadcnButton variant="ghost" size="sm">{{ t('marketplace.extension.edit') }}</ShadcnButton>
-                    </NuxtLinkLocale>
+                    <ShadcnButton as-child variant="ghost" size="sm">
+                      <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}`">{{ t('marketplace.extension.edit') }}</NuxtLinkLocale>
+                    </ShadcnButton>
                   </td>
                 </tr>
               </tbody>

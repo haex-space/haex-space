@@ -21,9 +21,12 @@ const extension = ref<PublisherExtension | null>(null)
 const versions = ref<ExtensionVersion[]>([])
 const loading = ref(true)
 const notFound = ref(false)
+const loadFailed = ref(false)
 
 // Load extension and versions
-onMounted(async () => {
+async function load() {
+  loading.value = true
+  loadFailed.value = false
   try {
     // Fetch extension
     let found = store.extensions.find(e => e.slug === extensionSlug.value)
@@ -39,12 +42,14 @@ onMounted(async () => {
     } else {
       notFound.value = true
     }
-  } catch (error) {
-    console.error('Failed to load versions:', error)
+  } catch {
+    loadFailed.value = true
   } finally {
     loading.value = false
   }
-})
+}
+
+onMounted(load)
 
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleDateString(undefined, {
@@ -76,13 +81,15 @@ async function downloadVersion(version: string) {
       <Loader2 class="h-8 w-8 animate-spin text-primary" />
     </div>
 
+    <LoadError v-else-if="loadFailed" @retry="load" />
+
     <!-- Not found -->
     <div v-else-if="notFound" class="text-center py-12">
       <Package class="h-12 w-12 mx-auto text-muted-foreground/50" />
       <p class="mt-4 text-muted-foreground">{{ t('developer.extensions.versions.notFound') }}</p>
-      <NuxtLinkLocale to="/developer/extensions" class="mt-4 inline-block">
-        <ShadcnButton variant="outline">{{ t('developer.extensions.versions.backToList') }}</ShadcnButton>
-      </NuxtLinkLocale>
+      <ShadcnButton as-child variant="outline" class="mt-4">
+        <NuxtLinkLocale to="/developer/extensions">{{ t('developer.extensions.versions.backToList') }}</NuxtLinkLocale>
+      </ShadcnButton>
     </div>
 
     <!-- Versions list -->
@@ -106,7 +113,7 @@ async function downloadVersion(version: string) {
             <History v-else class="h-6 w-6 text-muted-foreground" />
           </div>
           <div>
-            <h1 class="text-2xl font-bold">{{ t('developer.extensions.versions.title') }}</h1>
+            <h1 class="text-3xl font-bold">{{ t('developer.extensions.versions.title') }}</h1>
             <p class="text-muted-foreground">{{ extension.name }}</p>
           </div>
         </div>

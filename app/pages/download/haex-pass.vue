@@ -14,7 +14,7 @@ interface HaexPassRelease {
   assets: Array<{ name: string, browser_download_url: string, size: number }>
 }
 
-const { data: release, pending } = await useFetch<HaexPassRelease>('/api/releases/haex-pass')
+const { data: release, pending, error } = await useFetch<HaexPassRelease>('/api/releases/haex-pass')
 
 const version = computed(() => release.value?.version ?? '...')
 
@@ -107,7 +107,7 @@ const features = computed(() => [
             </ShadcnCardDescription>
           </ShadcnCardHeader>
           <ShadcnCardContent>
-            <DownloadLinks :items="browser.downloads" :pending="pending" :has-release="!!release" />
+            <DownloadLinks :items="browser.downloads" :pending="pending" :has-release="!!release" :failed="!!error && error.statusCode !== 404" />
           </ShadcnCardContent>
         </ShadcnCard>
       </div>

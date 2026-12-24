@@ -10,15 +10,23 @@ useSeoMeta({
   description: 'Manage your extensions on the haex marketplace.',
 })
 
-// Fetch extensions on mount (middleware already ensures auth)
-onMounted(async () => {
-  if (!store.hasPublisher) return
+const loading = ref(true)
+const loadFailed = ref(false)
+
+async function loadExtensions() {
+  loading.value = true
+  loadFailed.value = false
   try {
-    await store.fetchMyExtensions()
-  } catch (error) {
-    console.error('Failed to load extensions:', error)
+    if (store.hasPublisher) await store.fetchMyExtensions()
+  } catch {
+    loadFailed.value = true
+  } finally {
+    loading.value = false
   }
-})
+}
+
+// The middleware already ensures auth
+onMounted(loadExtensions)
 
 // Calculate stats
 const totalDownloads = computed(() => {
@@ -38,7 +46,7 @@ const averageRating = computed(() => {
 <template>
   <div class="container mx-auto px-4 py-8">
     <!-- Loading state -->
-    <div v-if="store.loading" class="flex items-center justify-center min-h-[50vh]">
+    <div v-if="loading" class="flex items-center justify-center min-h-[50vh]">
       <Loader2 class="h-8 w-8 animate-spin text-primary" />
     </div>
 
@@ -63,16 +71,18 @@ const averageRating = computed(() => {
             <p class="text-muted-foreground mt-1">
               {{ t('developer.dashboard.setupPublisher.description') }}
             </p>
-            <NuxtLinkLocale to="/developer/settings" class="mt-4 inline-block">
-              <ShadcnButton>{{ t('developer.dashboard.setupPublisher.cta') }}</ShadcnButton>
-            </NuxtLinkLocale>
+            <ShadcnButton as-child class="mt-4">
+              <NuxtLinkLocale to="/developer/settings">{{ t('developer.dashboard.setupPublisher.cta') }}</NuxtLinkLocale>
+            </ShadcnButton>
           </div>
         </div>
       </ShadcnCardContent>
     </ShadcnCard>
 
+    <LoadError v-if="loadFailed" @retry="loadExtensions" />
+
     <!-- Stats -->
-    <div v-if="store.hasPublisher" class="grid gap-4 md:grid-cols-3">
+    <div v-if="store.hasPublisher && !loadFailed" class="grid gap-4 md:grid-cols-3">
       <ShadcnCard>
         <ShadcnCardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
           <ShadcnCardTitle class="text-sm font-medium">{{ t('developer.dashboard.stats.totalExtensions') }}</ShadcnCardTitle>
@@ -103,29 +113,29 @@ const averageRating = computed(() => {
     </div>
 
     <!-- Extensions List -->
-    <ShadcnCard v-if="store.hasPublisher">
+    <ShadcnCard v-if="store.hasPublisher && !loadFailed">
       <ShadcnCardHeader class="flex flex-row items-center justify-between">
         <div>
           <ShadcnCardTitle>{{ t('developer.dashboard.extensions.title') }}</ShadcnCardTitle>
         </div>
-        <NuxtLinkLocale to="/developer/extensions/new">
-          <ShadcnButton size="sm">
+        <ShadcnButton as-child size="sm">
+          <NuxtLinkLocale to="/developer/extensions/new">
             <Plus class="h-4 w-4 mr-2" />
             {{ t('developer.dashboard.extensions.create') }}
-          </ShadcnButton>
-        </NuxtLinkLocale>
+          </NuxtLinkLocale>
+        </ShadcnButton>
       </ShadcnCardHeader>
       <ShadcnCardContent>
         <!-- Empty State -->
         <div v-if="store.extensions.length === 0" class="text-center py-12">
           <Package class="h-12 w-12 mx-auto text-muted-foreground/50" />
           <p class="mt-4 text-muted-foreground">{{ t('developer.dashboard.extensions.empty') }}</p>
-          <NuxtLinkLocale to="/developer/extensions/new" class="mt-4 inline-block">
-            <ShadcnButton variant="outline">
+          <ShadcnButton as-child variant="outline" class="mt-4">
+            <NuxtLinkLocale to="/developer/extensions/new">
               <Plus class="h-4 w-4 mr-2" />
               {{ t('developer.dashboard.extensions.create') }}
-            </ShadcnButton>
-          </NuxtLinkLocale>
+            </NuxtLinkLocale>
+          </ShadcnButton>
         </div>
 
         <!-- Extensions Table -->
@@ -155,17 +165,17 @@ const averageRating = computed(() => {
                 <p class="text-sm font-medium">{{ extension.totalDownloads.toLocaleString() }}</p>
                 <p class="text-xs text-muted-foreground">{{ t('developer.extensions.table.downloads') }}</p>
               </div>
-              <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}`">
-                <ShadcnButton variant="ghost" size="sm">{{ t('marketplace.extension.edit') }}</ShadcnButton>
-              </NuxtLinkLocale>
+              <ShadcnButton as-child variant="ghost" size="sm">
+                <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}`">{{ t('marketplace.extension.edit') }}</NuxtLinkLocale>
+              </ShadcnButton>
             </div>
           </div>
 
           <!-- View All Link -->
           <div v-if="store.extensions.length > 5" class="text-center pt-4">
-            <NuxtLinkLocale to="/developer/extensions">
-              <ShadcnButton variant="link">{{ t('developer.dashboard.extensions.viewAll') }}</ShadcnButton>
-            </NuxtLinkLocale>
+            <ShadcnButton as-child variant="link">
+              <NuxtLinkLocale to="/developer/extensions">{{ t('developer.dashboard.extensions.viewAll') }}</NuxtLinkLocale>
+            </ShadcnButton>
           </div>
         </div>
       </ShadcnCardContent>

@@ -27,6 +27,10 @@
     "cancel": "Abbrechen",
     "close": "Schließen",
     "notifications": "Benachrichtigungen",
-    "logoutFailed": "Abmelden fehlgeschlagen"
+    "logoutFailed": "Abmelden fehlgeschlagen",
+    "loadFailed": "Laden fehlgeschlagen. Bitte versuche es später erneut.",
+    "retry": "Erneut versuchen",
+    "loadMore": "Mehr laden",
+    "menu": "Menü"
   }
 }
