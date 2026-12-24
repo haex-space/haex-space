@@ -13,10 +13,8 @@
       "title": "Experimental Build",
       "description": "Nightly builds are automated and may contain bugs or incomplete features. Use at your own risk."
     },
-    "desktop": "Desktop",
     "mobile": "Mobile",
     "comingSoon": "Coming Soon",
-    "whyVault": "Why haex-vault?",
     "requirements": {
       "title": "System Requirements",
       "desktop": "Desktop OS",

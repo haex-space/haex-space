@@ -146,39 +146,39 @@ async function handleMarketplaceLogout() {
             </ShadcnDropdownMenuContent>
           </ShadcnDropdownMenu>
 
-          <!-- Header Actions Slot (default: marketplace login/logout) -->
-          <slot name="header-actions">
-            <template v-if="marketplaceStore.isAuthenticated">
-              <ShadcnDropdownMenu>
-                <ShadcnDropdownMenuTrigger as-child>
-                  <ShadcnButton variant="ghost" size="icon">
-                    <Store class="h-4 w-4" />
-                    <span class="sr-only">{{ t('common.account') }}</span>
-                  </ShadcnButton>
-                </ShadcnDropdownMenuTrigger>
-                <ShadcnDropdownMenuContent align="end">
-                  <ShadcnDropdownMenuLabel>{{ marketplaceStore.user?.email }}</ShadcnDropdownMenuLabel>
-                  <ShadcnDropdownMenuSeparator />
-                  <ShadcnDropdownMenuItem as-child>
-                    <NuxtLinkLocale to="/developer" class="flex items-center gap-2 cursor-pointer">
-                      <User class="h-4 w-4" />
-                      {{ t('common.developerDashboard') }}
-                    </NuxtLinkLocale>
-                  </ShadcnDropdownMenuItem>
-                  <ShadcnDropdownMenuSeparator />
-                  <ShadcnDropdownMenuItem class="flex items-center gap-2 cursor-pointer text-destructive" @click="handleMarketplaceLogout">
-                    <LogOut class="h-4 w-4" />
-                    {{ t('common.logout') }}
-                  </ShadcnDropdownMenuItem>
-                </ShadcnDropdownMenuContent>
-              </ShadcnDropdownMenu>
-            </template>
-            <template v-else>
-              <ShadcnButton as-child variant="outline">
-                <NuxtLinkLocale to="/auth/login">{{ t('common.login') }}</NuxtLinkLocale>
-              </ShadcnButton>
-            </template>
-          </slot>
+          <!-- Marketplace login/logout -->
+          <template v-if="marketplaceStore.isAuthenticated">
+            <ShadcnDropdownMenu>
+              <ShadcnDropdownMenuTrigger as-child>
+                <ShadcnButton variant="ghost" size="icon">
+                  <Store class="h-4 w-4" />
+                  <span class="sr-only">{{ t('common.account') }}</span>
+                </ShadcnButton>
+              </ShadcnDropdownMenuTrigger>
+              <ShadcnDropdownMenuContent align="end">
+                <ShadcnDropdownMenuLabel>{{ marketplaceStore.user?.email }}</ShadcnDropdownMenuLabel>
+                <ShadcnDropdownMenuSeparator />
+                <ShadcnDropdownMenuItem as-child>
+                  <NuxtLinkLocale to="/developer" class="flex items-center gap-2 cursor-pointer">
+                    <User class="h-4 w-4" />
+                    {{ t('common.developerDashboard') }}
+                  </NuxtLinkLocale>
+                </ShadcnDropdownMenuItem>
+                <ShadcnDropdownMenuSeparator />
+                <ShadcnDropdownMenuItem class="flex items-center gap-2 cursor-pointer text-destructive" @click="handleMarketplaceLogout">
+                  <LogOut class="h-4 w-4" />
+                  {{ t('common.logout') }}
+                </ShadcnDropdownMenuItem>
+              </ShadcnDropdownMenuContent>
+            </ShadcnDropdownMenu>
+          </template>
+          <template v-else>
+            <ShadcnButton as-child variant="outline">
+              <NuxtLinkLocale to="/auth/login">{{ t('common.login') }}</NuxtLinkLocale>
+            </ShadcnButton>
+          </template>
+
+          <MobileNav />
         </div>
       </nav>
     </header>

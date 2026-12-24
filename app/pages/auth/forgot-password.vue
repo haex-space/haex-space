@@ -19,6 +19,9 @@ const email = ref("");
 const loading = ref(false);
 const success = ref(false);
 
+const turnstileToken = ref("");
+const turnstileRef = ref();
+
 onMounted(async () => {
   await marketplaceStore.init();
 });
@@ -36,6 +39,7 @@ async function handleSubmit() {
       email.value,
       {
         redirectTo: `${window.location.origin}/auth/reset-password`,
+        captchaToken: turnstileToken.value,
       },
     );
 
@@ -46,6 +50,9 @@ async function handleSubmit() {
     success.value = true;
   } catch (e: unknown) {
     toast.error(t("auth.forgotPassword.errors.failed"), { description: errorMessage(e) });
+    // The token was used up by this attempt
+    turnstileToken.value = "";
+    turnstileRef.value?.reset();
   } finally {
     loading.value = false;
   }
@@ -92,8 +99,7 @@ async function handleSubmit() {
           />
         </div>
 
-
-        <ShadcnButton type="submit" class="w-full" :disabled="loading">
+        <ShadcnButton type="submit" class="w-full" :disabled="loading || !turnstileToken">
           <Loader2 v-if="loading" class="w-4 h-4 mr-2 animate-spin" />
           {{ t("auth.forgotPassword.submit") }}
         </ShadcnButton>
@@ -104,6 +110,12 @@ async function handleSubmit() {
             {{ t("auth.forgotPassword.backToLogin") }}
           </NuxtLinkLocale>
         </div>
+
+        <ClientOnly>
+          <div class="flex justify-center">
+            <NuxtTurnstile ref="turnstileRef" v-model="turnstileToken" />
+          </div>
+        </ClientOnly>
       </form>
     </ShadcnCardContent>
   </ShadcnCard>

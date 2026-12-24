@@ -6,26 +6,11 @@
       "empty": "Du hast noch keine Extensions erstellt.",
       "create": "Extension erstellen",
       "search": "Extensions suchen...",
-      "filters": {
-        "all": "Alle",
-        "published": "Veröffentlicht",
-        "draft": "Entwurf",
-        "pending": "In Prüfung"
-      },
       "table": {
         "name": "Name",
-        "status": "Status",
         "downloads": "Downloads",
-        "rating": "Bewertung",
         "updated": "Aktualisiert",
         "actions": "Aktionen"
-      },
-      "status": {
-        "draft": "Entwurf",
-        "pending_review": "In Prüfung",
-        "published": "Veröffentlicht",
-        "rejected": "Abgelehnt",
-        "unlisted": "Nicht gelistet"
       },
       "new": {
         "title": "Extension erstellen",
@@ -47,27 +32,19 @@
           "valid": "Gültiges Extension-Paket",
           "author": "Autor",
           "permissions": "HTTP Berechtigungen",
-          "versionExists": "Diese Version existiert bereits. Bitte erhöhe die Versionsnummer in deinem Manifest.",
-          "uploadFailed": "Extension-Paket konnte nicht hochgeladen werden."
+          "versionExists": "Diese Version existiert bereits. Bitte erhöhe die Versionsnummer in deinem Manifest."
         },
         "created": "Extension hochgeladen",
         "createFailed": "Extension konnte nicht hochgeladen werden"
       },
       "edit": {
-        "title": "Extension bearbeiten",
         "save": "Änderungen speichern",
         "saving": "Speichern...",
         "saved": "Änderungen erfolgreich gespeichert!",
         "error": "Speichern fehlgeschlagen. Bitte versuche es erneut.",
         "versions": "Alle Versionen anzeigen",
-        "uploadVersion": "Neue Version hochladen",
         "icon": "Extension Icon",
-        "iconDescription": "Lade ein quadratisches Icon hoch (empfohlen: 256x256 Pixel).",
-        "iconFromBundle": "Das Icon wird aus deinem Extension-Paket extrahiert.",
-        "changeIcon": "Icon ändern",
         "preview": "Vorschau",
-        "publish": "Veröffentlichen",
-        "unpublish": "Veröffentlichung aufheben",
         "delete": "Extension löschen",
         "deleteWarning": "Dies löscht deine Extension dauerhaft, einschließlich aller Versionen, Screenshots, Reviews und Download-Statistiken. Diese Aktion kann nicht rückgängig gemacht werden.",
         "deleteConfirm": "Löschen",
@@ -82,7 +59,6 @@
         "description": "Beschreibung",
         "descriptionPlaceholder": "Schreibe eine ausführliche Beschreibung deiner Extension...\n\nDu kannst Markdown-Formatierung verwenden und Bilder einbetten.",
         "markdownSupported": "Markdown-Formatierung wird unterstützt. Klicke auf 'Bild hinzufügen' um Bilder hochzuladen und einzubetten.",
-        "addImage": "Bild hinzufügen",
         "tagsHint": "Tags mit Kommas trennen",
         "statistics": "Statistiken",
         "downloads": "Downloads",
@@ -94,18 +70,9 @@
         "deleteFailed": "Extension konnte nicht gelöscht werden"
       },
       "version": {
-        "title": "Version hochladen",
         "number": "Versionsnummer",
-        "numberDescription": "Semantische Version (z.B. 1.0.0)",
-        "bundle": "Extension Bundle",
-        "bundleDescription": "Lade dein Extension-Paket hoch (.zip-Datei).",
-        "changelog": "Änderungsprotokoll",
-        "changelogDescription": "Was ist neu in dieser Version?",
         "upload": "Neue Version",
         "uploadDescription": "Lade eine neue Version deiner Extension hoch.",
-        "uploadButton": "Version hochladen",
-        "uploading": "Hochladen...",
-        "uploaded": "Version erfolgreich hochgeladen!",
         "publicKeyMismatch": "Der Public Key stimmt nicht überein. Stelle sicher, dass du das richtige Extension-Paket hochlädst.",
         "uploadOnSave": "Diese Version wird beim Speichern hochgeladen.",
         "versionTooLow": "Version {new} muss höher sein als die aktuelle Version {current}.",

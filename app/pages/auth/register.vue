@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
-import { Loader2, Eye, EyeOff } from '@lucide/vue'
+import { Loader2 } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 definePageMeta({
@@ -10,6 +10,7 @@ definePageMeta({
 const { t } = useI18n()
 const localePath = useLocalePath()
 const marketplaceStore = useMarketplaceStore()
+const passwordLabels = usePasswordLabels()
 
 useSeoMeta({
   title: 'Create Account - haex.space',
@@ -22,8 +23,6 @@ const form = reactive({
   confirmPassword: '',
   loading: false,
   error: '',
-  showPassword: false,
-  showConfirmPassword: false,
 })
 
 const turnstileToken = ref<string>('')
@@ -53,6 +52,8 @@ async function handleRegister() {
     await navigateTo(localePath('/auth/check-email'))
   } catch (e: unknown) {
     toast.error(t('auth.register.errors.failed'), { description: errorMessage(e) })
+    // The token was used up by this attempt
+    turnstileToken.value = ''
     turnstileRef.value?.reset()
   } finally {
     form.loading = false
@@ -86,51 +87,25 @@ async function handleRegister() {
         </div>
         <div class="space-y-2">
           <ShadcnLabel for="password">{{ t('auth.register.password') }}</ShadcnLabel>
-          <div class="relative">
-            <ShadcnInput
-              id="password"
-              v-model="form.password"
-              :type="form.showPassword ? 'text' : 'password'"
-              :placeholder="t('auth.register.passwordPlaceholder')"
-              required
-              :disabled="form.loading"
-              class="pr-10"
-            />
-            <button
-              type="button"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              :aria-label="t('auth.register.showPassword')"
-              :aria-pressed="form.showPassword"
-              @click="form.showPassword = !form.showPassword"
-            >
-              <Eye v-if="!form.showPassword" class="w-4 h-4" />
-              <EyeOff v-else class="w-4 h-4" />
-            </button>
-          </div>
+          <UiInputPassword
+            id="password"
+            v-model="form.password"
+            :labels="passwordLabels"
+            :placeholder="t('auth.register.passwordPlaceholder')"
+            required
+            :disabled="form.loading"
+          />
         </div>
         <div class="space-y-2">
           <ShadcnLabel for="confirmPassword">{{ t('auth.register.confirmPassword') }}</ShadcnLabel>
-          <div class="relative">
-            <ShadcnInput
-              id="confirmPassword"
-              v-model="form.confirmPassword"
-              :type="form.showConfirmPassword ? 'text' : 'password'"
-              :placeholder="t('auth.register.confirmPasswordPlaceholder')"
-              required
-              :disabled="form.loading"
-              class="pr-10"
-            />
-            <button
-              type="button"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              :aria-label="t('auth.register.showPassword')"
-              :aria-pressed="form.showConfirmPassword"
-              @click="form.showConfirmPassword = !form.showConfirmPassword"
-            >
-              <Eye v-if="!form.showConfirmPassword" class="w-4 h-4" />
-              <EyeOff v-else class="w-4 h-4" />
-            </button>
-          </div>
+          <UiInputPassword
+            id="confirmPassword"
+            v-model="form.confirmPassword"
+            :labels="passwordLabels"
+            :placeholder="t('auth.register.confirmPasswordPlaceholder')"
+            required
+            :disabled="form.loading"
+          />
         </div>
 
         <p v-if="form.error" class="text-sm text-destructive">

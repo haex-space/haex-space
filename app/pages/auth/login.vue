@@ -10,6 +10,7 @@ definePageMeta({
 const { t } = useI18n();
 const localePath = useLocalePath();
 const marketplaceStore = useMarketplaceStore();
+const passwordLabels = usePasswordLabels();
 
 useSeoMeta({
   title: "Login - haex.space",
@@ -40,6 +41,8 @@ async function handleLogin() {
     await navigateTo(localePath("/developer"));
   } catch (e: unknown) {
     toast.error(t("auth.login.errors.failed"), { description: errorMessage(e) });
+    // The token was used up by this attempt
+    turnstileToken.value = ""
     turnstileRef.value?.reset();
   } finally {
     form.loading = false;
@@ -82,10 +85,10 @@ async function handleLogin() {
               {{ t("auth.login.forgotPassword") }}
             </NuxtLinkLocale>
           </div>
-          <ShadcnInput
+          <UiInputPassword
             id="password"
             v-model="form.password"
-            type="password"
+            :labels="passwordLabels"
             :placeholder="t('auth.login.passwordPlaceholder')"
             required
             :disabled="form.loading"

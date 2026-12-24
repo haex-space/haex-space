@@ -25,8 +25,6 @@ if (definition.value === undefined && import.meta.dev) {
 
 const id = useId()
 const headingId = `${id}-title`
-const panelId = `${id}-panel`
-const tabId = (flow: string) => `${id}-tab-${flow}`
 
 const texts = computed<SceneTexts>(() => {
   const d = definition.value
@@ -154,19 +152,6 @@ useIntersectionObserver(root, ([entry]) => {
   visible.value = entry?.isIntersecting ?? false
 })
 
-const tabs = ref<HTMLElement[]>([])
-function onTabKey(event: KeyboardEvent, index: number) {
-  const flows = definition.value?.flows ?? []
-  const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: flows.length - 1 }[event.key]
-  if (target === undefined) return
-  event.preventDefault()
-  const wrapped = (target + flows.length) % flows.length
-  const chosen = flows[wrapped]
-  if (chosen === undefined) return
-  act((d, state) => selectFlow(d, state, chosen.id))
-  nextTick(() => tabs.value[wrapped]?.focus())
-}
-
 // Without JavaScript the live scene and the tabs do nothing; the still picture of the first flow stands in for them
 // (FR-018). The step list below is server-rendered text either way.
 const stillBase = `/${PICTURE_DIR.replace(/^public\//, '')}`
@@ -203,93 +188,82 @@ const size = computed(() => definition.value?.size ?? [1, 1])
       </ol>
     </noscript>
 
-    <div role="tablist" :aria-label="t(`${base}.title`)" class="flow-live flex flex-wrap gap-2 mb-4">
-      <button
-        v-for="(item, index) in definition.flows"
-        :id="tabId(item.id)"
-        :key="item.id"
-        :ref="(el) => { if (el) tabs[index] = el as HTMLElement }"
-        type="button"
-        role="tab"
-        :aria-selected="item.id === flowId"
-        :aria-controls="panelId"
-        :tabindex="item.id === flowId ? 0 : -1"
-        class="rounded-md border px-3 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        :class="item.id === flowId ? 'border-primary bg-hover text-foreground' : 'text-muted-foreground hover:text-foreground'"
-        @click="act((d, state) => selectFlow(d, state, item.id))"
-        @keydown="onTabKey($event, index)"
-      >
-        {{ t(`${base}.flows.${item.id}`) }}
-      </button>
-    </div>
+    <ShadcnTabs :model-value="flowId" class="gap-0" @update:model-value="(chosen) => act((d, state) => selectFlow(d, state, String(chosen)))">
+      <ShadcnTabsList :aria-label="t(`${base}.title`)" class="flow-live h-auto flex-wrap mb-4">
+        <ShadcnTabsTrigger v-for="item in definition.flows" :key="item.id" :value="item.id">
+          {{ t(`${base}.flows.${item.id}`) }}
+        </ShadcnTabsTrigger>
+      </ShadcnTabsList>
 
-    <div :id="panelId" role="tabpanel" :aria-labelledby="tabId(flowId)">
-      <!-- The box scrolls sideways on a narrow screen, the page does not -->
-      <div ref="viewport" class="flow-live overflow-x-auto rounded-md border bg-background outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" tabindex="0">
-        <div class="relative min-w-[900px]">
-          <div ref="scene" class="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full" v-html="sceneHtml" />
-          <svg
-            class="pointer-events-none absolute inset-0 h-full w-full"
-            :viewBox="`0 0 ${size[0]} ${size[1]}`"
-            aria-hidden="true"
-          >
-            <circle ref="marker" r="7" visibility="hidden" style="fill: var(--primary); stroke: var(--card); stroke-width: 2" />
-          </svg>
-        </div>
-      </div>
-
-      <ClientOnly>
-        <div class="mt-4 flex flex-wrap items-center gap-2">
-          <ShadcnButton
-            variant="outline"
-            size="icon"
-            :aria-label="t(`${base}.controls.previous`)"
-            :disabled="stepIndex === 0"
-            @click="act(previous)"
-          >
-            <ChevronLeft aria-hidden="true" />
-          </ShadcnButton>
-          <ShadcnButton
-            variant="outline"
-            size="icon"
-            :aria-label="playing ? t(`${base}.controls.pause`) : t(`${base}.controls.play`)"
-            @click="act((_, state) => (state.playing ? pause(state) : play(state)))"
-          >
-            <Pause v-if="playing" aria-hidden="true" />
-            <Play v-else aria-hidden="true" />
-          </ShadcnButton>
-          <ShadcnButton
-            variant="outline"
-            size="icon"
-            :aria-label="t(`${base}.controls.next`)"
-            :disabled="stepIndex === stepIds.length - 1"
-            @click="act(next)"
-          >
-            <ChevronRight aria-hidden="true" />
-          </ShadcnButton>
-          <span class="ml-2 text-sm text-muted-foreground" aria-live="polite">{{ position }}</span>
-        </div>
-      </ClientOnly>
-
-      <ol class="flow-live mt-4 space-y-1" role="list">
-        <li v-for="(stepId, index) in stepIds" :key="`${flowId}-${index}`">
-          <button
-            type="button"
-            class="flex w-full items-start gap-3 rounded-md border border-transparent px-2 py-1.5 text-left text-sm outline-none transition-colors hover:bg-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            :class="index === stepIndex ? 'border-border bg-hover' : ''"
-            :aria-current="index === stepIndex ? 'step' : undefined"
-            @click="act((d, state) => selectStep(d, state, index))"
-          >
-            <span
-              class="mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full border-2 border-primary bg-card text-[11px] font-bold leading-none text-foreground"
+      <!-- One panel for all flows: the scene in it changes with the chosen one -->
+      <ShadcnTabsContent :value="flowId" force-mount>
+        <!-- The box scrolls sideways on a narrow screen, the page does not -->
+        <div ref="viewport" class="flow-live overflow-x-auto rounded-md border bg-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50" tabindex="0">
+          <div class="relative min-w-4xl">
+            <div ref="scene" class="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full" v-html="sceneHtml" />
+            <svg
+              class="pointer-events-none absolute inset-0 h-full w-full"
+              :viewBox="`0 0 ${size[0]} ${size[1]}`"
               aria-hidden="true"
             >
-              {{ index + 1 }}
-            </span>
-            <span class="text-foreground">{{ t(`${base}.steps.${stepId}`) }}</span>
-          </button>
-        </li>
-      </ol>
-    </div>
+              <circle ref="marker" r="7" visibility="hidden" style="fill: var(--primary); stroke: var(--card); stroke-width: 2" />
+            </svg>
+          </div>
+        </div>
+
+        <ClientOnly>
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <ShadcnButton
+              variant="outline"
+              size="icon"
+              :aria-label="t(`${base}.controls.previous`)"
+              :disabled="stepIndex === 0"
+              @click="act(previous)"
+            >
+              <ChevronLeft aria-hidden="true" />
+            </ShadcnButton>
+            <ShadcnButton
+              variant="outline"
+              size="icon"
+              :aria-label="playing ? t(`${base}.controls.pause`) : t(`${base}.controls.play`)"
+              @click="act((_, state) => (state.playing ? pause(state) : play(state)))"
+            >
+              <Pause v-if="playing" aria-hidden="true" />
+              <Play v-else aria-hidden="true" />
+            </ShadcnButton>
+            <ShadcnButton
+              variant="outline"
+              size="icon"
+              :aria-label="t(`${base}.controls.next`)"
+              :disabled="stepIndex === stepIds.length - 1"
+              @click="act(next)"
+            >
+              <ChevronRight aria-hidden="true" />
+            </ShadcnButton>
+            <span class="ml-2 text-sm text-muted-foreground" :aria-live="playing ? 'off' : 'polite'">{{ position }}</span>
+          </div>
+        </ClientOnly>
+
+        <ol class="flow-live mt-4 space-y-1" role="list">
+          <li v-for="(stepId, index) in stepIds" :key="`${flowId}-${index}`">
+            <button
+              type="button"
+              class="flex w-full items-start gap-3 rounded-md border border-transparent px-2 py-1.5 text-left text-sm outline-none transition-colors hover:bg-hover focus-visible:ring-3 focus-visible:ring-ring/50"
+              :class="index === stepIndex ? 'border-border bg-hover' : ''"
+              :aria-current="index === stepIndex ? 'step' : undefined"
+              @click="act((d, state) => selectStep(d, state, index))"
+            >
+              <span
+                class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-card text-xs font-bold leading-none text-foreground"
+                aria-hidden="true"
+              >
+                {{ index + 1 }}
+              </span>
+              <span class="text-foreground">{{ t(`${base}.steps.${stepId}`) }}</span>
+            </button>
+          </li>
+        </ol>
+      </ShadcnTabsContent>
+    </ShadcnTabs>
   </section>
 </template>

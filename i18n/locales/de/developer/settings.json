@@ -31,11 +31,7 @@
       },
       "account": {
         "title": "Konto",
-        "email": "E-Mail-Adresse",
-        "changePassword": "Passwort ändern",
-        "dangerZone": "Gefahrenzone",
-        "deleteAccount": "Konto löschen",
-        "deleteWarning": "Sobald du dein Konto löschst, gibt es kein Zurück. Bitte sei dir sicher."
+        "email": "E-Mail-Adresse"
       },
       "apiKeys": {
         "title": "API-Schlüssel",
@@ -60,7 +56,6 @@
         "deleteTitle": "API-Schlüssel löschen",
         "deleteDescription": "Bist du sicher, dass du den Schlüssel \"{name}\" löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
         "deleteConfirm": "Löschen",
-        "copy": "Schlüssel kopieren",
         "deleted": "API-Schlüssel gelöscht",
         "createFailed": "API-Schlüssel konnte nicht erstellt werden",
         "deleteFailed": "API-Schlüssel konnte nicht gelöscht werden"

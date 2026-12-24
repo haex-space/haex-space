@@ -9,6 +9,7 @@ definePageMeta({
 
 const { t } = useI18n();
 const marketplaceStore = useMarketplaceStore();
+const passwordLabels = usePasswordLabels();
 
 useSeoMeta({
   title: t("auth.resetPassword.title") + " - haex.space",
@@ -153,10 +154,10 @@ async function handleSubmit() {
       <form v-else class="space-y-4" @submit.prevent="handleSubmit">
         <div class="space-y-2">
           <ShadcnLabel for="password">{{ t("auth.resetPassword.password") }}</ShadcnLabel>
-          <ShadcnInput
+          <UiInputPassword
             id="password"
             v-model="password"
-            type="password"
+            :labels="passwordLabels"
             :placeholder="t('auth.resetPassword.passwordPlaceholder')"
             required
             :disabled="loading"
@@ -168,10 +169,10 @@ async function handleSubmit() {
 
         <div class="space-y-2">
           <ShadcnLabel for="confirm-password">{{ t("auth.resetPassword.confirmPassword") }}</ShadcnLabel>
-          <ShadcnInput
+          <UiInputPassword
             id="confirm-password"
             v-model="confirmPassword"
-            type="password"
+            :labels="passwordLabels"
             :placeholder="t('auth.resetPassword.confirmPasswordPlaceholder')"
             required
             :disabled="loading"
