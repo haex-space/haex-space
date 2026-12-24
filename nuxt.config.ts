@@ -35,7 +35,9 @@ export default defineNuxtConfig({
     },
     optimizeDeps: {
       exclude: ["@vueuse/core"],
-      include: ["@supabase/supabase-js"],
+      // postgrest-js reaches the browser as raw CommonJS ("exports is not defined") unless it is
+      // pre-bundled itself; the nested form is how pnpm's layout resolves it.
+      include: ["@supabase/supabase-js", "@supabase/supabase-js > @supabase/postgrest-js"],
     },
   },
 
