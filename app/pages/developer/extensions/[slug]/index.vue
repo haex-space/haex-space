@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
-import { ArrowLeft, Loader2, CheckCircle, AlertCircle, Package, ExternalLink, FileArchive, Save, History } from '@lucide/vue'
+import { ArrowLeft, Loader2, AlertCircle, Package, ExternalLink, FileArchive, Save, History } from '@lucide/vue'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import '~/lib/md-editor-config'
@@ -33,7 +33,6 @@ const form = reactive({
 
 // UI state
 const saving = ref(false)
-const saveSuccess = ref(false)
 
 // Version upload using composable with validation
 const {
@@ -118,7 +117,6 @@ async function handleSave() {
   if (!extension.value) return
 
   saving.value = true
-  saveSuccess.value = false
   versionUploadError.value = ''
 
   try {
@@ -170,11 +168,7 @@ async function handleSave() {
       delete store.descriptionDrafts[updated.slug]
     }
 
-    saveSuccess.value = true
     toast.success(t('developer.extensions.edit.saved'))
-    setTimeout(() => {
-      saveSuccess.value = false
-    }, 3000)
   } catch (err: unknown) {
     if (errorMessage(err)?.includes('Version already exists')) {
       versionUploadError.value = t('developer.extensions.new.upload.versionExists')
@@ -264,7 +258,6 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
           </NuxtLinkLocale>
           <ShadcnButton size="sm" :disabled="saving || !hasUnsavedChanges" @click="handleSave">
             <Loader2 v-if="saving" class="h-4 w-4 mr-2 animate-spin" />
-            <CheckCircle v-else-if="saveSuccess" class="h-4 w-4 mr-2" />
             <Save v-else class="h-4 w-4 mr-2" />
             {{ saving ? t('developer.extensions.edit.saving') : t('developer.extensions.edit.save') }}
           </ShadcnButton>
