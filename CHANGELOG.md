@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.12.0](https://github.com/haex-space/haex-space/compare/v1.11.1...v1.12.0) (2026-12-24)
+
+
+### Features
+
+* **ui:** use the shared haex UI layer ([3a71284](https://github.com/haex-space/haex-space/commit/3a712844f7073861856552879c3ab62d5c504af9))
+
+
+### Bug Fixes
+
+* **dev:** pre-bundle postgrest-js so that pages load in the dev server ([b5b6df5](https://github.com/haex-space/haex-space/commit/b5b6df5f65cd4e3a73150a918bec7fb581828517))
+* **ui:** keep danger and save messages readable in dark mode ([7e4853e](https://github.com/haex-space/haex-space/commit/7e4853e2bfd0d4ef132f895ec8b4b4aff70216f7))
+* **ui:** keep form labels spaced and notes readable ([cf6b8eb](https://github.com/haex-space/haex-space/commit/cf6b8ebd2c2419058b2d3935f8e3844da0fa96df))
+
 ## [1.11.1](https://github.com/haex-space/haex-space/compare/v1.11.0...v1.11.1) (2026-12-23)
 
 
