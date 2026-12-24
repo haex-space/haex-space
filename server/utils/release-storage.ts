@@ -193,19 +193,58 @@ export function assetExists(tagName: string, assetName: string): boolean {
 }
 
 /**
- * Whether every asset of a remote release is mirrored locally
+ * Whether an asset is stored locally with the size GitHub reports. A release
+ * job that runs again replaces assets under the same name.
  */
-export function isReleaseMirrored(release: RemoteRelease): boolean {
-  return release.assets.every((a) => assetExists(release.tag_name, a.name));
+function isAssetMirrored(
+  tagName: string,
+  asset: RemoteRelease["assets"][number]
+): boolean {
+  return (
+    assetExists(tagName, asset.name) &&
+    fs.statSync(getAssetFilePath(tagName, asset.name)).size === asset.size
+  );
 }
 
 /**
- * Mirrors a release's assets locally and records it as the latest release of
- * its channel. Returns false, leaving the previously mirrored release in
- * place, when the release has no channel here or none of its assets could be
- * stored.
+ * Whether every asset of a remote release is mirrored locally
  */
-export async function syncRelease(release: RemoteRelease): Promise<boolean> {
+export function isReleaseMirrored(release: RemoteRelease): boolean {
+  return release.assets.every((a) => isAssetMirrored(release.tag_name, a));
+}
+
+/** Whether a newer release of the same channel is already mirrored */
+function isSuperseded(release: RemoteRelease): boolean {
+  const current = isNightlyTag(release.tag_name)
+    ? getLatestNightlyRelease()
+    : getLatestStableRelease();
+  return (
+    current !== null &&
+    release.published_at !== null &&
+    current.tag_name !== release.tag_name &&
+    Date.parse(current.published_at) > Date.parse(release.published_at)
+  );
+}
+
+let syncQueue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Mirrors a release's assets locally and records it as the latest release of
+ * its channel. An asset that cannot be stored keeps its GitHub URL until a
+ * later sync fetches it. Returns false, leaving the previously mirrored release
+ * in place, when the release has no channel here, is older than the mirrored
+ * one, or none of its assets could be stored.
+ *
+ * Syncs run one after the other: the webhook and the manual endpoint can be
+ * called at the same time and would write the same files.
+ */
+export function syncRelease(release: RemoteRelease): Promise<boolean> {
+  const sync = syncQueue.then(() => mirrorRelease(release));
+  syncQueue = sync.catch(() => undefined);
+  return sync;
+}
+
+async function mirrorRelease(release: RemoteRelease): Promise<boolean> {
   const tag = release.tag_name;
 
   // Only two slots exist: latest stable and latest nightly. A prerelease that
@@ -219,8 +258,14 @@ export async function syncRelease(release: RemoteRelease): Promise<boolean> {
     return false;
   }
 
+  if (isSuperseded(release)) {
+    console.log(`[Releases] Skipping ${tag}, a newer release is mirrored`);
+    return false;
+  }
+
   console.log(`[Releases] Syncing release: ${tag}`);
-  const storedAssets: StoredAsset[] = [];
+  const assets: StoredAsset[] = [];
+  let storedCount = 0;
 
   for (const asset of release.assets) {
     if (!isSafePathSegment(asset.name)) {
@@ -229,7 +274,7 @@ export async function syncRelease(release: RemoteRelease): Promise<boolean> {
     }
 
     let size = asset.size;
-    if (!assetExists(tag, asset.name)) {
+    if (!isAssetMirrored(tag, asset)) {
       try {
         console.log(`[Releases] Downloading: ${asset.name}`);
         size = await downloadAsset(
@@ -238,18 +283,24 @@ export async function syncRelease(release: RemoteRelease): Promise<boolean> {
         );
       } catch (error) {
         console.error(`[Releases] Failed to download ${asset.name}:`, error);
+        assets.push({
+          name: asset.name,
+          size,
+          downloadUrl: asset.browser_download_url,
+        });
         continue;
       }
     }
 
-    storedAssets.push({
+    storedCount++;
+    assets.push({
       name: asset.name,
       size,
       downloadUrl: `/api/releases/download/${tag}/${asset.name}`,
     });
   }
 
-  if (storedAssets.length === 0) {
+  if (storedCount === 0) {
     console.error(`[Releases] No assets stored for ${tag}`);
     return false;
   }
@@ -258,7 +309,7 @@ export async function syncRelease(release: RemoteRelease): Promise<boolean> {
     tag_name: tag,
     prerelease: release.prerelease,
     published_at: release.published_at || new Date().toISOString(),
-    assets: storedAssets,
+    assets,
   });
   return true;
 }

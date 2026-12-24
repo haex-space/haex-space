@@ -23,7 +23,8 @@ interface ArtifactRun {
 const REPO_OWNER = "haex-space";
 const REPO_NAME = "haex-vault";
 
-export default defineEventHandler(async () => {
+// Cached: one call spends a GitHub API request per listed run
+export default defineCachedEventHandler(async () => {
   const config = useRuntimeConfig();
 
   // Use auth token for higher rate limits (5000 requests/hour vs 60)
@@ -89,10 +90,10 @@ export default defineEventHandler(async () => {
       total: runs.length,
     };
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("[e2e-artifacts] Failed to fetch artifacts:", error);
     throw createError({
       statusCode: 500,
-      message: `Failed to fetch artifacts: ${message}`,
+      message: "Failed to fetch artifacts",
     });
   }
-});
+}, { maxAge: 5 * 60, swr: true });

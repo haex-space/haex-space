@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const octokit = new Octokit();
+  const octokit = new Octokit({ auth: useRuntimeConfig().githubToken });
   const existingStable = getLatestStableRelease();
   const existingNightly = getLatestNightlyRelease();
 

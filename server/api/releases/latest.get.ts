@@ -46,7 +46,7 @@ export default defineEventHandler(async () => {
     return githubCache.data;
   }
 
-  const octokit = new Octokit();
+  const octokit = new Octokit({ auth: useRuntimeConfig().githubToken });
 
   try {
     // List recent releases and pick the newest stable one that actually has assets.
@@ -98,10 +98,11 @@ export default defineEventHandler(async () => {
       return githubCache.data;
     }
 
-    const message = error instanceof Error ? error.message : "Unknown error";
+    // GitHub's message names the server's IP address when the rate limit is hit
+    console.error("[releases/latest] GitHub API error:", error);
     throw createError({
       statusCode: 502,
-      message: `Failed to fetch latest release: ${message}`,
+      message: "Failed to fetch latest release",
     });
   }
 });

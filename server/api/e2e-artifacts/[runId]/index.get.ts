@@ -120,10 +120,10 @@ export default defineEventHandler(async (event) => {
     if ((error as { statusCode?: number }).statusCode) {
       throw error;
     }
-    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("[e2e-artifacts] Failed to fetch artifact details:", error);
     throw createError({
       statusCode: 500,
-      message: `Failed to fetch artifact details: ${message}`,
+      message: "Failed to fetch artifact details",
     });
   }
 });
