@@ -26,6 +26,7 @@
     "remove": "Entfernen",
     "cancel": "Abbrechen",
     "close": "Schließen",
-    "notifications": "Benachrichtigungen"
+    "notifications": "Benachrichtigungen",
+    "logoutFailed": "Abmelden fehlgeschlagen"
   }
 }

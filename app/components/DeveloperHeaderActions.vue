@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { User, LogOut, Settings } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
@@ -7,7 +8,12 @@ const localePath = useLocalePath()
 const store = useMarketplaceStore()
 
 async function handleLogout() {
-  await store.signOut()
+  try {
+    await store.signOut()
+  } catch (error) {
+    toast.error(t('common.logoutFailed'), { description: errorMessage(error) })
+    return
+  }
   await navigateTo(localePath('/auth/login'))
 }
 </script>

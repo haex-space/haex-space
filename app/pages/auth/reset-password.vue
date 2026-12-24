@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { Loader2, CheckCircle, XCircle } from "@lucide/vue";
 import { useMarketplaceStore } from "~/stores/marketplace";
 
@@ -86,7 +87,7 @@ async function handleSubmit() {
   try {
     const supabase = marketplaceStore.client;
     if (!supabase) {
-      throw new Error(t("auth.resetPassword.errors.failed"));
+      throw new Error();
     }
 
     const { error: updateError } = await supabase.auth.updateUser({
@@ -100,7 +101,7 @@ async function handleSubmit() {
     success.value = true;
     await supabase.auth.signOut();
   } catch (e: unknown) {
-    error.value = (e instanceof Error && e.message) || t("auth.resetPassword.errors.failed");
+    toast.error(t("auth.resetPassword.errors.failed"), { description: errorMessage(e) });
   } finally {
     loading.value = false;
   }

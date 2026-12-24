@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { Loader2, ArrowLeft, Mail } from "@lucide/vue";
 import { useMarketplaceStore } from "~/stores/marketplace";
 
@@ -16,7 +17,6 @@ useSeoMeta({
 
 const email = ref("");
 const loading = ref(false);
-const error = ref("");
 const success = ref(false);
 
 onMounted(async () => {
@@ -25,12 +25,11 @@ onMounted(async () => {
 
 async function handleSubmit() {
   loading.value = true;
-  error.value = "";
 
   try {
     const supabase = marketplaceStore.client;
     if (!supabase) {
-      throw new Error(t("auth.forgotPassword.errors.failed"));
+      throw new Error();
     }
 
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(
@@ -46,7 +45,7 @@ async function handleSubmit() {
 
     success.value = true;
   } catch (e: unknown) {
-    error.value = (e instanceof Error && e.message) || t("auth.forgotPassword.errors.failed");
+    toast.error(t("auth.forgotPassword.errors.failed"), { description: errorMessage(e) });
   } finally {
     loading.value = false;
   }
@@ -93,9 +92,6 @@ async function handleSubmit() {
           />
         </div>
 
-        <p v-if="error" class="text-sm text-destructive">
-          {{ error }}
-        </p>
 
         <ShadcnButton type="submit" class="w-full" :disabled="loading">
           <Loader2 v-if="loading" class="w-4 h-4 mr-2 animate-spin" />

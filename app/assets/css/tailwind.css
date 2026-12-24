@@ -160,3 +160,8 @@
   background-color: var(--muted) !important;
   color: var(--muted-foreground) !important;
 }
+
+/* An open dialog switches off pointer events outside itself; toasts stay usable. */
+[data-sonner-toaster] {
+  pointer-events: auto;
+}

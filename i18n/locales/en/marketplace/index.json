@@ -46,7 +46,10 @@
         "ratingRequired": "Please select a rating between 1 and 5 stars.",
         "submitFailed": "Failed to submit review. Please try again.",
         "deleteFailed": "Failed to delete review. Please try again."
-      }
+      },
+      "submitted": "Review submitted",
+      "updated": "Review updated",
+      "deleted": "Review deleted"
     },
     "publisherUnknown": "Unknown"
   }

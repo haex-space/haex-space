@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { Loader2, Eye, EyeOff } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
@@ -51,7 +52,7 @@ async function handleRegister() {
     await marketplaceStore.signUp(form.email, form.password, turnstileToken.value)
     await navigateTo(localePath('/auth/check-email'))
   } catch (e: unknown) {
-    form.error = (e instanceof Error && e.message) || t('auth.register.errors.failed')
+    toast.error(t('auth.register.errors.failed'), { description: errorMessage(e) })
     turnstileRef.value?.reset()
   } finally {
     form.loading = false

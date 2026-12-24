@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { ArrowLeft, Loader2, CheckCircle, AlertCircle, Package, ExternalLink, FileArchive, Save, History } from '@lucide/vue'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
@@ -33,7 +34,6 @@ const form = reactive({
 // UI state
 const saving = ref(false)
 const saveSuccess = ref(false)
-const saveError = ref('')
 
 // Version upload using composable with validation
 const {
@@ -119,7 +119,6 @@ async function handleSave() {
 
   saving.value = true
   saveSuccess.value = false
-  saveError.value = ''
   versionUploadError.value = ''
 
   try {
@@ -139,7 +138,7 @@ async function handleSave() {
         try {
           await store.uploadExtensionIcon(extension.value.slug, iconFile)
         } catch (iconErr) {
-          console.error('Failed to upload icon:', iconErr)
+          toast.error(t('developer.extensions.edit.iconUploadFailed'), { description: errorMessage(iconErr) })
         }
       }
 
@@ -172,15 +171,15 @@ async function handleSave() {
     }
 
     saveSuccess.value = true
+    toast.success(t('developer.extensions.edit.saved'))
     setTimeout(() => {
       saveSuccess.value = false
     }, 3000)
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err)
-    if (message.includes('Version already exists')) {
+    if (errorMessage(err)?.includes('Version already exists')) {
       versionUploadError.value = t('developer.extensions.new.upload.versionExists')
     } else {
-      saveError.value = message
+      toast.error(t('developer.extensions.edit.error'), { description: errorMessage(err) })
     }
   } finally {
     saving.value = false
@@ -198,7 +197,7 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
       const result = await store.uploadMarketplaceImage(extension.value.slug, file)
       urls.push(result.url)
     } catch (err) {
-      console.error('Failed to upload image:', err)
+      toast.error(t('developer.extensions.edit.imageUploadFailed'), { description: errorMessage(err) })
     }
   }
   callback(urls)
@@ -346,12 +345,6 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
                   <p class="text-xs text-muted-foreground">
                     {{ t('developer.extensions.edit.tagsHint') }}
                   </p>
-                </div>
-
-                <!-- Error message -->
-                <div v-if="saveError" class="flex items-center gap-2 text-sm text-destructive">
-                  <AlertCircle class="h-4 w-4" />
-                  {{ saveError }}
                 </div>
               </form>
             </ShadcnCardContent>

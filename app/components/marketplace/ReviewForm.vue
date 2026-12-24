@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { Star, Loader2 } from '@lucide/vue'
 import type { ExtensionReview } from '~/stores/marketplace'
 
@@ -44,6 +45,8 @@ async function handleSubmit() {
   submitting.value = true
   error.value = ''
 
+  const wasEditing = isEditing.value
+
   try {
     const data = {
       rating: Math.min(5, Math.max(1, Math.round(rating.value))), // Ensure integer 1-5
@@ -58,9 +61,10 @@ async function handleSubmit() {
       review = await store.createReview(props.extensionSlug, data)
     }
 
+    toast.success(t(wasEditing ? 'marketplace.reviews.updated' : 'marketplace.reviews.submitted'))
     emit('submitted', review)
   } catch (e: unknown) {
-    error.value = e instanceof Error ? e.message : t('marketplace.reviews.errors.submitFailed')
+    toast.error(t('marketplace.reviews.errors.submitFailed'), { description: errorMessage(e) })
   } finally {
     submitting.value = false
   }
@@ -77,9 +81,10 @@ async function handleDelete() {
     rating.value = 0
     title.value = ''
     content.value = ''
+    toast.success(t('marketplace.reviews.deleted'))
     emit('deleted')
   } catch (e: unknown) {
-    error.value = e instanceof Error ? e.message : t('marketplace.reviews.errors.deleteFailed')
+    toast.error(t('marketplace.reviews.errors.deleteFailed'), { description: errorMessage(e) })
   } finally {
     deleting.value = false
   }
