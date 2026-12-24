@@ -317,6 +317,7 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
                       :language="editorLanguage"
                       :placeholder="t('developer.extensions.edit.descriptionPlaceholder')"
                       :preview="false"
+                      no-echarts
                       :toolbars="['bold', 'italic', 'strikeThrough', '-', 'title', 'quote', 'unorderedList', 'orderedList', '-', 'link', 'image', 'table', 'code', 'codeRow', '-', 'revoke', 'next', '=', 'preview', 'fullscreen']"
                       @on-upload-img="handleEditorUploadImg"
                       style="height: 400px;"
