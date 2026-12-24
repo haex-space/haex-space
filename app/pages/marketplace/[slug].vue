@@ -226,6 +226,7 @@ useSeoMeta({
                   :model-value="description"
                   :theme="previewTheme"
                   preview-theme="default"
+                  no-echarts
                   class="markdown-preview"
                 />
               </ClientOnly>

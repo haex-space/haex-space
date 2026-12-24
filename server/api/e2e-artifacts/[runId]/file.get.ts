@@ -1,8 +1,22 @@
 import { Octokit } from "@octokit/rest";
 import JSZip from "jszip";
+import { extname } from "node:path";
 
 const REPO_OWNER = "haex-space";
 const REPO_NAME = "haex-vault";
+
+/**
+ * Types a browser shows but does not run. A pull request can upload any file as
+ * an artifact, so everything else is only offered as a download: HTML served
+ * from here would run with access to the visitor's marketplace session.
+ */
+const MEDIA_TYPES: Record<string, string> = {
+  ".webm": "video/webm",
+  ".mp4": "video/mp4",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+};
 
 export default defineEventHandler(async (event) => {
   const runId = getRouterParam(event, "runId");
@@ -64,20 +78,14 @@ export default defineEventHandler(async (event) => {
 
     const content = await file.async("nodebuffer");
 
-    // Set content type based on extension
-    if (filePath.endsWith(".webm")) {
-      setHeader(event, "Content-Type", "video/webm");
-    } else if (filePath.endsWith(".mp4")) {
-      setHeader(event, "Content-Type", "video/mp4");
-    } else if (filePath.endsWith(".png")) {
-      setHeader(event, "Content-Type", "image/png");
-    } else if (filePath.endsWith(".jpg") || filePath.endsWith(".jpeg")) {
-      setHeader(event, "Content-Type", "image/jpeg");
-    } else if (filePath.endsWith(".html")) {
-      setHeader(event, "Content-Type", "text/html");
-    } else if (filePath.endsWith(".json")) {
-      setHeader(event, "Content-Type", "application/json");
+    const contentType = MEDIA_TYPES[extname(filePath).toLowerCase()];
+    if (contentType) {
+      setHeader(event, "Content-Type", contentType);
+    } else {
+      setHeader(event, "Content-Type", "application/octet-stream");
+      setHeader(event, "Content-Disposition", "attachment");
     }
+    setHeader(event, "X-Content-Type-Options", "nosniff");
 
     setHeader(event, "Content-Length", content.length);
     setHeader(event, "Cache-Control", "public, max-age=86400");
@@ -87,10 +95,10 @@ export default defineEventHandler(async (event) => {
     if ((error as { statusCode?: number }).statusCode) {
       throw error;
     }
-    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("[e2e-artifacts] Failed to fetch file:", error);
     throw createError({
       statusCode: 500,
-      message: `Failed to fetch file: ${message}`,
+      message: "Failed to fetch file",
     });
   }
 });
