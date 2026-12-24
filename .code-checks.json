@@ -1,4 +1,3 @@
 {
-  "exclude": ["app/types/database.types.ts"],
   "conventional_commits": true
 }

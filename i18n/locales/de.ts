@@ -1,3 +1,4 @@
+import { deepMerge } from '../deepMerge'
 import common from './de/common.json'
 import index from './de/index.json'
 import download from './de/download.json'
@@ -32,28 +33,6 @@ import developerIndex from './de/developer/index.json'
 import developerSettings from './de/developer/settings.json'
 import developerExtensions from './de/developer/extensions.json'
 import downloadPass from './de/downloadPass.json'
-
-function deepMerge(...objects: Record<string, unknown>[]): Record<string, unknown> {
-  const result: Record<string, unknown> = {}
-
-  for (const obj of objects) {
-    for (const key in obj) {
-      if (Object.prototype.hasOwnProperty.call(obj, key)) {
-        const value = obj[key]
-        if (value && typeof value === 'object' && !Array.isArray(value)) {
-          result[key] = deepMerge(
-            (result[key] as Record<string, unknown>) || {},
-            value as Record<string, unknown>
-          )
-        } else {
-          result[key] = value
-        }
-      }
-    }
-  }
-
-  return result
-}
 
 export default defineI18nLocale(() => {
   return deepMerge(

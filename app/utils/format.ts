@@ -13,14 +13,3 @@ export function formatBytes(bytes: number, decimals = 2): string {
 
   return parseFloat((bytes / Math.pow(k, i)).toFixed(decimals)) + " " + sizes[i];
 }
-
-/**
- * Format price in cents to display string
- * @param cents - Price in cents (e.g., 499 for €4.99)
- * @param freeLabel - Label to show when price is null/0 (default: "Free")
- * @returns Formatted string like "€4.99" or "Free"
- */
-export function formatPrice(cents: number | null, freeLabel = "Free"): string {
-  if (cents === null || cents === 0) return freeLabel;
-  return `€${(cents / 100).toFixed(2)}`;
-}
