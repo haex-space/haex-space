@@ -19,7 +19,7 @@ const codeExampleMap = Object.fromEntries(
   Object.entries(codeExamples).map(([key, value]) => {
     // Extract path like '/sdk/vue-setup' from '../../assets/code-examples/sdk/vue-setup.md'
     const match = key.match(/code-examples(.+)\.md$/)
-    return match ? [match[1], value] : [key, value]
+    return [match ? match[1] : key, restoreImportMeta(value)]
   })
 )
 

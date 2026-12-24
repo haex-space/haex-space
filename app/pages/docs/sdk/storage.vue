@@ -7,6 +7,11 @@ definePageMeta({
 
 const { t } = useI18n()
 
+useSeoMeta({
+  title: () => `${t('docs.sdkStorage.title')} - haex.space`,
+  description: () => t('docs.sdkStorage.subtitle'),
+})
+
 // Set table of contents
 const tableOfContents = useState('docs-toc')
 tableOfContents.value = [
