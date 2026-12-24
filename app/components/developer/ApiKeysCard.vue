@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
-import { Loader2, AlertCircle, Key, Trash2, Copy, Plus, Check } from '@lucide/vue'
-import { useClipboard } from '@vueuse/core'
+import { Loader2, Key, Trash2, Plus } from '@lucide/vue'
 import { useMarketplaceStore, type ApiKey } from '~/stores/marketplace'
 
 const { t } = useI18n()
@@ -9,7 +8,7 @@ const store = useMarketplaceStore()
 
 const apiKeys = ref<ApiKey[]>([])
 const loading = ref(false)
-const loadError = ref('')
+const loadFailed = ref(false)
 
 const showCreateDialog = ref(false)
 const newKeyName = ref('')
@@ -22,15 +21,13 @@ const keyToDelete = ref<ApiKey | null>(null)
 const showDeleteDialog = ref(false)
 const deleting = ref(false)
 
-const { copy, copied } = useClipboard({ copiedDuring: 2000 })
-
 async function loadApiKeys() {
   loading.value = true
-  loadError.value = ''
+  loadFailed.value = false
   try {
     apiKeys.value = await store.fetchApiKeys()
-  } catch (error) {
-    loadError.value = errorMessage(error) ?? String(error)
+  } catch {
+    loadFailed.value = true
   } finally {
     loading.value = false
   }
@@ -111,10 +108,7 @@ function formatDate(dateString: string) {
         <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
 
-      <div v-else-if="loadError" class="flex items-center gap-2 text-sm text-destructive py-4">
-        <AlertCircle class="h-4 w-4" />
-        {{ loadError }}
-      </div>
+      <LoadError v-else-if="loadFailed" @retry="loadApiKeys" />
 
       <div v-else-if="apiKeys.length === 0" class="text-center py-8 text-muted-foreground">
         <Key class="h-12 w-12 mx-auto mb-4 opacity-50" />
@@ -157,25 +151,25 @@ function formatDate(dateString: string) {
     </ShadcnCardContent>
   </ShadcnCard>
 
-  <ShadcnDialog v-model:open="showDeleteDialog">
-    <ShadcnDialogContent @interact-outside="keepOpenOnToast">
-      <ShadcnDialogHeader>
-        <ShadcnDialogTitle>{{ t('developer.settings.apiKeys.deleteTitle') }}</ShadcnDialogTitle>
-        <ShadcnDialogDescription>
+  <ShadcnAlertDialog v-model:open="showDeleteDialog">
+    <ShadcnAlertDialogContent>
+      <ShadcnAlertDialogHeader>
+        <ShadcnAlertDialogTitle>{{ t('developer.settings.apiKeys.deleteTitle') }}</ShadcnAlertDialogTitle>
+        <ShadcnAlertDialogDescription>
           {{ t('developer.settings.apiKeys.deleteDescription', { name: keyToDelete?.name }) }}
-        </ShadcnDialogDescription>
-      </ShadcnDialogHeader>
-      <ShadcnDialogFooter>
-        <ShadcnButton type="button" variant="outline" :disabled="deleting" @click="showDeleteDialog = false">
+        </ShadcnAlertDialogDescription>
+      </ShadcnAlertDialogHeader>
+      <ShadcnAlertDialogFooter>
+        <ShadcnAlertDialogCancel :disabled="deleting">
           {{ t('developer.settings.apiKeys.cancel') }}
-        </ShadcnButton>
+        </ShadcnAlertDialogCancel>
         <ShadcnButton type="button" variant="destructive" :disabled="deleting" @click="handleDeleteKey">
           <Loader2 v-if="deleting" class="h-4 w-4 mr-2 animate-spin" />
           {{ t('developer.settings.apiKeys.deleteConfirm') }}
         </ShadcnButton>
-      </ShadcnDialogFooter>
-    </ShadcnDialogContent>
-  </ShadcnDialog>
+      </ShadcnAlertDialogFooter>
+    </ShadcnAlertDialogContent>
+  </ShadcnAlertDialog>
 
   <ShadcnDialog v-model:open="showCreateDialog">
     <ShadcnDialogContent @interact-outside="keepOpenOnToast">
@@ -191,15 +185,10 @@ function formatDate(dateString: string) {
           <p class="text-sm font-medium mb-2">{{ t('developer.settings.apiKeys.yourKey') }}</p>
           <div class="flex items-center gap-2">
             <code class="flex-1 text-sm bg-background p-2 rounded border break-all">{{ createdKey }}</code>
-            <ShadcnButton
-              size="icon"
-              variant="outline"
-              :aria-label="t('developer.settings.apiKeys.copy')"
-              @click="copy(createdKey)"
-            >
-              <Check v-if="copied" class="h-4 w-4 text-success" />
-              <Copy v-else class="h-4 w-4" />
-            </ShadcnButton>
+            <UiButtonCopy
+              :value="createdKey"
+              :labels="{ copy: t('common.copy'), copied: t('common.copied') }"
+            />
           </div>
           <p class="text-sm text-destructive mt-2">
             {{ t('developer.settings.apiKeys.keyWarning') }}

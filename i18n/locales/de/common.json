@@ -1,7 +1,6 @@
 {
   "common": {
     "login": "Anmelden",
-    "register": "Jetzt starten",
     "logout": "Abmelden",
     "account": "Konto",
     "developerDashboard": "Developer-Dashboard",
@@ -16,7 +15,6 @@
     "imprint": "Impressum",
     "accountDeletion": "Kontolöschung",
     "allRightsReserved": "Alle Rechte vorbehalten.",
-    "viewAll": "Alle anzeigen",
     "docs": "Dokumentation",
     "language": "Sprache",
     "theme": "Erscheinungsbild",
@@ -31,6 +29,10 @@
     "loadFailed": "Laden fehlgeschlagen. Bitte versuche es später erneut.",
     "retry": "Erneut versuchen",
     "loadMore": "Mehr laden",
-    "menu": "Menü"
+    "menu": "Menü",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen"
   }
 }

@@ -1,12 +1,5 @@
 {
   "developer": {
-    "title": "Entwicklerportal",
-    "nav": {
-      "dashboard": "Dashboard",
-      "extensions": "Extensions",
-      "settings": "Einstellungen",
-      "logout": "Abmelden"
-    },
     "dashboard": {
       "title": "Dashboard",
       "welcome": "Willkommen zurück",
@@ -27,7 +20,6 @@
         "viewAll": "Alle anzeigen"
       },
       "quickActions": {
-        "title": "Schnellaktionen",
         "newExtension": "Neue Extension",
         "documentation": "Dokumentation",
         "marketplace": "Marketplace ansehen"

@@ -126,14 +126,16 @@ function scrollToSection(id: string) {
       <nav class="container mx-auto px-4 h-16 flex items-center justify-between">
         <div class="flex items-center gap-4">
           <!-- Mobile menu buttons -->
-          <button
-            @click="leftSidebarOpen = !leftSidebarOpen"
-            class="lg:hidden p-2 -ml-2 rounded-md hover:bg-muted"
+          <ShadcnButton
+            variant="ghost"
+            size="icon"
+            class="lg:hidden -ml-2"
             :aria-label="t('docs.navigation')"
             :aria-expanded="leftSidebarOpen"
+            @click="leftSidebarOpen = !leftSidebarOpen"
           >
             <Menu class="w-5 h-5" />
-          </button>
+          </ShadcnButton>
 
           <NuxtLinkLocale to="/" class="flex items-center gap-2">
             <img src="/logo.png" alt="haex.space" class="h-8 w-auto" />
@@ -186,14 +188,18 @@ function scrollToSection(id: string) {
 
           <!-- Mobile TOC button -->
           <ClientOnly>
-            <button
+            <ShadcnButton
               v-if="tableOfContents.length > 0"
+              variant="ghost"
+              class="lg:hidden"
+              :aria-expanded="rightSidebarOpen"
               @click="rightSidebarOpen = !rightSidebarOpen"
-              class="lg:hidden p-2 -mr-2 rounded-md hover:bg-muted"
             >
-              <span class="text-sm font-medium">{{ t('docs.onThisPage') }}</span>
-            </button>
+              {{ t('docs.onThisPage') }}
+            </ShadcnButton>
           </ClientOnly>
+
+          <MobileNav />
         </div>
       </nav>
     </header>
@@ -212,17 +218,17 @@ function scrollToSection(id: string) {
       <!-- Left Sidebar - Page Navigation (fixed) -->
       <aside
         :class="[
-          'fixed inset-y-0 left-0 z-40 w-72 bg-background border-r border-border transform transition-transform duration-200 ease-in-out lg:relative lg:translate-x-0 lg:shrink-0',
-          leftSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          'fixed inset-y-0 left-0 z-40 w-72 bg-background border-r border-border transform transition-[translate,visibility] duration-200 ease-in-out lg:relative lg:translate-x-0 lg:shrink-0',
+          leftSidebarOpen ? 'translate-x-0' : '-translate-x-full invisible lg:visible'
         ]"
       >
         <div class="h-full overflow-y-auto py-6 px-4">
           <!-- Mobile close button -->
           <div class="flex items-center justify-between mb-6 lg:hidden">
             <span class="font-semibold">{{ t('docs.navigation') }}</span>
-            <button @click="leftSidebarOpen = false" class="p-1 rounded-md hover:bg-muted" :aria-label="t('common.close')">
+            <ShadcnButton variant="ghost" size="icon-sm" :aria-label="t('common.close')" @click="leftSidebarOpen = false">
               <X class="w-5 h-5" />
-            </button>
+            </ShadcnButton>
           </div>
 
           <nav class="space-y-8">
@@ -302,17 +308,17 @@ function scrollToSection(id: string) {
       <aside
         v-if="tableOfContents.length > 0"
         :class="[
-          'fixed inset-y-0 right-0 z-40 w-64 bg-background border-l border-border transform transition-transform duration-200 ease-in-out lg:relative lg:translate-x-0 lg:shrink-0',
-          rightSidebarOpen ? 'translate-x-0' : 'translate-x-full'
+          'fixed inset-y-0 right-0 z-40 w-64 bg-background border-l border-border transform transition-[translate,visibility] duration-200 ease-in-out lg:relative lg:translate-x-0 lg:shrink-0',
+          rightSidebarOpen ? 'translate-x-0' : 'translate-x-full invisible lg:visible'
         ]"
       >
         <div class="h-full overflow-y-auto py-6 px-4">
           <!-- Mobile close button -->
           <div class="flex items-center justify-between mb-6 lg:hidden">
             <span class="font-semibold">{{ t('docs.onThisPage') }}</span>
-            <button @click="rightSidebarOpen = false" class="p-1 rounded-md hover:bg-muted" :aria-label="t('common.close')">
+            <ShadcnButton variant="ghost" size="icon-sm" :aria-label="t('common.close')" @click="rightSidebarOpen = false">
               <X class="w-5 h-5" />
-            </button>
+            </ShadcnButton>
           </div>
 
           <div>
@@ -320,20 +326,21 @@ function scrollToSection(id: string) {
               {{ t('docs.onThisPage') }}
             </h3>
             <nav class="space-y-1">
-              <button
+              <a
                 v-for="item in tableOfContents"
                 :key="item.id"
-                @click="scrollToSection(item.id)"
+                :href="`#${item.id}`"
                 :class="[
-                  'block w-full text-left py-1.5 text-sm rounded transition-colors hover:text-foreground',
+                  'block py-1.5 text-sm rounded transition-colors hover:text-foreground',
                   item.level === 2 ? 'pl-0' : 'pl-4',
                   activeSection === item.id || route.hash === `#${item.id}`
                     ? 'text-primary font-medium'
                     : 'text-muted-foreground'
                 ]"
+                @click.prevent="scrollToSection(item.id)"
               >
                 {{ item.title }}
-              </button>
+              </a>
             </nav>
           </div>
         </div>

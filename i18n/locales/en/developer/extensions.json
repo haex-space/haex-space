@@ -6,26 +6,11 @@
       "empty": "You haven't created any extensions yet.",
       "create": "Create Extension",
       "search": "Search extensions...",
-      "filters": {
-        "all": "All",
-        "published": "Published",
-        "draft": "Draft",
-        "pending": "Pending Review"
-      },
       "table": {
         "name": "Name",
-        "status": "Status",
         "downloads": "Downloads",
-        "rating": "Rating",
         "updated": "Updated",
         "actions": "Actions"
-      },
-      "status": {
-        "draft": "Draft",
-        "pending_review": "Pending Review",
-        "published": "Published",
-        "rejected": "Rejected",
-        "unlisted": "Unlisted"
       },
       "new": {
         "title": "Create Extension",
@@ -47,27 +32,19 @@
           "valid": "Valid extension package",
           "author": "Author",
           "permissions": "HTTP Permissions",
-          "versionExists": "This version already exists. Please increment the version number in your manifest.",
-          "uploadFailed": "Failed to upload extension bundle."
+          "versionExists": "This version already exists. Please increment the version number in your manifest."
         },
         "created": "Extension uploaded",
         "createFailed": "The extension could not be uploaded"
       },
       "edit": {
-        "title": "Edit Extension",
         "save": "Save Changes",
         "saving": "Saving...",
         "saved": "Changes saved successfully!",
         "error": "Failed to save changes. Please try again.",
         "versions": "View All Versions",
-        "uploadVersion": "Upload New Version",
         "icon": "Extension Icon",
-        "iconDescription": "Upload a square icon (recommended: 256x256 pixels).",
-        "iconFromBundle": "The icon is extracted from your extension bundle.",
-        "changeIcon": "Change Icon",
         "preview": "Preview",
-        "publish": "Publish",
-        "unpublish": "Unpublish",
         "delete": "Delete Extension",
         "deleteWarning": "This will permanently delete your extension including all versions, screenshots, reviews and download statistics. This action cannot be undone.",
         "deleteConfirm": "Delete",
@@ -82,7 +59,6 @@
         "description": "Description",
         "descriptionPlaceholder": "Write a detailed description of your extension...\n\nYou can use Markdown formatting and embed images.",
         "markdownSupported": "Markdown formatting is supported. Click 'Add Image' to upload and embed images.",
-        "addImage": "Add Image",
         "tagsHint": "Separate tags with commas",
         "statistics": "Statistics",
         "downloads": "Downloads",
@@ -94,18 +70,9 @@
         "deleteFailed": "The extension could not be deleted"
       },
       "version": {
-        "title": "Upload Version",
         "number": "Version Number",
-        "numberDescription": "Semantic version (e.g., 1.0.0)",
-        "bundle": "Extension Bundle",
-        "bundleDescription": "Upload your extension package (.zip file).",
-        "changelog": "Changelog",
-        "changelogDescription": "What's new in this version?",
         "upload": "New Version",
         "uploadDescription": "Upload a new version of your extension.",
-        "uploadButton": "Upload Version",
-        "uploading": "Uploading...",
-        "uploaded": "Version uploaded successfully!",
         "publicKeyMismatch": "Public key does not match. Make sure you're uploading the correct extension package.",
         "uploadOnSave": "This version will be uploaded when you save changes.",
         "versionTooLow": "Version {new} must be higher than current version {current}.",

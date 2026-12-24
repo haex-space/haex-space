@@ -31,11 +31,7 @@
       },
       "account": {
         "title": "Account",
-        "email": "Email Address",
-        "changePassword": "Change Password",
-        "dangerZone": "Danger Zone",
-        "deleteAccount": "Delete Account",
-        "deleteWarning": "Once you delete your account, there is no going back. Please be certain."
+        "email": "Email Address"
       },
       "apiKeys": {
         "title": "API Keys",
@@ -60,7 +56,6 @@
         "deleteTitle": "Delete API Key",
         "deleteDescription": "Are you sure you want to delete the key \"{name}\"? This action cannot be undone.",
         "deleteConfirm": "Delete",
-        "copy": "Copy key",
         "deleted": "API key deleted",
         "createFailed": "The API key could not be created",
         "deleteFailed": "The API key could not be deleted"

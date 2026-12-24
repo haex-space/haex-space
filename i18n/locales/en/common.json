@@ -1,7 +1,6 @@
 {
   "common": {
     "login": "Login",
-    "register": "Get Started",
     "logout": "Logout",
     "account": "Account",
     "developerDashboard": "Developer Dashboard",
@@ -16,7 +15,6 @@
     "imprint": "Imprint",
     "accountDeletion": "Account Deletion",
     "allRightsReserved": "All rights reserved.",
-    "viewAll": "View all",
     "docs": "Documentation",
     "language": "Language",
     "theme": "Theme",
@@ -31,6 +29,10 @@
     "loadFailed": "Loading failed. Please try again later.",
     "retry": "Try again",
     "loadMore": "Load more",
-    "menu": "Menu"
+    "menu": "Menu",
+    "copy": "Copy",
+    "copied": "Copied",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   }
 }

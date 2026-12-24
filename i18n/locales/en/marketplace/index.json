@@ -13,8 +13,6 @@
     },
     "extension": {
       "description": "Description",
-      "install": "Installation",
-      "installButton": "Install Extension",
       "version": "Version",
       "info": "Information",
       "updated": "Last Updated",

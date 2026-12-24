@@ -1,14 +1,11 @@
 <script setup lang="ts">
-import { useClipboard } from '@vueuse/core'
-import { Copy, Check } from '@lucide/vue'
-
 const props = defineProps<{
   code?: string
   language?: string
   path?: string  // Path to markdown file (e.g., '/sdk/vue-setup')
 }>()
 
-const { copy, copied } = useClipboard({ copiedDuring: 2000 })
+const { t } = useI18n()
 
 // Import all markdown files at build time using relative path from this file
 const codeExamples = import.meta.glob<string>('../../assets/code-examples/**/*.md', {
@@ -56,24 +53,17 @@ const rawCode = computed(() => {
   // Combine all code blocks with newlines
   return matches.map(match => match[1].trim()).join('\n\n')
 })
-
-function handleCopy() {
-  copy(rawCode.value)
-}
 </script>
 
 <template>
-  <div class="relative group rounded-lg border bg-muted/30 overflow-hidden">
+  <div class="relative rounded-lg border bg-muted/30 overflow-hidden">
     <div class="overflow-x-auto text-sm [&_pre]:p-4 [&_pre]:m-0 [&_pre]:bg-transparent">
       <MDC :value="markdownContent" />
     </div>
-    <button
-      @click="handleCopy"
-      class="absolute top-3 right-3 p-2 rounded-md bg-background/80 hover:bg-background border transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
-      :title="copied ? 'Copied!' : 'Copy code'"
-    >
-      <Check v-if="copied" class="w-4 h-4 text-success" />
-      <Copy v-else class="w-4 h-4 text-muted-foreground" />
-    </button>
+    <UiButtonCopy
+      :value="rawCode"
+      :labels="{ copy: t('common.copy'), copied: t('common.copied') }"
+      class="absolute top-2 right-2 bg-background/80"
+    />
   </div>
 </template>
