@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Rocket, Download, Terminal, Code, Play, CheckCircle } from 'lucide-vue-next'
+import { Rocket, Download, Terminal, Code, Play, CheckCircle } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -67,25 +67,25 @@ const paths = {
       <p class="text-muted-foreground mb-6">{{ t('docs.quickstart.sections.prerequisites.intro') }}</p>
 
       <div class="space-y-4">
-        <Card>
-          <CardContent class="pt-6">
+        <ShadcnCard>
+          <ShadcnCardContent class="pt-6">
             <div class="flex items-center gap-4">
-              <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-                <CheckCircle class="w-5 h-5 text-green-500" />
+              <div class="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
+                <CheckCircle class="w-5 h-5 text-success" />
               </div>
               <div>
                 <h4 class="font-medium">Node.js</h4>
                 <p class="text-sm text-muted-foreground">{{ t('docs.quickstart.sections.prerequisites.node') }}</p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
 
-        <Card>
-          <CardContent class="pt-6">
+        <ShadcnCard>
+          <ShadcnCardContent class="pt-6">
             <div class="flex items-center gap-4">
-              <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-                <CheckCircle class="w-5 h-5 text-green-500" />
+              <div class="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
+                <CheckCircle class="w-5 h-5 text-success" />
               </div>
               <div>
                 <h4 class="font-medium">haex-vault</h4>
@@ -97,8 +97,8 @@ const paths = {
                 </p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -108,38 +108,38 @@ const paths = {
 
       <DocsStep :number="1" :title="t('docs.quickstart.sections.createProject.step1.title')">
         <p class="text-sm text-muted-foreground mb-3">{{ t('docs.quickstart.sections.createProject.step1.description') }}</p>
-        <Tabs default-value="npm">
-          <TabsList class="grid w-full grid-cols-4">
-            <TabsTrigger value="npm" class="flex items-center gap-2">
+        <ShadcnTabs default-value="npm">
+          <ShadcnTabsList class="grid w-full grid-cols-4">
+            <ShadcnTabsTrigger value="npm" class="flex items-center gap-2">
               <Icon name="simple-icons:npm" class="w-4 h-4" />
               npm
-            </TabsTrigger>
-            <TabsTrigger value="pnpm" class="flex items-center gap-2">
+            </ShadcnTabsTrigger>
+            <ShadcnTabsTrigger value="pnpm" class="flex items-center gap-2">
               <Icon name="simple-icons:pnpm" class="w-4 h-4" />
               pnpm
-            </TabsTrigger>
-            <TabsTrigger value="yarn" class="flex items-center gap-2">
+            </ShadcnTabsTrigger>
+            <ShadcnTabsTrigger value="yarn" class="flex items-center gap-2">
               <Icon name="simple-icons:yarn" class="w-4 h-4" />
               yarn
-            </TabsTrigger>
-            <TabsTrigger value="bun" class="flex items-center gap-2">
+            </ShadcnTabsTrigger>
+            <ShadcnTabsTrigger value="bun" class="flex items-center gap-2">
               <Icon name="simple-icons:bun" class="w-4 h-4" />
               bun
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="npm" class="mt-4">
+            </ShadcnTabsTrigger>
+          </ShadcnTabsList>
+          <ShadcnTabsContent value="npm" class="mt-4">
             <DocsCodeBlock :path="paths.createProjectNpm" />
-          </TabsContent>
-          <TabsContent value="pnpm" class="mt-4">
+          </ShadcnTabsContent>
+          <ShadcnTabsContent value="pnpm" class="mt-4">
             <DocsCodeBlock :path="paths.createProjectPnpm" />
-          </TabsContent>
-          <TabsContent value="yarn" class="mt-4">
+          </ShadcnTabsContent>
+          <ShadcnTabsContent value="yarn" class="mt-4">
             <DocsCodeBlock :path="paths.createProjectYarn" />
-          </TabsContent>
-          <TabsContent value="bun" class="mt-4">
+          </ShadcnTabsContent>
+          <ShadcnTabsContent value="bun" class="mt-4">
             <DocsCodeBlock :path="paths.createProjectBun" />
-          </TabsContent>
-        </Tabs>
+          </ShadcnTabsContent>
+        </ShadcnTabs>
       </DocsStep>
 
       <DocsStep :number="2" :title="t('docs.quickstart.sections.createProject.step2.title')" class="mt-6">
@@ -193,55 +193,55 @@ const paths = {
 
       <div class="grid md:grid-cols-2 gap-4">
         <NuxtLinkLocale to="/docs/extensions" class="group">
-          <Card class="h-full transition-colors hover:border-primary/50">
-            <CardContent class="pt-6">
+          <ShadcnCard class="h-full transition-colors hover:border-primary/50">
+            <ShadcnCardContent class="pt-6">
               <h4 class="font-medium mb-2 group-hover:text-primary transition-colors">
                 {{ t('docs.quickstart.sections.nextSteps.extensions.title') }}
               </h4>
               <p class="text-sm text-muted-foreground">
                 {{ t('docs.quickstart.sections.nextSteps.extensions.description') }}
               </p>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
         </NuxtLinkLocale>
 
         <NuxtLinkLocale to="/docs/sdk" class="group">
-          <Card class="h-full transition-colors hover:border-primary/50">
-            <CardContent class="pt-6">
+          <ShadcnCard class="h-full transition-colors hover:border-primary/50">
+            <ShadcnCardContent class="pt-6">
               <h4 class="font-medium mb-2 group-hover:text-primary transition-colors">
                 {{ t('docs.quickstart.sections.nextSteps.sdk.title') }}
               </h4>
               <p class="text-sm text-muted-foreground">
                 {{ t('docs.quickstart.sections.nextSteps.sdk.description') }}
               </p>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
         </NuxtLinkLocale>
 
         <NuxtLinkLocale to="/docs/extensions/database" class="group">
-          <Card class="h-full transition-colors hover:border-primary/50">
-            <CardContent class="pt-6">
+          <ShadcnCard class="h-full transition-colors hover:border-primary/50">
+            <ShadcnCardContent class="pt-6">
               <h4 class="font-medium mb-2 group-hover:text-primary transition-colors">
                 {{ t('docs.quickstart.sections.nextSteps.database.title') }}
               </h4>
               <p class="text-sm text-muted-foreground">
                 {{ t('docs.quickstart.sections.nextSteps.database.description') }}
               </p>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
         </NuxtLinkLocale>
 
         <NuxtLinkLocale to="/docs/extensions/publishing" class="group">
-          <Card class="h-full transition-colors hover:border-primary/50">
-            <CardContent class="pt-6">
+          <ShadcnCard class="h-full transition-colors hover:border-primary/50">
+            <ShadcnCardContent class="pt-6">
               <h4 class="font-medium mb-2 group-hover:text-primary transition-colors">
                 {{ t('docs.quickstart.sections.nextSteps.publishing.title') }}
               </h4>
               <p class="text-sm text-muted-foreground">
                 {{ t('docs.quickstart.sections.nextSteps.publishing.description') }}
               </p>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
         </NuxtLinkLocale>
       </div>
     </DocsSection>

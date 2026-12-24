@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, ArrowLeft, Mail } from "lucide-vue-next";
+import { Loader2, ArrowLeft, Mail } from "@lucide/vue";
 import { useMarketplaceStore } from "~/stores/marketplace";
 
 definePageMeta({
@@ -54,15 +54,15 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <Card class="w-full max-w-md">
-    <CardHeader class="text-center">
-      <CardTitle class="text-2xl">{{ t("auth.forgotPassword.title") }}</CardTitle>
-      <CardDescription>
+  <ShadcnCard class="w-full max-w-md">
+    <ShadcnCardHeader class="text-center">
+      <ShadcnCardTitle class="text-2xl">{{ t("auth.forgotPassword.title") }}</ShadcnCardTitle>
+      <ShadcnCardDescription>
         {{ t("auth.forgotPassword.subtitle") }}
-      </CardDescription>
-    </CardHeader>
+      </ShadcnCardDescription>
+    </ShadcnCardHeader>
 
-    <CardContent>
+    <ShadcnCardContent>
       <!-- Success State -->
       <div v-if="success" class="text-center space-y-4">
         <div class="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
@@ -72,18 +72,18 @@ async function handleSubmit() {
           {{ t("auth.forgotPassword.successMessage") }}
         </p>
         <NuxtLinkLocale to="/auth/login">
-          <Button variant="outline" class="w-full">
+          <ShadcnButton variant="outline" class="w-full">
             <ArrowLeft class="w-4 h-4 mr-2" />
             {{ t("auth.forgotPassword.backToLogin") }}
-          </Button>
+          </ShadcnButton>
         </NuxtLinkLocale>
       </div>
 
       <!-- Form State -->
       <form v-else class="space-y-4" @submit.prevent="handleSubmit">
         <div class="space-y-2">
-          <Label for="email">{{ t("auth.forgotPassword.email") }}</Label>
-          <Input
+          <ShadcnLabel for="email">{{ t("auth.forgotPassword.email") }}</ShadcnLabel>
+          <ShadcnInput
             id="email"
             v-model="email"
             type="email"
@@ -97,10 +97,10 @@ async function handleSubmit() {
           {{ error }}
         </p>
 
-        <Button type="submit" class="w-full" :disabled="loading">
+        <ShadcnButton type="submit" class="w-full" :disabled="loading">
           <Loader2 v-if="loading" class="w-4 h-4 mr-2 animate-spin" />
           {{ t("auth.forgotPassword.submit") }}
-        </Button>
+        </ShadcnButton>
 
         <div class="text-center text-sm text-muted-foreground">
           <NuxtLinkLocale to="/auth/login" class="text-primary hover:underline">
@@ -109,6 +109,6 @@ async function handleSubmit() {
           </NuxtLinkLocale>
         </div>
       </form>
-    </CardContent>
-  </Card>
+    </ShadcnCardContent>
+  </ShadcnCard>
 </template>

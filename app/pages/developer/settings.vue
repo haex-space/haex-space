@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { User, Globe, Mail, FileText, Loader2, CheckCircle, AlertCircle } from 'lucide-vue-next'
+import { User, Globe, Mail, FileText, Loader2, CheckCircle, AlertCircle } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 const { t } = useI18n()
@@ -99,24 +99,24 @@ async function handleSubmit() {
       </div>
 
       <!-- Publisher Profile Form -->
-      <Card>
-        <CardHeader>
-          <CardTitle>
+      <ShadcnCard>
+        <ShadcnCardHeader>
+          <ShadcnCardTitle>
             {{ store.hasPublisher ? t('developer.settings.profile.title') : t('developer.settings.createProfile.title') }}
-          </CardTitle>
-          <CardDescription>
+          </ShadcnCardTitle>
+          <ShadcnCardDescription>
             {{ store.hasPublisher ? t('developer.settings.profile.description') : t('developer.settings.createProfile.description') }}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </ShadcnCardDescription>
+        </ShadcnCardHeader>
+        <ShadcnCardContent>
           <form @submit.prevent="handleSubmit" class="space-y-6">
             <!-- Display Name -->
             <div class="space-y-2">
-              <Label for="displayName" class="flex items-center gap-2">
+              <ShadcnLabel for="displayName" class="flex items-center gap-2">
                 <User class="h-4 w-4" />
                 {{ t('developer.settings.profile.displayName') }}
-              </Label>
-              <Input
+              </ShadcnLabel>
+              <ShadcnInput
                 id="displayName"
                 v-model="form.displayName"
                 :placeholder="t('developer.settings.profile.displayName')"
@@ -130,11 +130,11 @@ async function handleSubmit() {
 
             <!-- Slug (only editable when creating) -->
             <div class="space-y-2">
-              <Label for="slug" class="flex items-center gap-2">
+              <ShadcnLabel for="slug" class="flex items-center gap-2">
                 <FileText class="h-4 w-4" />
                 {{ t('developer.settings.profile.slug') }}
-              </Label>
-              <Input
+              </ShadcnLabel>
+              <ShadcnInput
                 id="slug"
                 v-model="slug"
                 :placeholder="t('developer.settings.profile.slug')"
@@ -155,11 +155,11 @@ async function handleSubmit() {
 
             <!-- Contact Email -->
             <div class="space-y-2">
-              <Label for="email" class="flex items-center gap-2">
+              <ShadcnLabel for="email" class="flex items-center gap-2">
                 <Mail class="h-4 w-4" />
                 {{ t('developer.settings.profile.email') }}
-              </Label>
-              <Input
+              </ShadcnLabel>
+              <ShadcnInput
                 id="email"
                 v-model="form.email"
                 type="email"
@@ -172,11 +172,11 @@ async function handleSubmit() {
 
             <!-- Website -->
             <div class="space-y-2">
-              <Label for="website" class="flex items-center gap-2">
+              <ShadcnLabel for="website" class="flex items-center gap-2">
                 <Globe class="h-4 w-4" />
                 {{ t('developer.settings.profile.website') }}
-              </Label>
-              <Input
+              </ShadcnLabel>
+              <ShadcnInput
                 id="website"
                 v-model="form.website"
                 type="url"
@@ -189,10 +189,10 @@ async function handleSubmit() {
 
             <!-- Bio/Description -->
             <div class="space-y-2">
-              <Label for="description">
+              <ShadcnLabel for="description">
                 {{ t('developer.settings.profile.bio') }}
-              </Label>
-              <Textarea
+              </ShadcnLabel>
+              <ShadcnTextarea
                 id="description"
                 v-model="form.description"
                 :placeholder="t('developer.settings.profile.bio')"
@@ -204,7 +204,7 @@ async function handleSubmit() {
             </div>
 
             <!-- Success/Error messages -->
-            <div v-if="saveSuccess" class="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
+            <div v-if="saveSuccess" class="flex items-center gap-2 text-sm text-success">
               <CheckCircle class="h-4 w-4" />
               {{ t('developer.settings.profile.saved') }}
             </div>
@@ -214,34 +214,34 @@ async function handleSubmit() {
             </div>
 
             <!-- Submit Button -->
-            <Button type="submit" :disabled="saving || !form.displayName || !slug || !isSlugValid">
+            <ShadcnButton type="submit" :disabled="saving || !form.displayName || !slug || !isSlugValid">
               <Loader2 v-if="saving" class="h-4 w-4 mr-2 animate-spin" />
               {{
                 saving
                   ? (store.hasPublisher ? t('developer.settings.profile.saving') : t('developer.settings.createProfile.creating'))
                   : (store.hasPublisher ? t('developer.settings.profile.save') : t('developer.settings.createProfile.submit'))
               }}
-            </Button>
+            </ShadcnButton>
           </form>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <DeveloperApiKeysCard v-if="store.hasPublisher" />
 
       <!-- Account Settings -->
-      <Card>
-        <CardHeader>
-          <CardTitle>{{ t('developer.settings.account.title') }}</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-4">
+      <ShadcnCard>
+        <ShadcnCardHeader>
+          <ShadcnCardTitle>{{ t('developer.settings.account.title') }}</ShadcnCardTitle>
+        </ShadcnCardHeader>
+        <ShadcnCardContent class="space-y-4">
           <div class="flex items-center justify-between">
             <div>
               <p class="font-medium">{{ t('developer.settings.account.email') }}</p>
               <p class="text-sm text-muted-foreground">{{ store.user?.email }}</p>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
     </div>
   </div>
 </template>

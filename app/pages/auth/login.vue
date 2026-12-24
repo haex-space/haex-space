@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2 } from "lucide-vue-next";
+import { Loader2 } from "@lucide/vue";
 import { useMarketplaceStore } from "~/stores/marketplace";
 
 definePageMeta({
@@ -47,22 +47,22 @@ async function handleLogin() {
 </script>
 
 <template>
-  <Card class="w-full max-w-md">
-    <CardHeader class="text-center">
-      <CardTitle class="text-2xl">{{ t("auth.login.title") }}</CardTitle>
-      <CardDescription>
+  <ShadcnCard class="w-full max-w-md">
+    <ShadcnCardHeader class="text-center">
+      <ShadcnCardTitle class="text-2xl">{{ t("auth.login.title") }}</ShadcnCardTitle>
+      <ShadcnCardDescription>
         {{ t("auth.login.subtitle") }}
-      </CardDescription>
-    </CardHeader>
+      </ShadcnCardDescription>
+    </ShadcnCardHeader>
 
-    <CardContent>
+    <ShadcnCardContent>
       <p class="text-sm text-muted-foreground mb-4">
         {{ t("auth.login.marketplaceDescription") }}
       </p>
       <form class="space-y-4" @submit.prevent="handleLogin">
         <div class="space-y-2">
-          <Label for="email">{{ t("auth.login.email") }}</Label>
-          <Input
+          <ShadcnLabel for="email">{{ t("auth.login.email") }}</ShadcnLabel>
+          <ShadcnInput
             id="email"
             v-model="form.email"
             type="email"
@@ -73,7 +73,7 @@ async function handleLogin() {
         </div>
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <Label for="password">{{ t("auth.login.password") }}</Label>
+            <ShadcnLabel for="password">{{ t("auth.login.password") }}</ShadcnLabel>
             <NuxtLinkLocale
               to="/auth/forgot-password"
               class="text-xs text-muted-foreground hover:text-primary hover:underline"
@@ -81,7 +81,7 @@ async function handleLogin() {
               {{ t("auth.login.forgotPassword") }}
             </NuxtLinkLocale>
           </div>
-          <Input
+          <ShadcnInput
             id="password"
             v-model="form.password"
             type="password"
@@ -95,14 +95,14 @@ async function handleLogin() {
           {{ form.error }}
         </p>
 
-        <Button
+        <ShadcnButton
           type="submit"
           class="w-full"
           :disabled="form.loading || !turnstileToken"
         >
           <Loader2 v-if="form.loading" class="w-4 h-4 mr-2 animate-spin" />
           {{ t("auth.login.submit") }}
-        </Button>
+        </ShadcnButton>
       </form>
 
       <div class="mt-6 text-center text-sm text-muted-foreground">
@@ -117,6 +117,6 @@ async function handleLogin() {
           <NuxtTurnstile ref="turnstileRef" v-model="turnstileToken" />
         </div>
       </ClientOnly>
-    </CardContent>
-  </Card>
+    </ShadcnCardContent>
+  </ShadcnCard>
 </template>

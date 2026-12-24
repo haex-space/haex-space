@@ -9,7 +9,7 @@ import {
   Image,
   FileText,
   Play,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 
 interface TestResult {
   name: string;
@@ -81,11 +81,11 @@ function getTestStatusIcon(status: string) {
 function getTestStatusClass(status: string) {
   switch (status) {
     case "passed":
-      return "text-green-500";
+      return "text-success";
     case "failed":
-      return "text-red-500";
+      return "text-destructive";
     default:
-      return "text-yellow-500";
+      return "text-warning";
   }
 }
 
@@ -128,14 +128,14 @@ function getVideoName(path: string) {
       </div>
 
       <!-- Test Results Summary -->
-      <Card v-if="data.testResults.length > 0">
-        <CardHeader>
-          <CardTitle class="flex items-center gap-2">
+      <ShadcnCard v-if="data.testResults.length > 0">
+        <ShadcnCardHeader>
+          <ShadcnCardTitle class="flex items-center gap-2">
             <FileText class="h-5 w-5" />
             Test Results
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+          </ShadcnCardTitle>
+        </ShadcnCardHeader>
+        <ShadcnCardContent>
           <div class="space-y-2">
             <div
               v-for="(test, idx) in data.testResults"
@@ -154,18 +154,18 @@ function getVideoName(path: string) {
               </span>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <!-- Videos -->
-      <Card v-if="data.videos.length > 0">
-        <CardHeader>
-          <CardTitle class="flex items-center gap-2">
+      <ShadcnCard v-if="data.videos.length > 0">
+        <ShadcnCardHeader>
+          <ShadcnCardTitle class="flex items-center gap-2">
             <Video class="h-5 w-5" />
             Videos ({{ data.videos.length }})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+          </ShadcnCardTitle>
+        </ShadcnCardHeader>
+        <ShadcnCardContent>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div
               v-for="video in data.videos"
@@ -181,18 +181,18 @@ function getVideoName(path: string) {
               </p>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <!-- Screenshots -->
-      <Card v-if="data.screenshots.length > 0">
-        <CardHeader>
-          <CardTitle class="flex items-center gap-2">
+      <ShadcnCard v-if="data.screenshots.length > 0">
+        <ShadcnCardHeader>
+          <ShadcnCardTitle class="flex items-center gap-2">
             <Image class="h-5 w-5" />
             Screenshots ({{ data.screenshots.length }})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+          </ShadcnCardTitle>
+        </ShadcnCardHeader>
+        <ShadcnCardContent>
           <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             <div
               v-for="screenshot in data.screenshots"
@@ -208,8 +208,8 @@ function getVideoName(path: string) {
               />
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <!-- No artifacts -->
       <div v-if="data.videos.length === 0 && data.screenshots.length === 0" class="text-center py-12">
@@ -221,11 +221,11 @@ function getVideoName(path: string) {
     </div>
 
     <!-- Video Modal -->
-    <Dialog v-model:open="isVideoModalOpen">
-      <DialogContent class="max-w-4xl">
-        <DialogHeader>
-          <DialogTitle>{{ selectedVideo ? getVideoName(selectedVideo) : '' }}</DialogTitle>
-        </DialogHeader>
+    <ShadcnDialog v-model:open="isVideoModalOpen">
+      <ShadcnDialogContent class="max-w-4xl">
+        <ShadcnDialogHeader>
+          <ShadcnDialogTitle>{{ selectedVideo ? getVideoName(selectedVideo) : '' }}</ShadcnDialogTitle>
+        </ShadcnDialogHeader>
         <div v-if="selectedVideo" class="mt-4">
           <video
             :src="getFileUrl(selectedVideo)"
@@ -234,15 +234,15 @@ function getVideoName(path: string) {
             class="w-full rounded-lg"
           />
         </div>
-      </DialogContent>
-    </Dialog>
+      </ShadcnDialogContent>
+    </ShadcnDialog>
 
     <!-- Screenshot Modal -->
-    <Dialog v-model:open="isScreenshotModalOpen">
-      <DialogContent class="max-w-4xl">
-        <DialogHeader>
-          <DialogTitle>Screenshot</DialogTitle>
-        </DialogHeader>
+    <ShadcnDialog v-model:open="isScreenshotModalOpen">
+      <ShadcnDialogContent class="max-w-4xl">
+        <ShadcnDialogHeader>
+          <ShadcnDialogTitle>Screenshot</ShadcnDialogTitle>
+        </ShadcnDialogHeader>
         <div v-if="selectedScreenshot" class="mt-4">
           <img
             :src="getFileUrl(selectedScreenshot)"
@@ -250,7 +250,7 @@ function getVideoName(path: string) {
             class="w-full rounded-lg"
           />
         </div>
-      </DialogContent>
-    </Dialog>
+      </ShadcnDialogContent>
+    </ShadcnDialog>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Mail } from 'lucide-vue-next'
+import { Mail } from '@lucide/vue'
 
 definePageMeta({
   layout: 'auth',
@@ -14,27 +14,27 @@ useSeoMeta({
 </script>
 
 <template>
-  <Card class="w-full max-w-md text-center">
-    <CardHeader>
+  <ShadcnCard class="w-full max-w-md text-center">
+    <ShadcnCardHeader>
       <div class="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
         <Mail class="w-8 h-8 text-primary" />
       </div>
-      <CardTitle class="text-2xl">{{ t('auth.checkEmail.title') }}</CardTitle>
-      <CardDescription>
+      <ShadcnCardTitle class="text-2xl">{{ t('auth.checkEmail.title') }}</ShadcnCardTitle>
+      <ShadcnCardDescription>
         {{ t('auth.checkEmail.subtitle') }}
-      </CardDescription>
-    </CardHeader>
-    <CardContent class="space-y-4">
+      </ShadcnCardDescription>
+    </ShadcnCardHeader>
+    <ShadcnCardContent class="space-y-4">
       <p class="text-sm text-muted-foreground">
         {{ t('auth.checkEmail.description') }}
       </p>
       <div class="pt-4">
         <NuxtLinkLocale to="/auth/login">
-          <Button variant="outline" class="w-full">
+          <ShadcnButton variant="outline" class="w-full">
             {{ t('auth.checkEmail.backToLogin') }}
-          </Button>
+          </ShadcnButton>
         </NuxtLinkLocale>
       </div>
-    </CardContent>
-  </Card>
+    </ShadcnCardContent>
+  </ShadcnCard>
 </template>

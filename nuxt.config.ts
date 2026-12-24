@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
+  extends: ["@haex-space/ui"],
   devtools: { enabled: true },
   css: ["~/assets/css/tailwind.css"],
 
@@ -40,7 +41,6 @@ export default defineNuxtConfig({
 
   modules: [
     "@nuxtjs/i18n",
-    "shadcn-nuxt",
     "@nuxt/icon",
     "@nuxtjs/mdc",
     "@nuxtjs/color-mode",
@@ -85,11 +85,6 @@ export default defineNuxtConfig({
         "rust",
       ],
     },
-  },
-
-  shadcn: {
-    prefix: "",
-    componentDir: "./app/components/ui",
   },
 
   i18n: {

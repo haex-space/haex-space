@@ -1,5 +1,5 @@
 // Colours of the diagram scene. On the page the scene uses the site's CSS variables; the still pictures
-// bake the same tokens as hex values, read from `app/assets/css/tailwind.css` (research R5).
+// bake the same tokens as hex values, read from the theme of `@haex-space/ui` (research R5).
 
 /** The colours the scene is drawn with, as CSS values: variables on the page, hex in the pictures. */
 export type Colors = {

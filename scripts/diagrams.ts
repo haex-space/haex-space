@@ -23,7 +23,7 @@ const translations = (): Record<string, Tree> =>
 /** The pictures the data, the English texts and the site's tokens describe. */
 export function expectedPictures(): Record<string, string> {
   const texts = lookup(translations().en ?? {}, TEXT_BASE) as SceneTexts;
-  return renderPictures(connectDiagram, texts, readTokens(readText("app/assets/css/tailwind.css")));
+  return renderPictures(connectDiagram, texts, readTokens(readText("node_modules/@haex-space/ui/assets/css/theme.css")));
 }
 
 /** The files now in the picture folder, by name. */

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useIntersectionObserver, usePreferredReducedMotion, useRafFn } from '@vueuse/core'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Pause, Play } from '@lucide/vue'
 import { diagrams } from '~/lib/diagrams/connect-flow.ts'
 import type { Diagram } from '~/lib/diagrams/model.ts'
 import { cssColors } from '~/lib/diagrams/palette.ts'
@@ -215,7 +215,7 @@ const size = computed(() => definition.value?.size ?? [1, 1])
         :aria-controls="panelId"
         :tabindex="item.id === flowId ? 0 : -1"
         class="rounded-md border px-3 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        :class="item.id === flowId ? 'border-primary bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground'"
+        :class="item.id === flowId ? 'border-primary bg-hover text-foreground' : 'text-muted-foreground hover:text-foreground'"
         @click="act((d, state) => selectFlow(d, state, item.id))"
         @keydown="onTabKey($event, index)"
       >
@@ -240,7 +240,7 @@ const size = computed(() => definition.value?.size ?? [1, 1])
 
       <ClientOnly>
         <div class="mt-4 flex flex-wrap items-center gap-2">
-          <Button
+          <ShadcnButton
             variant="outline"
             size="icon"
             :aria-label="t(`${base}.controls.previous`)"
@@ -248,8 +248,8 @@ const size = computed(() => definition.value?.size ?? [1, 1])
             @click="act(previous)"
           >
             <ChevronLeft aria-hidden="true" />
-          </Button>
-          <Button
+          </ShadcnButton>
+          <ShadcnButton
             variant="outline"
             size="icon"
             :aria-label="playing ? t(`${base}.controls.pause`) : t(`${base}.controls.play`)"
@@ -257,8 +257,8 @@ const size = computed(() => definition.value?.size ?? [1, 1])
           >
             <Pause v-if="playing" aria-hidden="true" />
             <Play v-else aria-hidden="true" />
-          </Button>
-          <Button
+          </ShadcnButton>
+          <ShadcnButton
             variant="outline"
             size="icon"
             :aria-label="t(`${base}.controls.next`)"
@@ -266,7 +266,7 @@ const size = computed(() => definition.value?.size ?? [1, 1])
             @click="act(next)"
           >
             <ChevronRight aria-hidden="true" />
-          </Button>
+          </ShadcnButton>
           <span class="ml-2 text-sm text-muted-foreground" aria-live="polite">{{ position }}</span>
         </div>
       </ClientOnly>
@@ -275,8 +275,8 @@ const size = computed(() => definition.value?.size ?? [1, 1])
         <li v-for="(stepId, index) in stepIds" :key="`${flowId}-${index}`">
           <button
             type="button"
-            class="flex w-full items-start gap-3 rounded-md border border-transparent px-2 py-1.5 text-left text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            :class="index === stepIndex ? 'border-border bg-accent' : ''"
+            class="flex w-full items-start gap-3 rounded-md border border-transparent px-2 py-1.5 text-left text-sm outline-none transition-colors hover:bg-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            :class="index === stepIndex ? 'border-border bg-hover' : ''"
             :aria-current="index === stepIndex ? 'step' : undefined"
             @click="act((d, state) => selectStep(d, state, index))"
           >

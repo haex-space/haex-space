@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Puzzle, Shield, Database, Monitor, Code, Zap, ChevronRight, RefreshCw } from 'lucide-vue-next'
+import { Puzzle, Shield, Database, Monitor, Code, Zap, ChevronRight, RefreshCw } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -92,17 +92,17 @@ const lifecycleDiagram = `flowchart LR
       </p>
 
       <div class="grid md:grid-cols-2 gap-4 mb-6">
-        <Card v-for="feature in features" :key="feature.title">
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base flex items-center gap-2">
+        <ShadcnCard v-for="feature in features" :key="feature.title">
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base flex items-center gap-2">
               <component :is="feature.icon" class="w-4 h-4 text-primary" />
               {{ feature.title }}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ feature.description }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 
@@ -112,8 +112,8 @@ const lifecycleDiagram = `flowchart LR
         {{ t('docs.extArch.sections.sandbox.intro') }}
       </p>
 
-      <Card class="mb-6">
-        <CardContent class="pt-6">
+      <ShadcnCard class="mb-6">
+        <ShadcnCardContent class="pt-6">
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>
@@ -130,8 +130,8 @@ const lifecycleDiagram = `flowchart LR
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <DocsAlert type="info" :title="t('docs.extArch.sections.sandbox.displayMode.title')">
         {{ t('docs.extArch.sections.sandbox.displayMode.description') }}
@@ -144,21 +144,21 @@ const lifecycleDiagram = `flowchart LR
         {{ t('docs.extArch.sections.lifecycle.intro') }}
       </p>
 
-      <Card class="mb-6">
-        <CardContent class="pt-6">
+      <ShadcnCard class="mb-6">
+        <ShadcnCardContent class="pt-6">
           <MermaidDiagram :diagram="lifecycleDiagram" />
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
 
       <div class="space-y-4">
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.extArch.sections.lifecycle.signature.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ t('docs.extArch.sections.lifecycle.signature.title') }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.extArch.sections.lifecycle.signature.description') }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
 
         <DocsAlert type="info" :title="t('docs.extArch.sections.lifecycle.sync.title')">
           {{ t('docs.extArch.sections.lifecycle.sync.description') }}
@@ -176,48 +176,48 @@ const lifecycleDiagram = `flowchart LR
 
       <h3 class="font-semibold mb-4">{{ t('docs.extArch.sections.permissions.types.title') }}</h3>
       <div class="grid md:grid-cols-2 gap-4 mb-6">
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">Database</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">Database</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <ul class="text-sm text-muted-foreground space-y-1">
               <li><code class="text-primary">read</code> - {{ t('docs.extArch.sections.permissions.types.databaseRead') }}</li>
               <li><code class="text-primary">readWrite</code> - {{ t('docs.extArch.sections.permissions.types.databaseWrite') }}</li>
             </ul>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">Filesystem</CardTitle>
-          </CardHeader>
-          <CardContent>
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">Filesystem</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <ul class="text-sm text-muted-foreground space-y-1">
               <li><code class="text-primary">read</code> - {{ t('docs.extArch.sections.permissions.types.filesRead') }}</li>
               <li><code class="text-primary">readWrite</code> - {{ t('docs.extArch.sections.permissions.types.filesWrite') }}</li>
             </ul>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">Web (HTTP)</CardTitle>
-          </CardHeader>
-          <CardContent>
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">Web (HTTP)</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <ul class="text-sm text-muted-foreground space-y-1">
               <li><code class="text-primary">GET, POST, … or *</code> - {{ t('docs.extArch.sections.permissions.types.web') }}</li>
             </ul>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">Shell</CardTitle>
-          </CardHeader>
-          <CardContent>
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">Shell</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <ul class="text-sm text-muted-foreground space-y-1">
               <li><code class="text-primary">execute</code> - {{ t('docs.extArch.sections.permissions.types.shell') }}</li>
             </ul>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
       <p class="text-sm text-muted-foreground mb-8">{{ t('docs.extArch.sections.permissions.types.more') }}</p>
 
@@ -259,22 +259,22 @@ const lifecycleDiagram = `flowchart LR
       </ol>
 
       <div class="space-y-4 mb-6">
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.extArch.sections.devMode.features.hotReload.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ t('docs.extArch.sections.devMode.features.hotReload.title') }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.extArch.sections.devMode.features.hotReload.description') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader class="pb-2">
-            <CardTitle class="text-base">{{ t('docs.extArch.sections.devMode.features.localOnly.title') }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardHeader class="pb-2">
+            <ShadcnCardTitle class="text-base">{{ t('docs.extArch.sections.devMode.features.localOnly.title') }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ t('docs.extArch.sections.devMode.features.localOnly.description') }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
 
       <DocsAlert type="warning" :title="t('docs.extArch.sections.devMode.important.title')">

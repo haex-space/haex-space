@@ -7,7 +7,7 @@ import {
   Clock,
   ExternalLink,
   ChevronRight,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 
 
 interface Artifact {
@@ -60,11 +60,11 @@ function getStatusIcon(status: string) {
 function getStatusClass(status: string) {
   switch (status) {
     case "success":
-      return "text-green-500";
+      return "text-success";
     case "failure":
-      return "text-red-500";
+      return "text-destructive";
     default:
-      return "text-yellow-500";
+      return "text-warning";
   }
 }
 </script>
@@ -82,9 +82,9 @@ function getStatusClass(status: string) {
       <p class="mt-4 text-muted-foreground">
         Failed to load artifacts: {{ error.message }}
       </p>
-      <Button variant="outline" class="mt-4" @click="refresh()">
+      <ShadcnButton variant="outline" class="mt-4" @click="refresh()">
         Try Again
-      </Button>
+      </ShadcnButton>
     </div>
 
     <div v-else class="space-y-6">
@@ -96,15 +96,15 @@ function getStatusClass(status: string) {
             View test results, videos, and screenshots from CI/CD pipeline runs.
           </p>
         </div>
-        <Button variant="outline" @click="refresh()">
+        <ShadcnButton variant="outline" @click="refresh()">
           <Loader2 v-if="pending" class="h-4 w-4 mr-2 animate-spin" />
           Refresh
-        </Button>
+        </ShadcnButton>
       </div>
 
       <!-- Runs List -->
-      <Card>
-        <CardContent class="p-0">
+      <ShadcnCard>
+        <ShadcnCardContent class="p-0">
           <!-- Empty State -->
           <div v-if="!data?.runs?.length" class="text-center py-12">
             <FlaskConical class="h-12 w-12 mx-auto text-muted-foreground/50" />
@@ -147,7 +147,7 @@ function getStatusClass(status: string) {
                     </div>
                   </td>
                   <td class="p-4 hidden md:table-cell">
-                    <Badge variant="secondary">{{ run.branch }}</Badge>
+                    <ShadcnBadge variant="secondary">{{ run.branch }}</ShadcnBadge>
                   </td>
                   <td class="p-4 hidden lg:table-cell text-muted-foreground text-sm">
                     {{ formatDate(run.createdAt) }}
@@ -162,15 +162,15 @@ function getStatusClass(status: string) {
                   <td class="p-4 text-right">
                     <div class="flex items-center justify-end gap-2">
                       <NuxtLink :to="`/e2e-artifacts/${run.id}`">
-                        <Button variant="ghost" size="sm">
+                        <ShadcnButton variant="ghost" size="sm">
                           View
                           <ChevronRight class="h-4 w-4 ml-1" />
-                        </Button>
+                        </ShadcnButton>
                       </NuxtLink>
                       <a :href="run.htmlUrl" target="_blank" rel="noopener">
-                        <Button variant="ghost" size="icon">
+                        <ShadcnButton variant="ghost" size="icon">
                           <ExternalLink class="h-4 w-4" />
-                        </Button>
+                        </ShadcnButton>
                       </a>
                     </div>
                   </td>
@@ -178,8 +178,8 @@ function getStatusClass(status: string) {
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        </ShadcnCardContent>
+      </ShadcnCard>
     </div>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, Eye, EyeOff } from 'lucide-vue-next'
+import { Loader2, Eye, EyeOff } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 definePageMeta({
@@ -60,21 +60,21 @@ async function handleRegister() {
 </script>
 
 <template>
-  <Card class="w-full max-w-md">
-    <CardHeader class="text-center">
-      <CardTitle class="text-2xl">{{ t('auth.register.title') }}</CardTitle>
-      <CardDescription>
+  <ShadcnCard class="w-full max-w-md">
+    <ShadcnCardHeader class="text-center">
+      <ShadcnCardTitle class="text-2xl">{{ t('auth.register.title') }}</ShadcnCardTitle>
+      <ShadcnCardDescription>
         {{ t('auth.register.subtitle') }}
-      </CardDescription>
-    </CardHeader>
-    <CardContent>
+      </ShadcnCardDescription>
+    </ShadcnCardHeader>
+    <ShadcnCardContent>
       <p class="text-sm text-muted-foreground mb-4">
         {{ t('auth.register.marketplaceDescription') }}
       </p>
       <form class="space-y-4" @submit.prevent="handleRegister">
         <div class="space-y-2">
-          <Label for="email">{{ t('auth.register.email') }}</Label>
-          <Input
+          <ShadcnLabel for="email">{{ t('auth.register.email') }}</ShadcnLabel>
+          <ShadcnInput
             id="email"
             v-model="form.email"
             type="email"
@@ -84,9 +84,9 @@ async function handleRegister() {
           />
         </div>
         <div class="space-y-2">
-          <Label for="password">{{ t('auth.register.password') }}</Label>
+          <ShadcnLabel for="password">{{ t('auth.register.password') }}</ShadcnLabel>
           <div class="relative">
-            <Input
+            <ShadcnInput
               id="password"
               v-model="form.password"
               :type="form.showPassword ? 'text' : 'password'"
@@ -108,9 +108,9 @@ async function handleRegister() {
           </div>
         </div>
         <div class="space-y-2">
-          <Label for="confirmPassword">{{ t('auth.register.confirmPassword') }}</Label>
+          <ShadcnLabel for="confirmPassword">{{ t('auth.register.confirmPassword') }}</ShadcnLabel>
           <div class="relative">
-            <Input
+            <ShadcnInput
               id="confirmPassword"
               v-model="form.confirmPassword"
               :type="form.showConfirmPassword ? 'text' : 'password'"
@@ -136,10 +136,10 @@ async function handleRegister() {
           {{ form.error }}
         </p>
 
-        <Button type="submit" class="w-full" :disabled="form.loading || !turnstileToken">
+        <ShadcnButton type="submit" class="w-full" :disabled="form.loading || !turnstileToken">
           <Loader2 v-if="form.loading" class="w-4 h-4 mr-2 animate-spin" />
           {{ t('auth.register.submit') }}
-        </Button>
+        </ShadcnButton>
       </form>
 
       <div class="mt-6 text-center text-sm text-muted-foreground">
@@ -154,6 +154,6 @@ async function handleRegister() {
           <NuxtTurnstile ref="turnstileRef" v-model="turnstileToken" />
         </div>
       </ClientOnly>
-    </CardContent>
-  </Card>
+    </ShadcnCardContent>
+  </ShadcnCard>
 </template>

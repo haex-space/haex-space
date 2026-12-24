@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Download, Star, Calendar, Pencil, Puzzle, Loader2, Package, Tag, MessageSquare } from 'lucide-vue-next'
+import { ArrowLeft, Download, Star, Calendar, Pencil, Puzzle, Loader2, Package, Tag, MessageSquare } from '@lucide/vue'
 import { MdPreview } from 'md-editor-v3'
 import 'md-editor-v3/lib/preview.css'
 import '~/lib/md-editor-config'
@@ -161,7 +161,7 @@ useSeoMeta({
       <Package class="h-12 w-12 mx-auto text-muted-foreground/50" />
       <p class="mt-4 text-muted-foreground">{{ t('marketplace.extension.notFound') }}</p>
       <NuxtLinkLocale to="/marketplace" class="mt-4 inline-block">
-        <Button variant="outline">{{ t('marketplace.extension.backToMarketplace') }}</Button>
+        <ShadcnButton variant="outline">{{ t('marketplace.extension.backToMarketplace') }}</ShadcnButton>
       </NuxtLinkLocale>
     </div>
 
@@ -205,10 +205,10 @@ useSeoMeta({
           </div>
         </div>
         <NuxtLinkLocale v-if="isOwner" :to="`/developer/extensions/${extension.slug}`">
-          <Button variant="outline" size="sm">
+          <ShadcnButton variant="outline" size="sm">
             <Pencil class="h-4 w-4 mr-2" />
             {{ t('marketplace.extension.edit') }}
-          </Button>
+          </ShadcnButton>
         </NuxtLinkLocale>
       </div>
 
@@ -216,11 +216,11 @@ useSeoMeta({
         <!-- Main Content -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Description -->
-          <Card>
-            <CardHeader>
-              <CardTitle>{{ t('marketplace.extension.description') }}</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <ShadcnCard>
+            <ShadcnCardHeader>
+              <ShadcnCardTitle>{{ t('marketplace.extension.description') }}</ShadcnCardTitle>
+            </ShadcnCardHeader>
+            <ShadcnCardContent>
               <ClientOnly>
                 <MdPreview
                   :model-value="description"
@@ -229,31 +229,31 @@ useSeoMeta({
                   class="markdown-preview"
                 />
               </ClientOnly>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
 
           <!-- Reviews Section -->
-          <Card id="reviews">
-            <CardHeader>
+          <ShadcnCard id="reviews">
+            <ShadcnCardHeader>
               <div class="flex items-center justify-between">
-                <CardTitle class="flex items-center gap-2">
+                <ShadcnCardTitle class="flex items-center gap-2">
                   <MessageSquare class="h-5 w-5" />
                   {{ t('marketplace.reviews.title') }}
                   <span v-if="extension.reviewCount > 0" class="text-muted-foreground font-normal text-base">
                     ({{ extension.reviewCount }})
                   </span>
-                </CardTitle>
+                </ShadcnCardTitle>
                 <!-- Write review button (only for logged-in users who haven't reviewed yet and don't own the extension) -->
-                <Button
+                <ShadcnButton
                   v-if="store.user && !myReview && !isOwner"
                   size="sm"
                   @click="showReviewForm = !showReviewForm"
                 >
                   {{ t('marketplace.reviews.writeReview') }}
-                </Button>
+                </ShadcnButton>
               </div>
-            </CardHeader>
-            <CardContent class="space-y-6">
+            </ShadcnCardHeader>
+            <ShadcnCardContent class="space-y-6">
               <!-- Login prompt for non-logged-in users -->
               <div v-if="!store.user" class="text-center py-4 text-muted-foreground">
                 <p>{{ t('marketplace.reviews.loginToReview') }}</p>
@@ -302,18 +302,18 @@ useSeoMeta({
               <p v-else-if="!myReview" class="text-center py-4 text-muted-foreground">
                 {{ t('marketplace.reviews.noReviews') }}
               </p>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
         </div>
 
         <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Info Card -->
-          <Card>
-            <CardHeader>
-              <CardTitle class="text-base">{{ t('marketplace.extension.info') }}</CardTitle>
-            </CardHeader>
-            <CardContent class="space-y-3 text-sm">
+          <ShadcnCard>
+            <ShadcnCardHeader>
+              <ShadcnCardTitle class="text-base">{{ t('marketplace.extension.info') }}</ShadcnCardTitle>
+            </ShadcnCardHeader>
+            <ShadcnCardContent class="space-y-3 text-sm">
               <div class="flex items-center justify-between">
                 <span class="text-muted-foreground flex items-center gap-2">
                   <Star class="w-4 h-4" />
@@ -348,28 +348,28 @@ useSeoMeta({
                 </span>
                 <span class="font-mono">{{ 'latestVersion' in extension && extension.latestVersion ? (typeof extension.latestVersion === 'string' ? extension.latestVersion : extension.latestVersion.version) : '-' }}</span>
               </div>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
 
           <!-- Tags -->
-          <Card v-if="extension.tags && extension.tags.length > 0">
-            <CardHeader>
-              <CardTitle class="text-base">{{ t('marketplace.extension.tags') }}</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <ShadcnCard v-if="extension.tags && extension.tags.length > 0">
+            <ShadcnCardHeader>
+              <ShadcnCardTitle class="text-base">{{ t('marketplace.extension.tags') }}</ShadcnCardTitle>
+            </ShadcnCardHeader>
+            <ShadcnCardContent>
               <div class="flex flex-wrap gap-2">
                 <NuxtLinkLocale
                   v-for="tag in extension.tags"
                   :key="tag"
                   :to="{ path: '/marketplace', query: { tag } }"
                 >
-                  <Badge variant="secondary" class="cursor-pointer hover:bg-secondary/80">
+                  <ShadcnBadge variant="secondary" class="cursor-pointer hover:bg-muted/80">
                     {{ tag }}
-                  </Badge>
+                  </ShadcnBadge>
                 </NuxtLinkLocale>
               </div>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
         </div>
       </div>
     </div>

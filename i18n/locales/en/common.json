@@ -25,6 +25,7 @@
     "themeSystem": "System",
     "remove": "Remove",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "notifications": "Notifications"
   }
 }

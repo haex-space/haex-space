@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ExternalLink, Shield, Key, Fingerprint } from 'lucide-vue-next'
+import { ExternalLink, Shield, Key, Fingerprint } from '@lucide/vue'
 import type { DownloadItem } from '~/components/DownloadLinks.vue'
 
 const { t } = useI18n()
@@ -65,9 +65,9 @@ const features = computed(() => [
   <div>
     <!-- Hero -->
     <section class="container mx-auto px-4 py-16 text-center">
-      <Badge variant="secondary" class="mb-4">
+      <ShadcnBadge variant="secondary" class="mb-4">
         {{ t('downloadPass.badge') }}
-      </Badge>
+      </ShadcnBadge>
       <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">
         {{ t('downloadPass.title') }}
       </h1>
@@ -91,25 +91,25 @@ const features = computed(() => [
     <section class="container mx-auto px-4 pb-12">
       <h2 class="text-2xl font-bold mb-6">{{ t('downloadPass.browsers') }}</h2>
       <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-        <Card v-for="browser in browsers" :key="browser.id" class="relative overflow-hidden">
-          <CardHeader>
+        <ShadcnCard v-for="browser in browsers" :key="browser.id" class="relative overflow-hidden">
+          <ShadcnCardHeader>
             <div class="flex items-center gap-3 mb-2">
               <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Icon :name="browser.icon" class="w-6 h-6 text-primary" />
               </div>
               <div>
-                <CardTitle>{{ browser.name }}</CardTitle>
+                <ShadcnCardTitle>{{ browser.name }}</ShadcnCardTitle>
                 <p class="text-sm text-muted-foreground">v{{ version }}</p>
               </div>
             </div>
-            <CardDescription>
+            <ShadcnCardDescription>
               {{ browser.description }}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+            </ShadcnCardDescription>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <DownloadLinks :items="browser.downloads" :pending="pending" :has-release="!!release" />
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </section>
 
@@ -117,37 +117,37 @@ const features = computed(() => [
     <section class="container mx-auto px-4 pb-12">
       <h2 class="text-2xl font-bold mb-6 text-center">{{ t('downloadPass.installation.title') }}</h2>
       <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-        <Card>
-          <CardHeader>
-            <CardTitle class="flex items-center gap-2">
+        <ShadcnCard>
+          <ShadcnCardHeader>
+            <ShadcnCardTitle class="flex items-center gap-2">
               <Icon name="simple-icons:firefox" class="w-5 h-5" />
               Firefox
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <ol class="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
               <li>{{ t('downloadPass.installation.firefox.step1') }}</li>
               <li>{{ t('downloadPass.installation.firefox.step2') }}</li>
               <li>{{ t('downloadPass.installation.firefox.step3') }}</li>
             </ol>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle class="flex items-center gap-2">
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardHeader>
+            <ShadcnCardTitle class="flex items-center gap-2">
               <Icon name="simple-icons:googlechrome" class="w-5 h-5" />
               Chrome / Chromium
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <ol class="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
               <li>{{ t('downloadPass.installation.chrome.step1') }}</li>
               <li>{{ t('downloadPass.installation.chrome.step2') }}</li>
               <li>{{ t('downloadPass.installation.chrome.step3') }}</li>
               <li>{{ t('downloadPass.installation.chrome.step4') }}</li>
             </ol>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </section>
 
@@ -157,17 +157,17 @@ const features = computed(() => [
         {{ t('downloadPass.whyHaexPass') }}
       </h2>
       <div class="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-        <Card v-for="feature in features" :key="feature.title">
-          <CardHeader>
+        <ShadcnCard v-for="feature in features" :key="feature.title">
+          <ShadcnCardHeader>
             <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-2">
               <component :is="feature.icon" class="w-5 h-5 text-primary" />
             </div>
-            <CardTitle class="text-lg">{{ feature.title }}</CardTitle>
-          </CardHeader>
-          <CardContent>
+            <ShadcnCardTitle class="text-lg">{{ feature.title }}</ShadcnCardTitle>
+          </ShadcnCardHeader>
+          <ShadcnCardContent>
             <p class="text-sm text-muted-foreground">{{ feature.description }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </section>
   </div>

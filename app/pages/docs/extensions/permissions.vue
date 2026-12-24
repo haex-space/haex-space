@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Shield, Database, FolderOpen, Globe, CheckCircle, XCircle, HelpCircle } from 'lucide-vue-next'
+import { Shield, Database, FolderOpen, Globe, CheckCircle, XCircle, HelpCircle } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -129,27 +129,27 @@ const bestPractices = computed(() => [
       <p class="text-muted-foreground mb-6">{{ t('docs.permissions.sections.overview.intro') }}</p>
 
       <div class="grid md:grid-cols-3 gap-4 mb-6">
-        <Card>
-          <CardContent class="pt-6 text-center">
-            <CheckCircle class="w-8 h-8 text-green-500 mx-auto mb-2" />
+        <ShadcnCard>
+          <ShadcnCardContent class="pt-6 text-center">
+            <CheckCircle class="w-8 h-8 text-success mx-auto mb-2" />
             <p class="font-medium">{{ t('docs.permissions.status.granted') }}</p>
             <p class="text-sm text-muted-foreground">{{ t('docs.permissions.status.grantedDesc') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="pt-6 text-center">
-            <XCircle class="w-8 h-8 text-red-500 mx-auto mb-2" />
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardContent class="pt-6 text-center">
+            <XCircle class="w-8 h-8 text-destructive mx-auto mb-2" />
             <p class="font-medium">{{ t('docs.permissions.status.denied') }}</p>
             <p class="text-sm text-muted-foreground">{{ t('docs.permissions.status.deniedDesc') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="pt-6 text-center">
-            <HelpCircle class="w-8 h-8 text-amber-500 mx-auto mb-2" />
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardContent class="pt-6 text-center">
+            <HelpCircle class="w-8 h-8 text-warning mx-auto mb-2" />
             <p class="font-medium">{{ t('docs.permissions.status.ask') }}</p>
             <p class="text-sm text-muted-foreground">{{ t('docs.permissions.status.askDesc') }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
 
       <DocsCodeBlock :code="code.manifestPermissions" language="json" class="mb-6" />
@@ -258,12 +258,12 @@ const bestPractices = computed(() => [
     <!-- Best Practices -->
     <DocsSection id="best-practices" :title="t('docs.permissions.sections.bestPractices.title')" :icon="Shield">
       <div class="space-y-4">
-        <Card v-for="(practice, index) in bestPractices" :key="index">
-          <CardContent class="pt-6">
+        <ShadcnCard v-for="(practice, index) in bestPractices" :key="index">
+          <ShadcnCardContent class="pt-6">
             <h4 class="font-medium mb-2">{{ practice.title }}</h4>
             <p class="text-sm text-muted-foreground">{{ practice.description }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
 
       <DocsAlert type="warning" class="mt-6">

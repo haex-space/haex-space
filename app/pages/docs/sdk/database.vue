@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Database, Code, Search, PenLine, Trash2, GitBranch, Layers } from 'lucide-vue-next'
+import { Database, Code, Search, PenLine, Trash2, GitBranch, Layers } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'

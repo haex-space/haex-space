@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Loader2, CheckCircle, AlertCircle, Package, ExternalLink, FileArchive, Save, History } from 'lucide-vue-next'
+import { ArrowLeft, Loader2, CheckCircle, AlertCircle, Package, ExternalLink, FileArchive, Save, History } from '@lucide/vue'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import '~/lib/md-editor-config'
@@ -218,7 +218,7 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
       <Package class="h-12 w-12 mx-auto text-muted-foreground/50" />
       <p class="mt-4 text-muted-foreground">{{ t('developer.extensions.versions.notFound') }}</p>
       <NuxtLinkLocale to="/developer/extensions" class="mt-4 inline-block">
-        <Button variant="outline">{{ t('developer.extensions.versions.backToList') }}</Button>
+        <ShadcnButton variant="outline">{{ t('developer.extensions.versions.backToList') }}</ShadcnButton>
       </NuxtLinkLocale>
     </div>
 
@@ -249,26 +249,26 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
           <div>
             <h1 class="text-3xl font-bold">{{ extension.name }}</h1>
             <div class="flex items-center gap-2 mt-1">
-              <Badge v-if="hasUnsavedChanges" variant="secondary">
+              <ShadcnBadge v-if="hasUnsavedChanges" variant="secondary">
                 {{ t('developer.extensions.edit.unsavedChanges') }}
-              </Badge>
+              </ShadcnBadge>
               <span class="text-sm text-muted-foreground">{{ extension.slug }}</span>
             </div>
           </div>
         </div>
         <div class="flex gap-2">
           <NuxtLinkLocale :to="`/marketplace/${extension.slug}`">
-            <Button variant="outline" size="sm">
+            <ShadcnButton variant="outline" size="sm">
               <ExternalLink class="h-4 w-4 mr-2" />
               {{ t('developer.extensions.edit.preview') }}
-            </Button>
+            </ShadcnButton>
           </NuxtLinkLocale>
-          <Button size="sm" :disabled="saving || !hasUnsavedChanges" @click="handleSave">
+          <ShadcnButton size="sm" :disabled="saving || !hasUnsavedChanges" @click="handleSave">
             <Loader2 v-if="saving" class="h-4 w-4 mr-2 animate-spin" />
             <CheckCircle v-else-if="saveSuccess" class="h-4 w-4 mr-2" />
             <Save v-else class="h-4 w-4 mr-2" />
             {{ saving ? t('developer.extensions.edit.saving') : t('developer.extensions.edit.save') }}
-          </Button>
+          </ShadcnButton>
         </div>
       </div>
 
@@ -276,12 +276,12 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
         <!-- Main Form -->
         <div class="lg:col-span-2 space-y-6">
           <!-- Extension Info (read-only from manifest) -->
-          <Card>
-            <CardHeader>
-              <CardTitle>{{ t('developer.extensions.edit.extensionInfo') }}</CardTitle>
-              <CardDescription>{{ t('developer.extensions.edit.extensionInfoDescription') }}</CardDescription>
-            </CardHeader>
-            <CardContent class="space-y-4">
+          <ShadcnCard>
+            <ShadcnCardHeader>
+              <ShadcnCardTitle>{{ t('developer.extensions.edit.extensionInfo') }}</ShadcnCardTitle>
+              <ShadcnCardDescription>{{ t('developer.extensions.edit.extensionInfoDescription') }}</ShadcnCardDescription>
+            </ShadcnCardHeader>
+            <ShadcnCardContent class="space-y-4">
               <div class="grid gap-3 text-sm">
                 <div class="flex justify-between py-2 border-b">
                   <span class="text-muted-foreground">{{ t('developer.extensions.new.name') }}</span>
@@ -304,20 +304,20 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
                   <span class="font-mono text-xs break-all">{{ extension.publicKey }}</span>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
 
           <!-- Marketplace Description (editable) -->
-          <Card>
-            <CardHeader>
-              <CardTitle>{{ t('developer.extensions.edit.marketplaceDescription') }}</CardTitle>
-              <CardDescription>{{ t('developer.extensions.edit.marketplaceDescriptionHint') }}</CardDescription>
-            </CardHeader>
-            <CardContent>
+          <ShadcnCard>
+            <ShadcnCardHeader>
+              <ShadcnCardTitle>{{ t('developer.extensions.edit.marketplaceDescription') }}</ShadcnCardTitle>
+              <ShadcnCardDescription>{{ t('developer.extensions.edit.marketplaceDescriptionHint') }}</ShadcnCardDescription>
+            </ShadcnCardHeader>
+            <ShadcnCardContent>
               <form @submit.prevent="handleSave" class="space-y-6">
                 <!-- Markdown Description with Image Upload -->
                 <div class="space-y-2">
-                  <Label>{{ t('developer.extensions.edit.description') }}</Label>
+                  <ShadcnLabel>{{ t('developer.extensions.edit.description') }}</ShadcnLabel>
                   <ClientOnly>
                     <MdEditor
                       v-model="form.marketplaceDescription"
@@ -337,8 +337,8 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
 
                 <!-- Tags -->
                 <div class="space-y-2">
-                  <Label for="tags">{{ t('developer.extensions.new.tags') }}</Label>
-                  <Input
+                  <ShadcnLabel for="tags">{{ t('developer.extensions.new.tags') }}</ShadcnLabel>
+                  <ShadcnInput
                     id="tags"
                     v-model="form.tags"
                     placeholder="productivity, notes, sync"
@@ -354,19 +354,19 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
                   {{ saveError }}
                 </div>
               </form>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
         </div>
 
         <!-- Sidebar -->
         <div class="space-y-6">
           <!-- Version Upload -->
-          <Card>
-            <CardHeader>
-              <CardTitle class="text-base">{{ t('developer.extensions.version.upload') }}</CardTitle>
-              <CardDescription>{{ t('developer.extensions.version.uploadDescription') }}</CardDescription>
-            </CardHeader>
-            <CardContent>
+          <ShadcnCard>
+            <ShadcnCardHeader>
+              <ShadcnCardTitle class="text-base">{{ t('developer.extensions.version.upload') }}</ShadcnCardTitle>
+              <ShadcnCardDescription>{{ t('developer.extensions.version.uploadDescription') }}</ShadcnCardDescription>
+            </ShadcnCardHeader>
+            <ShadcnCardContent>
               <!-- Dropzone (when no file selected) -->
               <div v-if="!versionManifest" class="space-y-3">
                 <DeveloperBundleDropzone compact :invalid="!!versionParseError" @select="processVersionFile" />
@@ -389,9 +389,9 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
                       v{{ versionManifest.version }}
                     </p>
                   </div>
-                  <Button variant="ghost" size="sm" @click="clearVersionFile">
+                  <ShadcnButton variant="ghost" size="sm" @click="clearVersionFile">
                     {{ t('common.remove') }}
-                  </Button>
+                  </ShadcnButton>
                 </div>
 
                 <!-- Version changes preview -->
@@ -419,30 +419,30 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
                   {{ t('developer.extensions.version.uploadOnSave') }}
                 </p>
               </div>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
 
           <!-- Version History Link -->
-          <Card>
-            <CardHeader>
-              <CardTitle class="text-base">{{ t('developer.extensions.versions.title') }}</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <ShadcnCard>
+            <ShadcnCardHeader>
+              <ShadcnCardTitle class="text-base">{{ t('developer.extensions.versions.title') }}</ShadcnCardTitle>
+            </ShadcnCardHeader>
+            <ShadcnCardContent>
               <NuxtLinkLocale :to="`/developer/extensions/${extension.slug}/versions`">
-                <Button variant="outline" class="w-full">
+                <ShadcnButton variant="outline" class="w-full">
                   <History class="h-4 w-4 mr-2" />
                   {{ t('developer.extensions.edit.versions') }}
-                </Button>
+                </ShadcnButton>
               </NuxtLinkLocale>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
 
           <!-- Stats -->
-          <Card>
-            <CardHeader>
-              <CardTitle class="text-base">{{ t('developer.extensions.edit.statistics') }}</CardTitle>
-            </CardHeader>
-            <CardContent class="space-y-3">
+          <ShadcnCard>
+            <ShadcnCardHeader>
+              <ShadcnCardTitle class="text-base">{{ t('developer.extensions.edit.statistics') }}</ShadcnCardTitle>
+            </ShadcnCardHeader>
+            <ShadcnCardContent class="space-y-3">
               <div class="flex justify-between">
                 <span class="text-muted-foreground">{{ t('developer.extensions.edit.downloads') }}</span>
                 <span class="font-medium">{{ extension.totalDownloads.toLocaleString() }}</span>
@@ -456,8 +456,8 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
                 />
                 <span v-else class="font-medium">-</span>
               </div>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
 
           <DeveloperDeleteExtensionCard :extension="extension" />
         </div>

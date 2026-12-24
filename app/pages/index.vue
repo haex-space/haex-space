@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Rocket, Store, Shield, RefreshCw, Puzzle, Layers, WifiOff, Lock, ArrowRight, GitMerge, HardDrive, Server } from 'lucide-vue-next'
+import { Rocket, Store, Shield, RefreshCw, Puzzle, Layers, WifiOff, Lock, ArrowRight, GitMerge, HardDrive, Server } from '@lucide/vue'
 
 const { t } = useI18n()
 
@@ -25,9 +25,9 @@ const features = computed(() => [
   <div>
     <!-- Hero Section -->
     <section class="container mx-auto px-4 py-24 text-center">
-      <Badge variant="secondary" class="mb-4">
+      <ShadcnBadge class="mb-4 border-transparent bg-secondary text-secondary-foreground">
         {{ t('home.badge') }}
-      </Badge>
+      </ShadcnBadge>
       <h1 class="text-4xl md:text-6xl font-bold tracking-tight mb-6">
         {{ t('home.title') }}
       </h1>
@@ -36,16 +36,16 @@ const features = computed(() => [
       </p>
       <div class="flex gap-4 justify-center">
         <NuxtLinkLocale to="/install">
-          <Button size="lg" class="gap-2">
+          <ShadcnButton size="lg" class="gap-2">
             <Rocket class="w-5 h-5" />
             {{ t('home.cta.install') }}
-          </Button>
+          </ShadcnButton>
         </NuxtLinkLocale>
         <NuxtLinkLocale to="/marketplace">
-          <Button size="lg" variant="outline" class="gap-2">
+          <ShadcnButton size="lg" variant="outline" class="gap-2">
             <Store class="w-5 h-5" />
             {{ t('home.cta.browseExtensions') }}
-          </Button>
+          </ShadcnButton>
         </NuxtLinkLocale>
       </div>
     </section>
@@ -73,10 +73,10 @@ const features = computed(() => [
           {{ t('home.marketplaceCta.description') }}
         </p>
         <NuxtLinkLocale to="/marketplace">
-          <Button size="lg" variant="secondary" class="gap-2">
+          <ShadcnButton size="lg" class="gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/80">
             <ArrowRight class="w-5 h-5" />
             {{ t('home.marketplaceCta.button') }}
-          </Button>
+          </ShadcnButton>
         </NuxtLinkLocale>
       </div>
     </section>

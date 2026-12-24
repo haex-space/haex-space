@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckCircle, XCircle, Loader2 } from 'lucide-vue-next'
+import { CheckCircle, XCircle, Loader2 } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 definePageMeta({
@@ -61,39 +61,39 @@ onMounted(async () => {
 </script>
 
 <template>
-  <Card class="w-full max-w-md text-center">
-    <CardHeader>
+  <ShadcnCard class="w-full max-w-md text-center">
+    <ShadcnCardHeader>
       <template v-if="status === 'loading'">
         <div class="mx-auto w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
           <Loader2 class="w-8 h-8 text-muted-foreground animate-spin" />
         </div>
-        <CardTitle class="text-2xl">{{ t('auth.confirm.loading.title') }}</CardTitle>
-        <CardDescription>
+        <ShadcnCardTitle class="text-2xl">{{ t('auth.confirm.loading.title') }}</ShadcnCardTitle>
+        <ShadcnCardDescription>
           {{ t('auth.confirm.loading.subtitle') }}
-        </CardDescription>
+        </ShadcnCardDescription>
       </template>
 
       <template v-else-if="status === 'success'">
-        <div class="mx-auto w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mb-4">
-          <CheckCircle class="w-8 h-8 text-green-500" />
+        <div class="mx-auto w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mb-4">
+          <CheckCircle class="w-8 h-8 text-success" />
         </div>
-        <CardTitle class="text-2xl">{{ t('auth.confirm.success.title') }}</CardTitle>
-        <CardDescription>
+        <ShadcnCardTitle class="text-2xl">{{ t('auth.confirm.success.title') }}</ShadcnCardTitle>
+        <ShadcnCardDescription>
           {{ t('auth.confirm.success.subtitle') }}
-        </CardDescription>
+        </ShadcnCardDescription>
       </template>
 
       <template v-else>
         <div class="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-4">
           <XCircle class="w-8 h-8 text-destructive" />
         </div>
-        <CardTitle class="text-2xl">{{ t('auth.confirm.error.title') }}</CardTitle>
-        <CardDescription>
+        <ShadcnCardTitle class="text-2xl">{{ t('auth.confirm.error.title') }}</ShadcnCardTitle>
+        <ShadcnCardDescription>
           {{ errorMessage }}
-        </CardDescription>
+        </ShadcnCardDescription>
       </template>
-    </CardHeader>
-    <CardContent>
+    </ShadcnCardHeader>
+    <ShadcnCardContent>
       <template v-if="status === 'success'">
         <p class="text-sm text-muted-foreground">
           {{ t('auth.confirm.success.redirecting') }}
@@ -106,18 +106,18 @@ onMounted(async () => {
           </p>
           <div class="flex gap-2 justify-center">
             <NuxtLinkLocale to="/auth/register">
-              <Button variant="outline">
+              <ShadcnButton variant="outline">
                 {{ t('auth.confirm.error.tryAgain') }}
-              </Button>
+              </ShadcnButton>
             </NuxtLinkLocale>
             <NuxtLinkLocale to="/auth/login">
-              <Button>
+              <ShadcnButton>
                 {{ t('auth.confirm.error.login') }}
-              </Button>
+              </ShadcnButton>
             </NuxtLinkLocale>
           </div>
         </div>
       </template>
-    </CardContent>
-  </Card>
+    </ShadcnCardContent>
+  </ShadcnCard>
 </template>

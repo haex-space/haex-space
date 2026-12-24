@@ -45,6 +45,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Run design check
+        run: node node_modules/@haex-space/ui/scripts/check-design.js
+
       - name: Run typecheck
         run: pnpm typecheck
 

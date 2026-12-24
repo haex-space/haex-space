@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, Loader2, Trash2 } from 'lucide-vue-next'
+import { AlertCircle, Loader2, Trash2 } from '@lucide/vue'
 import { useMarketplaceStore } from '~/stores/marketplace'
 
 const props = defineProps<{
@@ -42,30 +42,30 @@ async function handleDelete() {
 </script>
 
 <template>
-  <Card class="border-destructive/50">
-    <CardHeader>
-      <CardTitle class="text-base text-destructive">{{ t('developer.extensions.edit.delete') }}</CardTitle>
-      <CardDescription>{{ t('developer.extensions.edit.deleteWarning') }}</CardDescription>
-    </CardHeader>
-    <CardContent>
-      <Button variant="destructive" class="w-full" @click="dialogOpen = true">
+  <ShadcnCard class="border-destructive/50">
+    <ShadcnCardHeader>
+      <ShadcnCardTitle class="text-base text-destructive">{{ t('developer.extensions.edit.delete') }}</ShadcnCardTitle>
+      <ShadcnCardDescription>{{ t('developer.extensions.edit.deleteWarning') }}</ShadcnCardDescription>
+    </ShadcnCardHeader>
+    <ShadcnCardContent>
+      <ShadcnButton variant="destructive" class="w-full" @click="dialogOpen = true">
         <Trash2 class="h-4 w-4 mr-2" />
         {{ t('developer.extensions.edit.delete') }}
-      </Button>
-    </CardContent>
-  </Card>
+      </ShadcnButton>
+    </ShadcnCardContent>
+  </ShadcnCard>
 
-  <AlertDialog v-model:open="dialogOpen">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>{{ t('developer.extensions.edit.delete') }}</AlertDialogTitle>
-        <AlertDialogDescription>
+  <ShadcnAlertDialog v-model:open="dialogOpen">
+    <ShadcnAlertDialogContent>
+      <ShadcnAlertDialogHeader>
+        <ShadcnAlertDialogTitle>{{ t('developer.extensions.edit.delete') }}</ShadcnAlertDialogTitle>
+        <ShadcnAlertDialogDescription>
           {{ t('developer.extensions.edit.deleteWarning') }}
-        </AlertDialogDescription>
-      </AlertDialogHeader>
+        </ShadcnAlertDialogDescription>
+      </ShadcnAlertDialogHeader>
       <div class="space-y-2 py-2">
-        <Label for="delete-confirm">{{ t('developer.extensions.edit.deleteTypeName', { name: extension.name }) }}</Label>
-        <Input
+        <ShadcnLabel for="delete-confirm">{{ t('developer.extensions.edit.deleteTypeName', { name: extension.name }) }}</ShadcnLabel>
+        <ShadcnInput
           id="delete-confirm"
           v-model="confirmName"
           :placeholder="extension.name"
@@ -76,17 +76,17 @@ async function handleDelete() {
           <span>{{ error }}</span>
         </div>
       </div>
-      <AlertDialogFooter>
-        <AlertDialogCancel :disabled="deleting">{{ t('common.cancel') }}</AlertDialogCancel>
-        <Button
+      <ShadcnAlertDialogFooter>
+        <ShadcnAlertDialogCancel :disabled="deleting">{{ t('common.cancel') }}</ShadcnAlertDialogCancel>
+        <ShadcnButton
           variant="destructive"
           :disabled="!canConfirm || deleting"
           @click="handleDelete"
         >
           <Loader2 v-if="deleting" class="h-4 w-4 mr-2 animate-spin" />
           {{ deleting ? t('developer.extensions.edit.deleting') : t('developer.extensions.edit.deleteConfirm') }}
-        </Button>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+        </ShadcnButton>
+      </ShadcnAlertDialogFooter>
+    </ShadcnAlertDialogContent>
+  </ShadcnAlertDialog>
 </template>

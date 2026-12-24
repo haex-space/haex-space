@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Star } from 'lucide-vue-next'
+import { Star } from '@lucide/vue'
 
 const props = withDefaults(defineProps<{
   rating: number // Expected as 0-500 (stored format)
@@ -44,7 +44,7 @@ const textClasses = computed(() => {
       href ? 'hover:text-foreground transition-colors cursor-pointer' : ''
     ]"
   >
-    <Star class="fill-yellow-400 text-yellow-400" :class="sizeClasses" />
+    <Star class="fill-tertiary text-tertiary" :class="sizeClasses" />
     <span>{{ displayRating }}</span>
     <span v-if="showCount && count !== undefined">({{ count }})</span>
   </component>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Code, Database, HardDrive, FolderOpen, Globe, Settings, Palette, Languages, Layers } from 'lucide-vue-next'
+import { Code, Database, HardDrive, FolderOpen, Globe, Settings, Palette, Languages, Layers } from '@lucide/vue'
 
 definePageMeta({
   layout: 'docs'
@@ -93,17 +93,17 @@ const otherApis = computed(() => [
           :to="module.href"
           class="group"
         >
-          <Card class="h-full transition-colors hover:border-primary/50">
-            <CardHeader class="pb-2">
-              <CardTitle class="text-base flex items-center gap-2">
+          <ShadcnCard class="h-full transition-colors hover:border-primary/50">
+            <ShadcnCardHeader class="pb-2">
+              <ShadcnCardTitle class="text-base flex items-center gap-2">
                 <component :is="module.icon" class="w-4 h-4 text-primary" />
                 {{ module.title }}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+              </ShadcnCardTitle>
+            </ShadcnCardHeader>
+            <ShadcnCardContent>
               <p class="text-sm text-muted-foreground">{{ module.description }}</p>
-            </CardContent>
-          </Card>
+            </ShadcnCardContent>
+          </ShadcnCard>
         </NuxtLinkLocale>
       </div>
     </DocsSection>
@@ -126,74 +126,74 @@ const otherApis = computed(() => [
         {{ t('docs.sdk.sections.frameworkSetup.hookNote') }}
       </DocsAlert>
 
-      <Tabs default-value="vue" class="w-full">
-        <TabsList class="grid w-full grid-cols-3 sm:grid-cols-6 h-auto">
-          <TabsTrigger value="vue" class="flex items-center gap-2">
+      <ShadcnTabs default-value="vue" class="w-full">
+        <ShadcnTabsList class="grid w-full grid-cols-3 sm:grid-cols-6 h-auto">
+          <ShadcnTabsTrigger value="vue" class="flex items-center gap-2">
             <Icon name="simple-icons:vuedotjs" class="w-4 h-4" />
             Vue
-          </TabsTrigger>
-          <TabsTrigger value="react" class="flex items-center gap-2">
+          </ShadcnTabsTrigger>
+          <ShadcnTabsTrigger value="react" class="flex items-center gap-2">
             <Icon name="simple-icons:react" class="w-4 h-4" />
             React
-          </TabsTrigger>
-          <TabsTrigger value="svelte" class="flex items-center gap-2">
+          </ShadcnTabsTrigger>
+          <ShadcnTabsTrigger value="svelte" class="flex items-center gap-2">
             <Icon name="simple-icons:svelte" class="w-4 h-4" />
             Svelte
-          </TabsTrigger>
-          <TabsTrigger value="nuxt" class="flex items-center gap-2">
+          </ShadcnTabsTrigger>
+          <ShadcnTabsTrigger value="nuxt" class="flex items-center gap-2">
             <Icon name="simple-icons:nuxt" class="w-4 h-4" />
             Nuxt
-          </TabsTrigger>
-          <TabsTrigger value="vite" class="flex items-center gap-2">
+          </ShadcnTabsTrigger>
+          <ShadcnTabsTrigger value="vite" class="flex items-center gap-2">
             <Icon name="simple-icons:vite" class="w-4 h-4" />
             Vite
-          </TabsTrigger>
-          <TabsTrigger value="vanilla" class="flex items-center gap-2">
+          </ShadcnTabsTrigger>
+          <ShadcnTabsTrigger value="vanilla" class="flex items-center gap-2">
             <Icon name="simple-icons:javascript" class="w-4 h-4" />
             Vanilla
-          </TabsTrigger>
-        </TabsList>
+          </ShadcnTabsTrigger>
+        </ShadcnTabsList>
 
-        <TabsContent value="vue" class="space-y-4">
+        <ShadcnTabsContent value="vue" class="space-y-4">
           <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.setup') }}</h4>
           <DocsCodeBlock path="/sdk/vue-setup" />
           <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.usage') }}</h4>
           <DocsCodeBlock path="/sdk/vue-usage" />
-        </TabsContent>
+        </ShadcnTabsContent>
 
-        <TabsContent value="react" class="space-y-4">
+        <ShadcnTabsContent value="react" class="space-y-4">
           <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.setup') }}</h4>
           <DocsCodeBlock path="/sdk/react-setup" />
           <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.usage') }}</h4>
           <DocsCodeBlock path="/sdk/react-usage" />
-        </TabsContent>
+        </ShadcnTabsContent>
 
-        <TabsContent value="svelte" class="space-y-4">
+        <ShadcnTabsContent value="svelte" class="space-y-4">
           <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.setup') }}</h4>
           <DocsCodeBlock path="/sdk/svelte-setup" />
           <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.usage') }}</h4>
           <DocsCodeBlock path="/sdk/svelte-usage" />
-        </TabsContent>
+        </ShadcnTabsContent>
 
-        <TabsContent value="nuxt" class="space-y-4">
+        <ShadcnTabsContent value="nuxt" class="space-y-4">
           <p class="text-sm text-muted-foreground">{{ t('docs.sdk.sections.frameworkSetup.nuxtNote') }}</p>
           <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.setup') }}</h4>
           <DocsCodeBlock path="/sdk/nuxt-setup" />
           <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.usage') }}</h4>
           <DocsCodeBlock path="/sdk/nuxt-usage" />
-        </TabsContent>
+        </ShadcnTabsContent>
 
-        <TabsContent value="vite" class="space-y-4">
+        <ShadcnTabsContent value="vite" class="space-y-4">
           <p class="text-sm text-muted-foreground">{{ t('docs.sdk.sections.frameworkSetup.viteNote') }}</p>
           <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.setup') }}</h4>
           <DocsCodeBlock path="/sdk/vite-setup" />
-        </TabsContent>
+        </ShadcnTabsContent>
 
-        <TabsContent value="vanilla" class="space-y-4">
+        <ShadcnTabsContent value="vanilla" class="space-y-4">
           <h4 class="font-medium">{{ t('docs.sdk.sections.frameworkSetup.setup') }}</h4>
           <DocsCodeBlock path="/sdk/vanilla-setup" />
-        </TabsContent>
-      </Tabs>
+        </ShadcnTabsContent>
+      </ShadcnTabs>
     </DocsSection>
 
     <!-- Client API -->
@@ -208,33 +208,33 @@ const otherApis = computed(() => [
       <DocsCodeBlock path="/sdk/context" />
 
       <div class="mt-6 grid md:grid-cols-3 gap-4">
-        <Card>
-          <CardContent class="pt-6">
+        <ShadcnCard>
+          <ShadcnCardContent class="pt-6">
             <div class="flex items-center gap-2 mb-2">
               <Palette class="w-4 h-4 text-primary" />
               <span class="font-medium">theme</span>
             </div>
             <p class="text-sm text-muted-foreground">{{ t('docs.sdk.sections.context.themeDesc') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="pt-6">
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardContent class="pt-6">
             <div class="flex items-center gap-2 mb-2">
               <Languages class="w-4 h-4 text-primary" />
               <span class="font-medium">locale</span>
             </div>
             <p class="text-sm text-muted-foreground">{{ t('docs.sdk.sections.context.localeDesc') }}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="pt-6">
+          </ShadcnCardContent>
+        </ShadcnCard>
+        <ShadcnCard>
+          <ShadcnCardContent class="pt-6">
             <div class="flex items-center gap-2 mb-2">
               <Settings class="w-4 h-4 text-primary" />
               <span class="font-medium">platform</span>
             </div>
             <p class="text-sm text-muted-foreground">{{ t('docs.sdk.sections.context.platformDesc') }}</p>
-          </CardContent>
-        </Card>
+          </ShadcnCardContent>
+        </ShadcnCard>
       </div>
     </DocsSection>
 

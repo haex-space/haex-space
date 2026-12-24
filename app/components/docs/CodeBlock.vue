@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useClipboard } from '@vueuse/core'
-import { Copy, Check } from 'lucide-vue-next'
+import { Copy, Check } from '@lucide/vue'
 
 const props = defineProps<{
   code?: string
@@ -72,7 +72,7 @@ function handleCopy() {
       class="absolute top-3 right-3 p-2 rounded-md bg-background/80 hover:bg-background border transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
       :title="copied ? 'Copied!' : 'Copy code'"
     >
-      <Check v-if="copied" class="w-4 h-4 text-green-500" />
+      <Check v-if="copied" class="w-4 h-4 text-success" />
       <Copy v-else class="w-4 h-4 text-muted-foreground" />
     </button>
   </div>
