@@ -213,7 +213,7 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
     <!-- Platforms -->
     <section class="container mx-auto px-4 pb-16">
       <ShadcnTabs v-model="platformTab" class="max-w-4xl mx-auto">
-        <ShadcnTabsList class="grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
+        <ShadcnTabsList class="grid h-auto w-full grid-cols-2 gap-2 sm:grid-cols-4">
           <ShadcnTabsTrigger value="macos">
             <Icon name="mdi:apple" class="w-4 h-4 mr-2" />
             macOS
