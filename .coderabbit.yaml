@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# The move to @haex-space/ui deletes the local copies of these components. Leaving
+# the deletions out keeps the pull request within CodeRabbit's limit of 100 files.
+reviews:
+  path_filters:
+    - "!app/components/ui/**"
