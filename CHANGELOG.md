@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.13.0](https://github.com/haex-space/haex-space/compare/v1.12.1...v1.13.0) (2026-12-24)
+
+
+### Features
+
+* **ui:** report action results as toasts ([c69fc81](https://github.com/haex-space/haex-space/commit/c69fc8163cf9e30eee54ea41e6e8f50399f80cb8))
+
+
+### Bug Fixes
+
+* **ui:** drop the check mark that repeats the save toast ([ead82c2](https://github.com/haex-space/haex-space/commit/ead82c21d4a9bf240afb79821c5c0250913a01bb))
+
 ## [1.12.1](https://github.com/haex-space/haex-space/compare/v1.12.0...v1.12.1) (2026-12-24)
 
 
