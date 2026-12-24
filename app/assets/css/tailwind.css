@@ -12,6 +12,10 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* The layer's Label is inline, where the vertical spacing of a form (`space-y-*`) has no effect. */
+  label {
+    display: block;
+  }
 }
 
 /* Shiki dual-theme support */
