@@ -70,12 +70,12 @@ async function handleSubmit() {
         <p class="text-sm text-muted-foreground">
           {{ t("auth.forgotPassword.successMessage") }}
         </p>
-        <NuxtLinkLocale to="/auth/login">
-          <ShadcnButton variant="outline" class="w-full">
+        <ShadcnButton as-child variant="outline" class="w-full">
+          <NuxtLinkLocale to="/auth/login">
             <ArrowLeft class="w-4 h-4 mr-2" />
             {{ t("auth.forgotPassword.backToLogin") }}
-          </ShadcnButton>
-        </NuxtLinkLocale>
+          </NuxtLinkLocale>
+        </ShadcnButton>
       </div>
 
       <!-- Form State -->

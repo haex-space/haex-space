@@ -174,9 +174,9 @@ async function handleMarketplaceLogout() {
               </ShadcnDropdownMenu>
             </template>
             <template v-else>
-              <NuxtLinkLocale to="/auth/login">
-                <ShadcnButton variant="outline">{{ t('common.login') }}</ShadcnButton>
-              </NuxtLinkLocale>
+              <ShadcnButton as-child variant="outline">
+                <NuxtLinkLocale to="/auth/login">{{ t('common.login') }}</NuxtLinkLocale>
+              </ShadcnButton>
             </template>
           </slot>
         </div>

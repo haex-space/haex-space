@@ -129,11 +129,11 @@ async function handleSubmit() {
         <p class="text-sm text-muted-foreground">
           {{ error || t("auth.resetPassword.errors.invalidToken") }}
         </p>
-        <NuxtLinkLocale to="/auth/forgot-password">
-          <ShadcnButton variant="outline" class="w-full">
+        <ShadcnButton as-child variant="outline" class="w-full">
+          <NuxtLinkLocale to="/auth/forgot-password">
             {{ t("auth.resetPassword.requestNewLink") }}
-          </ShadcnButton>
-        </NuxtLinkLocale>
+          </NuxtLinkLocale>
+        </ShadcnButton>
       </div>
 
       <div v-else-if="success" class="text-center space-y-4">
@@ -143,11 +143,11 @@ async function handleSubmit() {
         <p class="text-sm text-muted-foreground">
           {{ t("auth.resetPassword.successMessage") }}
         </p>
-        <NuxtLinkLocale to="/auth/login">
-          <ShadcnButton class="w-full">
+        <ShadcnButton as-child class="w-full">
+          <NuxtLinkLocale to="/auth/login">
             {{ t("auth.resetPassword.goToLogin") }}
-          </ShadcnButton>
-        </NuxtLinkLocale>
+          </NuxtLinkLocale>
+        </ShadcnButton>
       </div>
 
       <form v-else class="space-y-4" @submit.prevent="handleSubmit">
