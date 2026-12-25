@@ -28,7 +28,7 @@ const xssOptions: XssOptions = {
 }
 
 /** What a language or a block title (`js [main.ts]`) is made of; no quotes, angle brackets or entities */
-const FENCE_INFO_FORBIDDEN = /[^\p{L}\p{N}\s_+#.:[\]{}-]/gu
+const FENCE_INFO_FORBIDDEN = /[^\p{L}\p{N}\s_+#.:,@/()[\]{}-]/gu
 
 config({
   markdownItConfig: (md) => {
