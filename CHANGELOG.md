@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.13.1](https://github.com/haex-space/haex-space/compare/v1.13.0...v1.13.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **docs:** correct the guides and translate what was still English ([2fc8fc1](https://github.com/haex-space/haex-space/commit/2fc8fc1fdc9b8320a1482241db8933d84935aa70))
+* **docs:** show import.meta in code examples and title every page ([2bf91e6](https://github.com/haex-space/haex-space/commit/2bf91e6d173ecd205fc1e53d30ce86f9dad05324))
+* **marketplace:** keep what is loaded when a further request fails ([d1cba57](https://github.com/haex-space/haex-space/commit/d1cba5793d7834774a74d4d07253665e1ab3bdb7))
+* **marketplace:** show failed loads and keep what the user entered ([0482b70](https://github.com/haex-space/haex-space/commit/0482b70a8d101dbbbc1baa01ff5381b2f3bd564e))
+* **security:** stop publisher content from running scripts on the site ([aa1fefb](https://github.com/haex-space/haex-space/commit/aa1fefb03270560dc8bea4704d86900bf446e643))
+* **server:** keep the release mirror complete and consistent ([6926b93](https://github.com/haex-space/haex-space/commit/6926b93e573d067391d3846d218055208c296a32))
+* **ui:** make the site usable on phones and by keyboard ([b5cc874](https://github.com/haex-space/haex-space/commit/b5cc8746fa7acf07287f289a1761799a0877b188))
+* **ui:** stop nesting buttons inside links ([964f2af](https://github.com/haex-space/haex-space/commit/964f2afac18f410ca4ac1815bf0dbda818f01e52))
+
 ## [1.13.0](https://github.com/haex-space/haex-space/compare/v1.12.1...v1.13.0) (2026-12-24)
 
 
