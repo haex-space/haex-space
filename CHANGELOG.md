@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.4](https://github.com/haex-space/haex-space/compare/v1.13.3...v1.13.4) (2026-12-25)
+
+
+### Bug Fixes
+
+* **auth:** open the pages of the mail links in the language of the visitor ([107e8a1](https://github.com/haex-space/haex-space/commit/107e8a1502fac9ef8f1034eb61d6917b1f67ce16))
+
 ## [1.13.3](https://github.com/haex-space/haex-space/compare/v1.13.2...v1.13.3) (2026-12-25)
 
 
