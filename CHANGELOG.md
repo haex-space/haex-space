@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.2](https://github.com/haex-space/haex-space/compare/v1.13.1...v1.13.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **server:** keep the downloads available when GitHub refuses the token ([de53a8e](https://github.com/haex-space/haex-space/commit/de53a8e200f8090dc4ffeeaba7e506371120e2c8))
+
 ## [1.13.1](https://github.com/haex-space/haex-space/compare/v1.13.0...v1.13.1) (2026-12-25)
 
 
