@@ -48,7 +48,7 @@ async function handleRegister() {
   form.error = ''
 
   try {
-    await marketplaceStore.signUp(form.email, form.password, turnstileToken.value)
+    await marketplaceStore.signUp(form.email, form.password, localePath('/auth/confirm'), turnstileToken.value)
     await navigateTo(localePath('/auth/check-email'))
   } catch (e: unknown) {
     toast.error(t('auth.register.errors.failed'), { description: errorMessage(e) })

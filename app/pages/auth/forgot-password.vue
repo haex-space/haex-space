@@ -8,6 +8,7 @@ definePageMeta({
 });
 
 const { t } = useI18n();
+const localePath = useLocalePath();
 const marketplaceStore = useMarketplaceStore();
 
 useSeoMeta({
@@ -38,7 +39,7 @@ async function handleSubmit() {
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(
       email.value,
       {
-        redirectTo: `${window.location.origin}/auth/reset-password`,
+        redirectTo: `${window.location.origin}${localePath('/auth/reset-password')}`,
         captchaToken: turnstileToken.value,
       },
     );

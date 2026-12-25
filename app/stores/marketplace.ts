@@ -144,7 +144,8 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
     return data
   }
 
-  async function signUp(email: string, password: string, captchaToken?: string) {
+  /** `confirmPath` is the page the link in the confirmation mail opens */
+  async function signUp(email: string, password: string, confirmPath: string, captchaToken?: string) {
     const supabase = initClient()
     if (!supabase) throw new Error('Marketplace client not initialized')
 
@@ -152,7 +153,7 @@ export const useMarketplaceStore = defineStore('marketplace', () => {
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/confirm?type=marketplace`,
+        emailRedirectTo: `${window.location.origin}${confirmPath}?type=marketplace`,
         captchaToken,
       }
     })
