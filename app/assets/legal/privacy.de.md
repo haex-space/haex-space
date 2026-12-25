@@ -135,8 +135,8 @@ bewerten. Wir speichern:
 - E-Mail-Adresse und Passwort (nur als Hash)
 - Zeitpunkte von Registrierung, Bestätigung und letzter Anmeldung
 - je Anmeldung IP-Adresse und Browserkennung
-- ein Protokoll der Kontovorgänge, etwa Registrierung und An- oder Abmeldung,
-  samt IP-Adresse
+- ein Protokoll der Kontovorgänge, etwa Registrierung und An- oder Abmeldung;
+  die IP-Adresse protokollieren wir nur, wenn dabei ein Serverfehler auftritt
 
 E-Mails zur Bestätigung und zum Zurücksetzen des Passworts verschicken wir über
 netcup.

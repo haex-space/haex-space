@@ -128,8 +128,8 @@ entries are deleted when the extension is removed from the marketplace.
 - email address and password (only as a hash)
 - the times of registration, confirmation and last sign-in
 - the IP address and browser identification of each sign-in
-- a log of account events, such as registration, sign-in and sign-out,
-  including the IP address
+- a log of account events, such as registration, sign-in and sign-out;
+  we log the IP address only if a server error occurs in the process
 
 We send emails for confirmation and password reset through netcup.
 
