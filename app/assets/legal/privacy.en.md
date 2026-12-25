@@ -12,76 +12,141 @@ Email: privacy@haex.space
 
 ## 2. Core principle
 
-Haex Vault is a local-first application. All user data is stored exclusively on
-your device in an AES-256 encrypted SQLite database (SQLCipher). Data is
-transmitted to servers only if you configure sync servers yourself, share content
-with others or use the extension marketplace (section 9). There are no ads, no
-tracking, and no analytics SDKs. Section 8 describes what is processed when you
-visit the website.
+Haex Vault stores your data on your own devices. The app needs no account with us,
+and there is no sync server. We do not receive the contents of your vault. There are
+no ads and no tracking, and we have built in no analytics service of our own. On
+Android, the Google component that scans codes sends usage data to Google
+(section 6).
 
-## 3. Local processing (no transfer)
+The app still connects to the internet, in some cases without any action on your
+part as soon as you open a vault. Sections 4 to 6 describe these connections and who
+learns what. Section 8 describes what is processed when you visit the website,
+section 9 covers the marketplace.
 
-Processed locally on your device:
+Sections 3 to 7 apply to Haex Vault version 3 and later.
 
-- Vault contents (passwords, notes, files, calendar entries, etc., depending on
-  installed Haextensions) – AES-256 encrypted
-- Device identity: ed25519 key pair (Decentralized Identifier, DID)
-- Biometric material: on Android, in the Android KeyStore (RSA-4096 +
-  AES-256-GCM); never leaves the device
+## 3. Data on your device
 
-## 4. Optional server sync
+- **Vault:** Passwords, contacts, chats, settings, data of extensions and the keys of
+  your device are kept in an AES-256 encrypted database (SQLCipher). It is unlocked
+  with your password.
+- **Chat files:** Files you send and receive are stored encrypted next to the
+  database.
+- **Diagnostic log:** Messages and errors of the app are written to an unencrypted
+  file on your device. The app never sends it on its own. If you report an error from
+  the app, it prepares a text for GitHub and replaces your user name, device name,
+  and network and email addresses in it. The text is only submitted when you do so on
+  GitHub, where it is public.
 
-If you configure a sync server (e.g. the server we operate at `sync.haex.space`
-or a self-hosted one), the following data is transferred to that server for
-synchronisation:
+Other files can be unencrypted too, such as downloaded AI models or files that you
+put in ordinary folders yourself.
 
-- Encrypted content (ciphertext) – not readable by us as server operator
-- Sync metadata: vault ID, table names, primary keys, CRDT columns (HLC
-  timestamps), device DIDs
+**Android:** Depending on the settings of your device, Android can back up app data to
+your Google account. You control this in the Android settings under "Backup".
 
-**Additionally**, if you create a sync account on our server `sync.haex.space`,
-we collect:
+## 4. Connections between your devices
 
-- Email address — used as your unique account identifier and to contact you
-  about service-relevant matters (e.g. confirming a deletion request,
-  invoicing once paid tiers are available)
+Linked devices sync with each other directly and encrypted. To find and reach each
+other they use servers of third parties, called relays. **The app connects to them as
+soon as you open a vault, even if you use only one device.**
 
-Operators of self-hosted or third-party sync servers decide independently
-which data they require for account registration; their own privacy policies
-apply, not this one.
+**Nostr relays** (by default `relay.damus.io`, `nos.lol` and `relay.primal.net`) carry
+short, encrypted messages that let your devices find each other. They see your IP
+address and the time. Each device also publishes a key for the chat there
+(section 5).
 
-Legal basis (GDPR): Art. 6(1)(b) (contract performance) when using our server,
-or Art. 6(1)(f) (legitimate interest in sync functionality).
+**iroh relays** (by default four servers under `relay.n0.iroh.link`, operated by n0, in
+the USA, Europe and the Asia-Pacific region) help set up the connection and forward it
+if no direct path is possible. They see your IP address, the identifiers of the
+connected devices, the time and the amount of data, but not the content.
 
-Retention and deletion are described separately at
-[Account Deletion](https://haex.space/account-deletion). In short: free
-accounts (no payment history) can be fully deleted within 30 days; paid
-accounts retain billing-relevant data for the legally required period
-(up to 10 years per § 147 AO), after which everything is permanently deleted.
+With a direct connection, both devices see each other's IP address.
 
-## 5. Optional sharing with others (MLS / RFC 9420)
+Under Settings › Federation you can switch off the default relays and add your own.
+Without any Nostr relay your devices can no longer find each other.
 
-When you share a space with others, content is end-to-end encrypted using the
-Messaging Layer Security protocol (RFC 9420). The sync server relays encrypted
-packets but cannot read them.
+We do not operate these relays and receive no data from them. They can be located
+outside the EU, where the level of data protection may be lower. To the extent that we
+are responsible for the default setting, it is based on Art. 6(1)(f) GDPR (legitimate
+interest in letting devices find each other without a server of their own).
 
-## 6. Peer-to-peer sync on local networks
+## 5. Chat, contacts and sharing
 
-On local networks, devices sync directly device-to-device over QUIC after mDNS
-discovery. No data is transmitted to third parties.
+**Chat:** Messages to contacts are end-to-end encrypted and travel over Nostr relays,
+both yours and those of the contact. The relays store them so that they arrive even
+if the recipient cannot be reached at the moment. Every message carries an expiry date
+of 30 days; whether a relay then deletes it is up to its operator. A relay sees your
+IP address, the keys of the receiving devices, the size and the time, but neither text
+nor names.
+
+**Files in the chat** are encrypted on your device and uploaded to a Blossom server (by
+default `nostr.download`). It sees your IP address, the size and the time, but not the
+content. The app asks the server to delete the file once all devices of the recipients
+have downloaded it, or after 30 days at the latest. The recipient connects to this
+server as well. In the settings you can choose another server or none.
+
+**Shared files and connections between extensions** run from device to device, directly
+or over an iroh relay (section 4).
+
+**Vault address:** If you share your vault address, the recipient receives the details
+you selected as well as identifiers and relays of your devices.
+
+What you have shared is then in the hands of the recipients. We cannot delete it.
+
+## 6. Services you set up or start
+
+These connections are only made when you use the feature. Each service sees your IP
+address, and the terms of its operator apply.
+
+- **AI providers:** If you set up a provider (e.g. Anthropic, OpenRouter or Abacus.AI),
+  it receives your input, the conversation so far and everything the assistant reads
+  for it, such as files or web pages. With local models, your input stays on your
+  device. If you ask for it, the app downloads the providers' programs from their
+  servers or from GitHub.
+- **Hugging Face:** The app downloads AI, speech and voice models from
+  `huggingface.co`. When you switch on the voice assistant, it also looks there for a
+  newer version of the wake word detection.
+- **Voice input:** Speech is converted to text on your device. An AI provider only
+  receives the text if you use one.
+- **Browser of the AI agent:** It opens the web pages that you or the agent visit. By
+  default it uses DuckDuckGo for searches and Quad9 to look up website names; you can
+  change the provider for name lookups. The app downloads filter lists against
+  trackers from their publishers.
+- **Scanning codes on Android:** Recognition uses Google ML Kit and runs on your device.
+  The camera images are not sent to Google. According to Google, the component does
+  send device model, Android version, app version, an identifier and performance data
+  to Google for diagnostics and usage analytics:
+  https://developers.google.com/ml-kit/android-data-disclosure
+- **Your own storage:** If you connect S3, WebDAV or SFTP, the app transfers files to
+  the provider you chose. They are only encrypted there if you use an encrypted
+  folder.
+- **Marketplace:** When you open the catalog, the app queries `marketplace.haex.space`
+  (section 9) and any other marketplaces you added.
+- **Extensions:** These also come from other developers. With your permission they can
+  access data and connect to the internet. Their developers are responsible for this.
 
 ## 7. Permissions
 
-- Internet: for optional server sync and mDNS discovery
-- Camera (optional): for scanning QR codes during device pairing. No photos are
-  stored or transmitted.
-- Biometrics (optional): only to unlock the vault; biometric features never
-  leave the device.
+- **Internet and network state:** for the connections in sections 4 to 6
+- **Local network:** to reach your devices and your own storage on the same network
+- **Camera (optional):** for scanning codes. The images are not stored for this.
+- **Microphone (optional):** for voice input, the voice assistant and recording a voice
+  of your own
+- **Contacts (optional, Android):** only if you switch on syncing with the phone's
+  address book. The phone's contacts then enter the vault and so reach your other
+  devices as well; changes go both ways.
+- **Access to all files (optional, Android):** for the file browser and file sync. Your
+  other linked devices can then access these files too, unless you switch this off on
+  the device.
+- **Notifications (optional):** for new messages, for example. The app creates them
+  itself, without a push service.
 
 ## 8. The haex.space website
 
-The website and the marketplace run on a server of netcup GmbH, Karlsruhe,
-Germany, our hosting provider.
+The website, the marketplace and our Linux package repositories (`apt.haex.space`,
+`rpm.haex.space` and `arch.haex.space`) run on a server of netcup GmbH, Karlsruhe,
+Germany, our hosting provider. If you have set up a package repository, your system
+also contacts it when it looks for updates.
 
 **Access log:** For every request the server stores the IP address, time,
 requested address, status code and amount of data and, if your browser sends them,
@@ -154,13 +219,13 @@ the account; stored downloads lose their link to your account.
 
 ## 10. Third parties
 
-- Google Play Store: distributes the app. Subject to Google's Privacy Policy:
+- Google: see sections 3 and 6. Google's Privacy Policy applies:
   https://policies.google.com/privacy
 - netcup, Cloudflare and GitHub: see section 8.
-- Sync servers / cloud storage you choose: if you configure third-party
-  providers (S3, R2, MinIO etc.), their privacy policies apply.
+- Relays, Blossom servers, AI providers, storage and other services of the app: see
+  sections 4 to 6. The terms of the respective operator apply.
 
-We do not share your data with advertising or analytics providers.
+We ourselves do not share your data with advertising or analytics providers.
 
 ## 11. Your rights (GDPR)
 
