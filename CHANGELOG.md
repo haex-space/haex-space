@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.3](https://github.com/haex-space/haex-space/compare/v1.13.2...v1.13.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* **marketplace:** stop loading scripts from unpkg.com ([e9dc392](https://github.com/haex-space/haex-space/commit/e9dc3923aa82ba5cab0459f1436bee7b74867230))
+
 ## [1.13.2](https://github.com/haex-space/haex-space/compare/v1.13.1...v1.13.2) (2026-12-25)
 
 
