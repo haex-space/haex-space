@@ -1,4 +1,4 @@
-import { Octokit } from "@octokit/rest";
+import { createPublicGitHubClient } from "../../utils/github-client";
 import {
   syncRelease,
   isReleaseMirrored,
@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const octokit = new Octokit({ auth: useRuntimeConfig().githubToken });
+  const octokit = createPublicGitHubClient(useRuntimeConfig().githubToken);
   const existingStable = getLatestStableRelease();
   const existingNightly = getLatestNightlyRelease();
 
