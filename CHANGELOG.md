@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.5](https://github.com/haex-space/haex-space/compare/v1.13.4...v1.13.5) (2026-12-25)
+
+
+### Bug Fixes
+
+* **privacy:** correct the privacy policy and deletion page for Haex Vault 3 ([80ff7c6](https://github.com/haex-space/haex-space/commit/80ff7c6bb593157ce82302620438056656cb3a95))
+
 ## [1.13.4](https://github.com/haex-space/haex-space/compare/v1.13.3...v1.13.4) (2026-12-25)
 
 
