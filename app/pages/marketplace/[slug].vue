@@ -2,7 +2,7 @@
 import { ArrowLeft, Download, Star, Calendar, Pencil, Puzzle, Loader2, Package, Tag, MessageSquare } from '@lucide/vue'
 import { MdPreview } from 'md-editor-v3'
 import 'md-editor-v3/lib/preview.css'
-import '~/lib/md-editor-config'
+import { noExternalLibraries } from '~/lib/md-editor-config'
 import { useMarketplaceStore, type ExtensionDetail, type ExtensionReview } from '~/stores/marketplace'
 import type { PublisherExtension } from '~/types/marketplace'
 
@@ -245,7 +245,7 @@ useSeoMeta({
                   :theme="previewTheme"
                   preview-theme="default"
                   :language="locale === 'de' ? 'de-DE' : 'en-US'"
-                  no-echarts
+                  v-bind="noExternalLibraries"
                   class="markdown-preview"
                 />
               </ClientOnly>

@@ -3,7 +3,7 @@ import { toast } from 'vue-sonner'
 import { ArrowLeft, Loader2, AlertCircle, Package, ExternalLink, FileArchive, Save, History } from '@lucide/vue'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
-import '~/lib/md-editor-config'
+import { noExternalLibraries } from '~/lib/md-editor-config'
 import { useMarketplaceStore } from '~/stores/marketplace'
 import type { PublisherExtension } from '~/types/marketplace'
 import { useExtensionUpload } from '~/composables/useExtensionUpload'
@@ -328,8 +328,9 @@ async function handleEditorUploadImg(files: File[], callback: (urls: string[]) =
                       :language="editorLanguage"
                       :placeholder="t('developer.extensions.edit.descriptionPlaceholder')"
                       :preview="false"
-                      no-echarts
-                      :toolbars="['bold', 'italic', 'strikeThrough', '-', 'title', 'quote', 'unorderedList', 'orderedList', '-', 'link', 'image', 'table', 'code', 'codeRow', '-', 'revoke', 'next', '=', 'preview', 'fullscreen']"
+                      v-bind="noExternalLibraries"
+                      no-prettier
+                      :toolbars="['bold', 'italic', 'strikeThrough', '-', 'title', 'quote', 'unorderedList', 'orderedList', '-', 'link', 'image', 'table', 'code', 'codeRow', '-', 'revoke', 'next', '=', 'preview', 'pageFullscreen']"
                       @on-upload-img="handleEditorUploadImg"
                       style="height: 400px;"
                     />

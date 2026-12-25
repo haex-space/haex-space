@@ -30,7 +30,24 @@ const xssOptions: XssOptions = {
 /** What a language or a block title (`js [main.ts]`) is made of; no quotes, angle brackets or entities */
 const FENCE_INFO_FORBIDDEN = /[^\p{L}\p{N}\s_+#.:,@/()[\]{}-]/gu
 
+/**
+ * md-editor-v3 loads its optional libraries from unpkg.com, which would send the
+ * address of every visitor there. These props of MdPreview and MdEditor and the
+ * placeholders below keep it from loading any of them.
+ */
+export const noExternalLibraries = {
+  noEcharts: true,
+  noHighlight: true,
+  noKatex: true,
+  noMermaid: true,
+}
+
 config({
+  editorExtensions: {
+    // Without a prop to turn them off; the toolbar offers neither of the two
+    screenfull: { instance: { isEnabled: false } },
+    cropper: { instance: class {} },
+  },
   markdownItConfig: (md) => {
     md.core.ruler.push('safe-fence-info', (state) => {
       for (const token of state.tokens) {
