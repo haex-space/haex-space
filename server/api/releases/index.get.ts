@@ -1,4 +1,4 @@
-import { Octokit } from "@octokit/rest";
+import { createPublicGitHubClient } from "../../utils/github-client";
 import { loadReleaseMetadata } from "../../utils/release-storage";
 
 const REPO_OWNER = "haex-space";
@@ -46,7 +46,7 @@ export default defineEventHandler(async () => {
     return githubCache.data;
   }
 
-  const octokit = new Octokit({ auth: useRuntimeConfig().githubToken });
+  const octokit = createPublicGitHubClient(useRuntimeConfig().githubToken);
 
   try {
     const { data } = await octokit.repos.listReleases({

@@ -1,4 +1,4 @@
-import { Octokit } from "@octokit/rest";
+import { createPublicGitHubClient } from "../../utils/github-client";
 
 const REPO_OWNER = "haex-space";
 const REPO_NAME = "haextension";
@@ -13,7 +13,7 @@ const TAG_PREFIX = "haex-pass-browser-v";
  */
 export default defineCachedEventHandler(
   async () => {
-    const octokit = new Octokit({ auth: useRuntimeConfig().githubToken });
+    const octokit = createPublicGitHubClient(useRuntimeConfig().githubToken);
 
     const { data: releases } = await octokit.repos.listReleases({
       owner: REPO_OWNER,

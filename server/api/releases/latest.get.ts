@@ -1,4 +1,4 @@
-import { Octokit } from "@octokit/rest";
+import { createPublicGitHubClient } from "../../utils/github-client";
 import { getLatestStableRelease } from "../../utils/release-storage";
 
 const REPO_OWNER = "haex-space";
@@ -46,7 +46,7 @@ export default defineEventHandler(async () => {
     return githubCache.data;
   }
 
-  const octokit = new Octokit({ auth: useRuntimeConfig().githubToken });
+  const octokit = createPublicGitHubClient(useRuntimeConfig().githubToken);
 
   try {
     // List recent releases and pick the newest stable one that actually has assets.
