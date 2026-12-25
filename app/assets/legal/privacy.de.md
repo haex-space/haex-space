@@ -12,80 +12,149 @@ E-Mail: privacy@haex.space
 
 ## 2. Grundprinzip
 
-Haex Vault ist eine local-first Anwendung. Alle Nutzerdaten werden ausschließlich
-lokal auf deinem Gerät in einer mit AES-256 verschlüsselten SQLite-Datenbank
-(SQLCipher) gespeichert. Eine Übertragung an Server findet nur statt, wenn du
-selbst Sync-Server konfigurierst, Inhalte mit anderen teilst oder den Marketplace
-für Erweiterungen nutzt (Abschnitt 9). Es gibt keine Werbung, kein Tracking und
-keine Analyse-SDKs. Was beim Besuch der Website anfällt, steht in Abschnitt 8.
+Haex Vault speichert deine Daten auf deinen eigenen Geräten. Die App braucht kein
+Konto bei uns, und es gibt keinen Sync-Server. Wir erhalten deine Vault-Inhalte
+nicht. Es gibt keine Werbung und kein Tracking, und wir haben keinen eigenen
+Analysedienst eingebaut. Auf Android sendet der Google-Baustein zum Scannen von
+Codes Nutzungsdaten an Google (Abschnitt 6).
 
-## 3. Lokale Datenverarbeitung (kein Datentransfer)
+Verbindungen ins Internet baut die App trotzdem auf, einige davon ohne weiteres
+Zutun, sobald du einen Vault öffnest. Welche das sind und wer dabei was erfährt,
+steht in den Abschnitten 4 bis 6. Was beim Besuch der Website anfällt, steht in
+Abschnitt 8, der Marketplace in Abschnitt 9.
 
-Lokal auf dem Gerät werden verarbeitet:
+Die Abschnitte 3 bis 7 gelten für Haex Vault ab Version 3.
 
-- Vault-Inhalte (Passwörter, Notizen, Dateien, Kalender etc., je nach
-  installierten Haextensions) – AES-256 verschlüsselt
-- Geräte-Identität: ed25519-Schlüsselpaar (Decentralized Identifier, DID)
-- Biometrie-Material: Auf Android im Android KeyStore (RSA-4096 + AES-256-GCM);
-  verlässt das Gerät nie
+## 3. Daten auf deinem Gerät
 
-## 4. Optionaler Sync mit Servern
+- **Vault:** Passwörter, Kontakte, Chats, Einstellungen, Daten von Erweiterungen und
+  die Schlüssel deines Geräts liegen in einer mit AES-256 verschlüsselten
+  Datenbank (SQLCipher). Entsperrt wird sie mit deinem Passwort.
+- **Chat-Dateien:** gesendete und empfangene Dateien liegen verschlüsselt neben der
+  Datenbank.
+- **Diagnoseprotokoll:** Meldungen und Fehler der App stehen in einer
+  unverschlüsselten Datei auf deinem Gerät. Die App verschickt sie nicht von
+  selbst. Meldest du einen Fehler über die App, bereitet sie einen Text für GitHub
+  vor und ersetzt darin Benutzername, Gerätename sowie Netzwerk- und
+  E-Mail-Adressen. Abgeschickt wird er erst, wenn du es auf GitHub tust; dort ist
+  er öffentlich.
 
-Wenn du einen Sync-Server konfigurierst (z. B. den von uns betriebenen Server
-`sync.haex.space` oder einen selbstgehosteten), werden zur Synchronisation
-folgende Daten an den von dir gewählten Server übertragen:
+Auch andere Dateien können unverschlüsselt sein, etwa heruntergeladene KI-Modelle
+oder Dateien, die du selbst in normalen Ordnern ablegst.
 
-- Verschlüsselte Inhalte (Ciphertext) – für uns als Server-Betreiber nicht
-  lesbar
-- Synchronisations-Metadaten: Vault-ID, Tabellennamen, Primärschlüssel,
-  CRDT-Spalten (HLC-Zeitstempel), Geräte-DIDs
+**Android:** Je nach Einstellung deines Geräts kann Android App-Daten in dein
+Google-Konto sichern. Das steuerst du in den Android-Einstellungen unter „Sicherung“.
 
-**Zusätzlich** erheben wir folgende Daten, wenn du auf unserem Server
-`sync.haex.space` ein Sync-Konto erstellst:
+## 4. Verbindung zwischen deinen Geräten
 
-- E-Mail-Adresse — dient als eindeutiger Kontoidentifikator und zur
-  Kontaktaufnahme in dienstrelevanten Angelegenheiten (z. B. Bestätigung
-  einer Löschanfrage, Rechnungsstellung sobald kostenpflichtige Tarife
-  verfügbar sind)
+Verknüpfte Geräte gleichen sich direkt und verschlüsselt miteinander ab. Damit sie
+sich finden und erreichen, nutzt die App Server Dritter, sogenannte Relays. **Mit
+ihnen verbindet sie sich, sobald du einen Vault öffnest, auch wenn du nur ein Gerät
+verwendest.**
 
-Betreiber selbst gehosteter oder Drittanbieter-Sync-Server entscheiden
-unabhängig, welche Daten sie für die Konto-Registrierung verlangen; deren
-eigene Datenschutzerklärungen gelten, nicht diese.
+**Nostr-Relays** (voreingestellt `relay.damus.io`, `nos.lol` und
+`relay.primal.net`) übermitteln kurze, verschlüsselte Nachrichten, mit denen sich
+deine Geräte finden. Sie sehen deine IP-Adresse und den Zeitpunkt. Außerdem
+veröffentlicht jedes Gerät dort einen Schlüssel für den Chat (Abschnitt 5).
 
-Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung), sofern du
-unseren Server nutzt; alternativ Art. 6 Abs. 1 lit. f DSGVO (berechtigtes
-Interesse an Funktionsfähigkeit der Synchronisation).
+**iroh-Relays** (voreingestellt vier Server unter `relay.n0.iroh.link`, betrieben von
+n0, in den USA, Europa und der Region Asien-Pazifik) vermitteln die Verbindung und
+leiten sie weiter, wenn kein direkter Weg möglich ist. Sie sehen deine IP-Adresse,
+die Kennungen der verbundenen Geräte, Zeitpunkt und Datenmenge, aber nicht den
+Inhalt.
 
-Speicherdauer und Löschung sind separat unter
-[Kontolöschung](https://haex.space/de/account-deletion) beschrieben.
-Kurz: Free-Accounts (ohne Zahlungshistorie) können innerhalb von 30 Tagen
-vollständig gelöscht werden; bei bezahlten Accounts werden rechnungsrelevante
-Daten für die gesetzlich vorgeschriebene Frist aufbewahrt (bis zu 10 Jahre
-nach § 147 AO), danach werden alle Daten dauerhaft gelöscht.
+Bei einer direkten Verbindung sehen beide Geräte die IP-Adresse des anderen.
 
-## 5. Optionales Teilen mit anderen Personen (MLS / RFC 9420)
+Unter Einstellungen › Föderation kannst du die voreingestellten Relays abschalten und
+eigene eintragen. Ganz ohne Nostr-Relay finden sich deine Geräte nicht mehr.
 
-Wenn du einen Space mit anderen teilst, werden Inhalte Ende-zu-Ende verschlüsselt
-über das Messaging Layer Security Protocol (RFC 9420) ausgetauscht. Der
-Sync-Server vermittelt die verschlüsselten Pakete, kann sie aber nicht lesen.
+Die Relays betreiben wir nicht und erhalten von ihnen keine Daten. Sie können
+außerhalb der EU stehen; dort gilt möglicherweise ein geringeres Datenschutzniveau.
+Soweit wir für die Voreinstellung verantwortlich sind, stützt sie sich auf Art. 6
+Abs. 1 lit. f DSGVO (berechtigtes Interesse daran, dass Geräte ohne eigenen Server
+zueinanderfinden).
 
-## 6. Peer-to-Peer-Sync im lokalen Netzwerk
+## 5. Chat, Kontakte und Teilen
 
-Im lokalen Netzwerk findet eine direkte Geräte-zu-Geräte-Synchronisation per
-QUIC nach mDNS-Discovery statt. Es werden keine Daten an Dritte übertragen.
+**Chat:** Nachrichten an Kontakte sind Ende-zu-Ende verschlüsselt und laufen über
+Nostr-Relays, eigene wie die des Kontakts. Die Relays speichern sie, damit sie auch
+ankommen, wenn der Empfänger gerade nicht erreichbar ist. Jede Nachricht trägt ein
+Ablaufdatum von 30 Tagen; ob ein Relay sie dann löscht, liegt bei seinem Betreiber.
+Ein Relay sieht deine IP-Adresse, die Schlüssel der empfangenden Geräte, die Größe
+und den Zeitpunkt, aber weder Text noch Namen.
+
+**Dateien im Chat** werden auf deinem Gerät verschlüsselt und auf einen
+Blossom-Server geladen (voreingestellt `nostr.download`). Er sieht deine IP-Adresse,
+die Größe und den Zeitpunkt, aber nicht den Inhalt. Die App lässt die Datei löschen,
+sobald alle Geräte der Empfänger sie geladen haben, spätestens nach 30 Tagen. Auch
+der Empfänger verbindet sich mit diesem Server. Unter Einstellungen kannst du einen
+anderen oder gar keinen Server wählen.
+
+**Freigegebene Dateien und Verbindungen zwischen Erweiterungen** laufen direkt oder
+über ein iroh-Relay von Gerät zu Gerät (Abschnitt 4).
+
+**Vault-Adresse:** Teilst du deine Vault-Adresse, erhält der Empfänger die von dir
+ausgewählten Angaben sowie Kennungen und Relays deiner Geräte.
+
+Was du geteilt hast, liegt danach bei den Empfängern. Wir können es nicht löschen.
+
+## 6. Dienste, die du einrichtest oder startest
+
+Diese Verbindungen entstehen erst, wenn du die Funktion nutzt. Jeder Dienst sieht
+dabei deine IP-Adresse, und es gelten die Bestimmungen seines Betreibers.
+
+- **KI-Anbieter:** Richtest du einen Anbieter ein (z. B. Anthropic, OpenRouter
+  oder Abacus.AI), erhält er deine Eingaben, den Gesprächsverlauf und alles, was der
+  Assistent dafür liest, etwa Dateien oder Webseiten. Mit lokalen Modellen bleiben
+  Eingaben auf deinem Gerät. Programme der Anbieter lädst du auf Wunsch von deren
+  Servern oder von GitHub.
+- **Hugging Face:** Von `huggingface.co` lädt die App KI-, Sprach- und
+  Stimmmodelle. Schaltest du den Sprachassistenten ein, sucht sie dort auch nach
+  einer neuen Fassung der Aktivierungswort-Erkennung.
+- **Spracheingabe:** Sprache wird auf deinem Gerät in Text umgewandelt. Den Text
+  erhält ein KI-Anbieter nur, wenn du einen verwendest.
+- **Browser des KI-Agenten:** Er ruft die Webseiten auf, die der Agent oder du
+  öffnest. Voreingestellt sind DuckDuckGo für die Suche und Quad9 für
+  Namensabfragen; den Anbieter für Namensabfragen kannst du ändern. Filterlisten
+  gegen Tracker lädt die App von ihren Herausgebern.
+- **Codes scannen auf Android:** Die Erkennung nutzt Google ML Kit und läuft auf
+  deinem Gerät. Die Kamerabilder gehen nicht an Google. Der Baustein sendet aber nach
+  Angaben von Google Gerätemodell, Android-Version, App-Version, eine Kennung und
+  Leistungsdaten zur Diagnose und Nutzungsanalyse an Google:
+  https://developers.google.com/ml-kit/android-data-disclosure
+- **Eigene Speicher:** Bindest du S3, WebDAV oder SFTP ein, überträgt die App
+  Dateien an den von dir gewählten Anbieter. Verschlüsselt sind sie dort nur, wenn
+  du einen verschlüsselten Ordner verwendest.
+- **Marketplace:** Öffnest du den Katalog, fragt die App `marketplace.haex.space` ab
+  (Abschnitt 9), dazu weitere Marketplaces, die du selbst eingetragen hast.
+- **Erweiterungen:** Sie stammen auch von anderen Entwicklern. Mit deiner
+  Erlaubnis können sie auf Daten zugreifen und Verbindungen ins Internet aufbauen.
+  Dafür sind ihre Entwickler verantwortlich.
 
 ## 7. Berechtigungen
 
-- Internet: für optionalen Server-Sync und mDNS-Discovery
-- Kamera (optional): für das Scannen von QR-Codes zur Geräte-Kopplung. Es werden
-  keine Fotos gespeichert oder übertragen.
-- Biometrie (optional): nur zum Entsperren des Vaults; das biometrische Merkmal
-  verlässt das Gerät nicht.
+- **Internet und Netzwerkstatus:** für die Verbindungen aus den Abschnitten 4 bis 6
+- **Lokales Netzwerk:** um deine Geräte und eigene Speicher im selben Netz zu
+  erreichen
+- **Kamera (optional):** zum Scannen von Codes. Die Bilder werden dafür nicht
+  gespeichert.
+- **Mikrofon (optional):** für Spracheingabe, Sprachassistent und das Aufnehmen einer
+  eigenen Stimme
+- **Kontakte (optional, Android):** nur wenn du den Abgleich mit dem
+  Telefon-Adressbuch einschaltest. Kontakte des Telefons kommen dann in den Vault
+  und damit auch auf deine anderen Geräte; Änderungen gehen in beide Richtungen.
+- **Zugriff auf alle Dateien (optional, Android):** für den Dateibrowser und den
+  Dateiabgleich. Deine anderen verknüpften Geräte können dann ebenfalls auf diese
+  Dateien zugreifen, solange du das auf dem Gerät nicht abschaltest.
+- **Benachrichtigungen (optional):** etwa für neue Nachrichten. Die App erzeugt sie
+  selbst, ohne Push-Dienst.
 
 ## 8. Website haex.space
 
-Die Website und der Marketplace laufen auf einem Server der netcup GmbH,
-Karlsruhe, unserem Hosting-Anbieter.
+Die Website, der Marketplace und unsere Linux-Paketquellen (`apt.haex.space`,
+`rpm.haex.space` und `arch.haex.space`) laufen auf einem Server der netcup GmbH,
+Karlsruhe, unserem Hosting-Anbieter. Hast du eine Paketquelle eingerichtet, ruft sie
+auch dein System ab, wenn es nach Updates sucht.
 
 **Zugriffsprotokoll:** Bei jedem Aufruf speichert der Server IP-Adresse,
 Zeitpunkt, aufgerufene Adresse, Statuscode und Datenmenge sowie, falls dein
@@ -163,13 +232,13 @@ Bezug zu deinem Konto.
 
 ## 10. Dritte
 
-- Google Play Store: stellt die App bereit. Es gelten die Datenschutzbestimmungen
-  von Google: https://policies.google.com/privacy
+- Google: siehe Abschnitte 3 und 6. Es gelten die Datenschutzbestimmungen von
+  Google: https://policies.google.com/privacy
 - netcup, Cloudflare und GitHub: siehe Abschnitt 8.
-- Selbst gewählte Sync-Server / Cloud-Speicher: wenn du Drittanbieter (S3, R2,
-  MinIO etc.) konfigurierst, gelten deren Datenschutzbestimmungen.
+- Relays, Blossom-Server, KI-Anbieter, Speicher und weitere Dienste der App: siehe
+  Abschnitte 4 bis 6. Es gelten die Bestimmungen des jeweiligen Betreibers.
 
-Es findet keine Weitergabe deiner Daten an Werbe- oder Analyse-Anbieter statt.
+Wir selbst geben deine Daten nicht an Werbe- oder Analyse-Anbieter weiter.
 
 ## 11. Deine Rechte (DSGVO)
 
