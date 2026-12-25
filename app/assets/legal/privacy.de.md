@@ -92,7 +92,7 @@ Zeitpunkt, aufgerufene Adresse, Statuscode und Datenmenge sowie, falls dein
 Browser sie sendet, die zuvor besuchte Seite und die Browserkennung. Wir
 brauchen das Protokoll, um Fehler zu finden und Angriffe abzuwehren
 (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse am sicheren Betrieb).
-Eine feste Löschfrist gibt es derzeit nicht.
+Nach 14 Tagen werden die Einträge gelöscht.
 
 **Speicher im Browser:** Wir setzen kein Tracking ein. Gespeichert werden nur:
 
@@ -110,12 +110,6 @@ Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am Schutz der Konten vor
 Missbrauch). Die Daten können in den USA verarbeitet werden. Mehr dazu:
 https://www.cloudflare.com/turnstile-privacy-policy/
 
-**unpkg:** Die Detailseiten der Erweiterungen und der Beschreibungseditor für
-Entwickler laden Programmteile zur Textdarstellung vom öffentlichen Dienst
-`unpkg.com`, den Cloudflare ausliefert. Dabei wird deine IP-Adresse dorthin
-übertragen (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse an der Darstellung
-der Beschreibungen).
-
 **Inhalte von Entwicklern:** Beschreibungen von Erweiterungen können Bilder von
 fremden Servern enthalten. Öffnest du eine solche Seite, erfährt der fremde Server
 deine IP-Adresse.
@@ -130,11 +124,10 @@ Den Marketplace nutzt du über die Website oder in Haex Vault. Stöbern und
 Herunterladen gehen ohne Konto.
 
 **Downloads:** Zu jedem Download einer Erweiterung speichern wir Zeitpunkt,
-Erweiterung und Version, die IP-Adresse in umkodierter und gekürzter Form (sie
-lässt sich meist wiederherstellen), die Kennung des Programms, Betriebssystem und
-App-Version sowie dein Konto, falls du angemeldet bist. Damit zählen wir Downloads
-und erkennen Missbrauch (Art. 6 Abs. 1 lit. f DSGVO). Eine feste Löschfrist gibt es
-derzeit nicht.
+Erweiterung und Version, die Kennung des Programms, Betriebssystem und App-Version
+sowie dein Konto, falls du angemeldet bist, aber keine IP-Adresse. Damit zählen wir
+Downloads (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse an der Nutzungszählung).
+Gelöscht werden die Einträge, wenn die Erweiterung aus dem Marketplace entfernt wird.
 
 **Konto:** Ein Konto brauchst du, um Erweiterungen zu veröffentlichen oder zu
 bewerten. Wir speichern:
@@ -142,7 +135,8 @@ bewerten. Wir speichern:
 - E-Mail-Adresse und Passwort (nur als Hash)
 - Zeitpunkte von Registrierung, Bestätigung und letzter Anmeldung
 - je Anmeldung IP-Adresse und Browserkennung
-- ein Protokoll der Kontovorgänge, etwa Registrierung und An- oder Abmeldung
+- ein Protokoll der Kontovorgänge, etwa Registrierung und An- oder Abmeldung,
+  samt IP-Adresse
 
 E-Mails zur Bestätigung und zum Zurücksetzen des Passworts verschicken wir über
 netcup.
@@ -171,7 +165,7 @@ Bezug zu deinem Konto.
 
 - Google Play Store: stellt die App bereit. Es gelten die Datenschutzbestimmungen
   von Google: https://policies.google.com/privacy
-- netcup, Cloudflare, unpkg und GitHub: siehe Abschnitt 8.
+- netcup, Cloudflare und GitHub: siehe Abschnitt 8.
 - Selbst gewählte Sync-Server / Cloud-Speicher: wenn du Drittanbieter (S3, R2,
   MinIO etc.) konfigurierst, gelten deren Datenschutzbestimmungen.
 

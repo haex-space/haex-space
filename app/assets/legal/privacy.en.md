@@ -87,7 +87,7 @@ Germany, our hosting provider.
 requested address, status code and amount of data and, if your browser sends them,
 the previously visited page and the browser identification. We need the log to find
 errors and fend off attacks (Art. 6(1)(f) GDPR, legitimate interest in secure
-operation). There is currently no fixed deletion period.
+operation). Entries are deleted after 14 days.
 
 **Storage in your browser:** We do not use tracking. Only the following is stored:
 
@@ -105,11 +105,6 @@ and checks whether a human is using the page. The legal basis is Art. 6(1)(f) GD
 processed in the USA. More information:
 https://www.cloudflare.com/turnstile-privacy-policy/
 
-**unpkg:** The detail pages of extensions and the description editor for developers
-load components for displaying text from the public service `unpkg.com`, which is
-delivered by Cloudflare. Your IP address is transmitted to it (Art. 6(1)(f) GDPR,
-legitimate interest in displaying the descriptions).
-
 **Content from developers:** Descriptions of extensions can contain images from
 other servers. If you open such a page, that server learns your IP address.
 
@@ -123,17 +118,18 @@ You use the marketplace on the website or in Haex Vault. Browsing and downloadin
 work without an account.
 
 **Downloads:** For every download of an extension we store the time, the extension
-and its version, the IP address in a re-encoded and shortened form (it can usually
-be recovered), the identification of the program, the operating system and app
-version, and your account if you are signed in. We use this to count downloads and
-detect abuse (Art. 6(1)(f) GDPR). There is currently no fixed deletion period.
+and its version, the identification of the program, the operating system and app
+version, and your account if you are signed in, but no IP address. We use this to
+count downloads (Art. 6(1)(f) GDPR, legitimate interest in counting use). The
+entries are deleted when the extension is removed from the marketplace.
 
 **Account:** You need an account to publish or review extensions. We store:
 
 - email address and password (only as a hash)
 - the times of registration, confirmation and last sign-in
 - the IP address and browser identification of each sign-in
-- a log of account events, such as registration, sign-in and sign-out
+- a log of account events, such as registration, sign-in and sign-out,
+  including the IP address
 
 We send emails for confirmation and password reset through netcup.
 
@@ -160,7 +156,7 @@ the account; stored downloads lose their link to your account.
 
 - Google Play Store: distributes the app. Subject to Google's Privacy Policy:
   https://policies.google.com/privacy
-- netcup, Cloudflare, unpkg and GitHub: see section 8.
+- netcup, Cloudflare and GitHub: see section 8.
 - Sync servers / cloud storage you choose: if you configure third-party
   providers (S3, R2, MinIO etc.), their privacy policies apply.
 
