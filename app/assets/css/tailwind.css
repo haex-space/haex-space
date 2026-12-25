@@ -48,6 +48,11 @@
   --md-scrollbar-thumb-active-color: var(--foreground) !important;
 }
 
+/* Cropping an image needs a library that is not loaded (see lib/md-editor-config.ts) */
+.md-editor-menu-item-image:nth-child(3) {
+  display: none;
+}
+
 /* Preview-only mode (MdPreview component) - transparent background */
 .markdown-preview.md-editor,
 .markdown-preview .md-editor-preview-wrapper,
