@@ -6,7 +6,7 @@ import '~/lib/md-editor-config'
 import { useMarketplaceStore, type ExtensionDetail, type ExtensionReview } from '~/stores/marketplace'
 import type { PublisherExtension } from '~/types/marketplace'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const store = useMarketplaceStore()
 const colorMode = useColorMode()
@@ -44,7 +44,9 @@ const myReview = ref<ExtensionReview | null>(null)
 const loadingReviews = ref(false)
 const showReviewForm = ref(false)
 
-const reviewsFailed = ref(false)
+/** The page of reviews that could not be loaded */
+const failedReviewsPage = ref<number | null>(null)
+const myReviewFailed = ref(false)
 const reviewsPage = ref(1)
 const hasMoreReviews = ref(false)
 
@@ -52,21 +54,27 @@ async function loadReviews(page = 1) {
   if (!extension.value) return
 
   loadingReviews.value = true
-  reviewsFailed.value = false
+  failedReviewsPage.value = null
   try {
     const response = await store.listReviews(extensionSlug.value, { page })
     reviews.value = page === 1 ? response.reviews : [...reviews.value, ...response.reviews]
     reviewsPage.value = page
     hasMoreReviews.value = page < response.pagination.totalPages
-
-    // Load user's own review if logged in
-    if (page === 1 && store.user) {
-      myReview.value = await store.getMyReview(extensionSlug.value)
-    }
   } catch {
-    reviewsFailed.value = true
+    failedReviewsPage.value = page
   } finally {
     loadingReviews.value = false
+  }
+}
+
+async function loadMyReview() {
+  if (!store.user) return
+
+  myReviewFailed.value = false
+  try {
+    myReview.value = await store.getMyReview(extensionSlug.value)
+  } catch {
+    myReviewFailed.value = true
   }
 }
 
@@ -133,7 +141,7 @@ async function load() {
     }
 
     // Load reviews after extension is loaded
-    await loadReviews()
+    await Promise.all([loadReviews(), loadMyReview()])
   } catch (error) {
     if (isNotFoundError(error)) notFound.value = true
     else loadFailed.value = true
@@ -236,6 +244,7 @@ useSeoMeta({
                   :model-value="description"
                   :theme="previewTheme"
                   preview-theme="default"
+                  :language="locale === 'de' ? 'de-DE' : 'en-US'"
                   no-echarts
                   class="markdown-preview"
                 />
@@ -256,7 +265,7 @@ useSeoMeta({
                 </ShadcnCardTitle>
                 <!-- Write review button (only for logged-in users who haven't reviewed yet and don't own the extension) -->
                 <ShadcnButton
-                  v-if="store.user && !myReview && !isOwner && !reviewsFailed"
+                  v-if="store.user && !myReview && !isOwner && !myReviewFailed"
                   size="sm"
                   @click="showReviewForm = !showReviewForm"
                 >
@@ -288,6 +297,8 @@ useSeoMeta({
                 />
               </div>
 
+              <LoadError v-if="myReviewFailed" @retry="loadMyReview" />
+
               <!-- User's existing review (editable) -->
               <div v-if="myReview" class="border-b border-border pb-6">
                 <h4 class="font-medium mb-4">{{ t('marketplace.reviews.yourReview') }}</h4>
@@ -304,12 +315,13 @@ useSeoMeta({
                 <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
 
-              <LoadError v-else-if="reviewsFailed" @retry="loadReviews()" />
+              <LoadError v-else-if="failedReviewsPage && reviews.length === 0" @retry="loadReviews()" />
 
               <!-- Reviews list -->
               <div v-else-if="reviews.length > 0" class="space-y-4">
                 <MarketplaceReviewList :reviews="reviews.filter(r => r.id !== myReview?.id)" />
-                <div v-if="hasMoreReviews" class="text-center">
+                <LoadError v-if="failedReviewsPage" @retry="loadReviews(failedReviewsPage)" />
+                <div v-else-if="hasMoreReviews" class="text-center">
                   <ShadcnButton variant="outline" size="sm" :disabled="loadingReviews" @click="loadReviews(reviewsPage + 1)">
                     <Loader2 v-if="loadingReviews" class="h-4 w-4 mr-2 animate-spin" />
                     {{ t('common.loadMore') }}

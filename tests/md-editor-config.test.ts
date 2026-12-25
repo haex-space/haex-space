@@ -39,4 +39,5 @@ test("ordinary markdown keeps its formatting", async () => {
   assert.match(html, /<img src="https:\/\/example.invalid\/a.png"/);
   assert.match(html, /type="checkbox"/);
   assert.match(html, /class="language-c\+\+"/);
+  assert.match(await render("```ts [src/main (new).ts]\nx\n```"), /src\/main \(new\)\.ts/);
 });

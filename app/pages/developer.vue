@@ -7,12 +7,22 @@ definePageMeta({
 })
 
 const store = useMarketplaceStore()
+const route = useRoute()
+const localePath = useLocalePath()
+
+async function retry() {
+  await store.fetchPublisher()
+  // The middleware let the user in without knowing whether there is a profile
+  if (!store.hasPublisher && !store.publisherLoadFailed && !route.path.includes('/developer/settings')) {
+    await navigateTo(localePath('/developer/settings'))
+  }
+}
 </script>
 
 <template>
   <ClientOnly>
     <div v-if="store.publisherLoadFailed" class="container mx-auto px-4 py-8">
-      <LoadError @retry="store.fetchPublisher" />
+      <LoadError @retry="retry" />
     </div>
     <NuxtPage v-else />
     <template #fallback>
