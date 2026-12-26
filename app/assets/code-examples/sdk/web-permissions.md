@@ -3,7 +3,7 @@
   "permissions": {
     "http": [
       { "target": "https://api.example.com/*", "action": "GET" },
-      { "target": "wss://api.example.com/*", "action": "connect" },
+      { "target": "https://api.example.com/*", "action": "connect" },
       { "target": "*.github.com" }
     ]
   }

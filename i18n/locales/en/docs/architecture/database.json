@@ -100,7 +100,7 @@
             "statements": "Each statement is a single select, insert, update or delete. Schema changes (CREATE, ALTER, DROP) only happen through the migrations in the bundle.",
             "keys": "INSERT OR REPLACE is not allowed, and the primary key of an existing row cannot be changed.",
             "functions": "Only an allowlist of SQL functions is available. For example load_extension, sqlcipher_* and pragma_* are not.",
-            "schema": "A synced table has exactly one primary-key column, which may not be a foreign key. A unique index created with CREATE UNIQUE INDEX merges rows: if two devices write rows with the same values, they become one row."
+            "schema": "A synced table has exactly one primary-key column, which may not be a foreign key. If two devices write rows with the same values in a unique index, the columns of the index decide: if all are NOT NULL, the rows become one row. If one may be NULL, both rows stay, the newer one keeps the value, and the older value is cleared and recorded in haex_conflicts. For the first case, create the index with CREATE UNIQUE INDEX."
           },
           "auto": {
             "title": "Automatic CRDT Setup",

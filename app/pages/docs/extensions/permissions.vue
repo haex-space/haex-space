@@ -91,7 +91,7 @@ const rows = await client.query(\`SELECT id FROM \${otherTable}\`)`,
 { "target": "http://192.168.1.20:8123/*" }
 { "target": "lan+https://nas.example.org/*" }
 
-// A WebSocket (ws and wss match http and https)
+// A WebSocket: write http for ws and https for wss, a ws or wss target is invalid
 { "target": "https://api.example.com/socket", "operation": "connect" }`
 }
 

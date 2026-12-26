@@ -41,7 +41,7 @@
         "showImage": {
           "title": "Viewer",
           "intro": "Zwei Helfer zeigen dem Benutzer Daten: showImageAsync zeigt ein Bild aus einer Data-URL, und openFileAsync öffnet Daten im Standard-Viewer des Systems für ihren Dateityp:",
-          "note": "openFileAsync öffnet nur Dokumente, Bilder und Mediendateien. Beide Helfer brauchen die Desktop-App; auf Android und iOS liefern sie success: false."
+          "note": "openFileAsync öffnet nur Dokumente, Bilder und Mediendateien. Beide Helfer brauchen die Desktop-App; auf Android und iOS liefern sie success: false. Ein Wallet-Pass (.pkpass) wird stattdessen auf jeder Plattform der Wallet von haex-vault angeboten."
         },
         "types": {
           "title": "Typdefinitionen",

@@ -100,7 +100,7 @@
             "statements": "Jede Anweisung ist ein einzelnes select, insert, update oder delete. Schemaänderungen (CREATE, ALTER, DROP) passieren nur über die Migrationen im Bundle.",
             "keys": "INSERT OR REPLACE ist nicht erlaubt, und der Primärschlüssel einer bestehenden Zeile lässt sich nicht ändern.",
             "functions": "Es steht nur eine Allowlist von SQL-Funktionen zur Verfügung. load_extension, sqlcipher_* und pragma_* gehören zum Beispiel nicht dazu.",
-            "schema": "Eine synchronisierte Tabelle hat genau eine Primärschlüsselspalte, die kein Fremdschlüssel sein darf. Ein mit CREATE UNIQUE INDEX angelegter eindeutiger Index führt Zeilen zusammen: Schreiben zwei Geräte Zeilen mit denselben Werten, wird daraus eine Zeile."
+            "schema": "Eine synchronisierte Tabelle hat genau eine Primärschlüsselspalte, die kein Fremdschlüssel sein darf. Schreiben zwei Geräte Zeilen mit denselben Werten in einem eindeutigen Index, entscheiden dessen Spalten: Sind alle NOT NULL, wird daraus eine Zeile. Darf eine NULL sein, bleiben beide Zeilen, die neuere behält den Wert, und der ältere wird geleert und in haex_conflicts festgehalten. Für den ersten Fall legst du den Index mit CREATE UNIQUE INDEX an."
           },
           "auto": {
             "title": "Automatisches CRDT-Setup",

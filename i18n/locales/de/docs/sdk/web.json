@@ -45,7 +45,7 @@
         },
         "webSocket": {
           "title": "WebSockets",
-          "intro": "haex-vault hält die Verbindung für deine Extension. Zum Öffnen brauchst du eine web-Berechtigung mit der Action connect:",
+          "intro": "haex-vault hält die Verbindung für deine Extension. Zum Öffnen brauchst du eine web-Berechtigung mit der Action connect. Ihr Ziel schreibst du mit https für wss und http für ws:",
           "limits": "Es funktionieren nur ws- und wss-URLs. Eine Extension kann bis zu 8 Verbindungen halten, und eine Nachricht darf bis zu 256 KiB groß sein. Die Verbindung endet, wenn deine Extension geschlossen wird. Das Backend einer Extension kann keine WebSockets öffnen."
         }
       }

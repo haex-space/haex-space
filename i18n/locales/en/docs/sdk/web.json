@@ -45,7 +45,7 @@
         },
         "webSocket": {
           "title": "WebSockets",
-          "intro": "haex-vault holds the connection for your extension. Opening it needs a web permission with the action connect:",
+          "intro": "haex-vault holds the connection for your extension. Opening it needs a web permission with the action connect. Its target is written with https for wss and http for ws:",
           "limits": "Only ws and wss URLs work. An extension can hold up to 8 connections, and a message can be up to 256 KiB. The connection ends when your extension is closed. The backend of an extension cannot open WebSockets."
         }
       }
