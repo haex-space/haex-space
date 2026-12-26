@@ -11,6 +11,9 @@ const json = await client.web.fetchJsonAsync('https://api.example.com/users')
 const text = await client.web.fetchTextAsync('https://example.com/readme.txt')
 const blob = await client.web.fetchBlobAsync('https://example.com/image.png')
 
+// WebSocket connection
+const socket = await client.web.socket.open('wss://api.example.com/live')
+
 // Open URL in default browser
 await client.web.openAsync('https://example.com')
 ```

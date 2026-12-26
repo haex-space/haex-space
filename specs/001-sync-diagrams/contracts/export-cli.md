@@ -38,4 +38,4 @@ The fix for `stale`, `missing` and `unexpected` is `pnpm diagrams:export`.
 
 - `app/lib/diagrams/connect-flow.ts` (data)
 - `i18n/locales/en/docs/architecture/sync.json` and the German file (texts)
-- `app/assets/css/tailwind.css` (the `:root` and `.dark` token blocks)
+- `node_modules/@haex-space/ui/assets/css/theme.css` (the `:root` and `.dark` token blocks)

@@ -28,13 +28,16 @@
         "dirtyTables": "Tables with local changes",
         "crdtMigrations": "Journal of applied haex-crdt bookkeeping migrations",
         "appMigrations": "Journal of applied schema migrations of haex-vault",
-        "deletedRows": "Delete log used to replicate deletions"
+        "deletedRows": "Delete log used to replicate deletions",
+        "originProgress": "How far this device has applied changes, per origin device",
+        "held": "Transactions from other devices that cannot be applied yet, and the rows they write",
+        "resend": "Values this device has to send again",
+        "conflicts": "Values displaced by a collision on a unique index that does not merge rows"
       },
       "deviceTables": {
         "identitySecret": "Private key of the vault; only main devices have a row",
         "deviceKeys": "The keys of this installation: its device key and its connection key",
         "contentKeys": "Unwrapped content keys of this device",
-        "progress": "How far this device has applied changes, per origin device",
         "presence": "Last seen time and last known address of other devices"
       },
       "sections": {
@@ -67,7 +70,7 @@
         },
         "crdtInfra": {
           "title": "CRDT Infrastructure",
-          "intro": "These tables support the CRDT layer. All of them are local to the device except the delete log.",
+          "intro": "These tables support the CRDT layer. All of them are local to the device except the delete log and the conflict table.",
           "synced": "Synced",
           "syncedYes": "Yes",
           "localOnly": "Local Only",
@@ -82,7 +85,7 @@
           },
           "scope": {
             "title": "Per-device data in synced tables",
-            "description": "Data that belongs to one device but should stay safe in a copied vault uses a composite key with vault_device_uuid and a foreign key to known_devices. The nil UUID stands for the whole vault."
+            "description": "Data that belongs to one device but should stay safe in a copied vault has vault_device_uuid as part of a unique index, with a foreign key to known_devices. The nil UUID stands for the whole vault."
           }
         },
         "extensionTables": {
@@ -96,7 +99,8 @@
             "core": "Core tables (everything else, including sqlite_* and the haex_* tables and columns): never, whatever permissions are granted. Core data is reached through typed host functions.",
             "statements": "Each statement is a single select, insert, update or delete. Schema changes (CREATE, ALTER, DROP) only happen through the migrations in the bundle.",
             "keys": "INSERT OR REPLACE is not allowed, and the primary key of an existing row cannot be changed.",
-            "functions": "Only an allowlist of SQL functions is available. For example load_extension, sqlcipher_* and pragma_* are not."
+            "functions": "Only an allowlist of SQL functions is available. For example load_extension, sqlcipher_* and pragma_* are not.",
+            "schema": "A synced table has exactly one primary-key column, which may not be a foreign key. A unique index created with CREATE UNIQUE INDEX merges rows: if two devices write rows with the same values, they become one row."
           },
           "auto": {
             "title": "Automatic CRDT Setup",
@@ -105,7 +109,7 @@
         },
         "triggers": {
           "title": "SQLite Triggers",
-          "intro": "Synced tables get three triggers automatically. They record which columns changed and with which HLC, mark the table as having local changes and log deletes in haex_deleted_rows. They only act on writes made through haex-crdt, and they are switched off while changes from other devices are applied.",
+          "intro": "Synced tables get three triggers automatically. They record which columns changed and with which HLC, mark the table as having local changes and log deletes in haex_deleted_rows. They also sign the changed columns. Inserts and updates are only tracked for writes made through haex-crdt, and all three triggers are switched off while changes from other devices are applied.",
           "naming": "Naming Convention:",
           "example": "Example Triggers",
           "auto": {

@@ -21,6 +21,7 @@ await client.database.transaction([{ sql, params }, ...])
 await client.database.insert(table, data)
 await client.database.update(table, data, where, whereParams)
 await client.database.delete(table, where, whereParams)
+await client.database.count(table, where, whereParams)
 await client.registerMigrationsAsync(extensionVersion, migrations)
 
 // Drizzle ORM
@@ -36,6 +37,7 @@ await client.storage.clear()
 
 // Filesystem: dialogs
 await client.filesystem.saveFileAsync(data, options)
+await client.filesystem.saveFilesAsync(files, options)
 await client.filesystem.selectFile(options)
 await client.filesystem.selectFolder(options)
 
@@ -54,6 +56,10 @@ await client.web.fetchJsonAsync(url, options)
 await client.web.fetchTextAsync(url, options)
 await client.web.fetchBlobAsync(url, options)
 await client.web.openAsync(url)
+await client.web.socket.open(url, options)   // WebSocket
+
+// Backend: a WebAssembly component in the bundle
+await client.backend.call(operation, payload)
 
 // Permissions (the SDK uses 'read' | 'write' here)
 await client.permissions.checkDatabaseAsync(resource, 'read' | 'write')

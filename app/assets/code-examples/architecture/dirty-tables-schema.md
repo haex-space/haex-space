@@ -1,5 +1,5 @@
 ```sql
--- Created by haex-crdt in every vault database.
+-- Created by haex-crdt in every vault database (excerpt).
 
 -- Local only (never synced):
 CREATE TABLE haex_crdt_configs_no_sync (        -- clock state and settings of this device

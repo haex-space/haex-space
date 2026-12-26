@@ -82,7 +82,17 @@ const rows = await client.query(\`SELECT id FROM \${otherTable}\`)`,
 { "target": "example.org" }
 
 // Only the subdomains
-{ "target": "*.example.org" }`
+{ "target": "*.example.org" }
+
+// A program on this computer, on any port
+{ "target": "http://localhost:*/*" }
+
+// A device in the own network, by address or by name
+{ "target": "http://192.168.1.20:8123/*" }
+{ "target": "lan+https://nas.example.org/*" }
+
+// A WebSocket (ws and wss match http and https)
+{ "target": "https://api.example.com/socket", "operation": "connect" }`
 }
 
 const kinds = computed(() => [
@@ -238,6 +248,7 @@ const bestPractices = computed(() => [
             <li><code class="text-primary">*</code> - {{ t('docs.permissions.sections.http.patternPrefix') }}</li>
             <li><code class="text-primary">*.</code> - {{ t('docs.permissions.sections.http.patternSubdomains') }}</li>
             <li>{{ t('docs.permissions.sections.http.patternPort') }}</li>
+            <li>{{ t('docs.permissions.sections.http.patternLocal') }}</li>
           </ul>
         </div>
       </div>

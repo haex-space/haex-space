@@ -60,7 +60,11 @@ tableOfContents.value = [
       <DocsCodeBlock path="/sdk/filesystem-save-json" class="mb-6" />
 
       <h3 class="font-semibold mb-3">{{ t('docs.sdkFilesystem.sections.saveFile.binary') }}</h3>
-      <DocsCodeBlock path="/sdk/filesystem-save-binary" />
+      <DocsCodeBlock path="/sdk/filesystem-save-binary" class="mb-6" />
+
+      <h3 class="font-semibold mb-3">{{ t('docs.sdkFilesystem.sections.saveFile.multiple') }}</h3>
+      <p class="text-sm text-muted-foreground mb-3">{{ t('docs.sdkFilesystem.sections.saveFile.multipleNote') }}</p>
+      <DocsCodeBlock path="/sdk/filesystem-save-files" />
     </DocsSection>
 
     <!-- Pick files and folders -->

@@ -26,7 +26,8 @@ const code = {
   simpleManifest: `{
   "name": "my-extension",
   "version": "1.0.0",
-  "publicKey": "b4401f13f65e576b8a30ff9fd83df82a8bb707e1994d40c99996fe88603cefca"
+  "publicKey": "b4401f13f65e576b8a30ff9fd83df82a8bb707e1994d40c99996fe88603cefca",
+  "permissions": {}
 }`,
 
   fullManifest: `{
@@ -107,7 +108,10 @@ const optionalFields = computed(() => [
   { name: 'permissions', type: 'object', default: t('docs.manifest.fields.permissionsDefault'), description: t('docs.manifest.fields.permissions') },
   { name: 'openers', type: 'string[] | null', description: t('docs.manifest.fields.openers') },
   { name: 'tools', type: 'ManifestTool[] | null', description: t('docs.manifest.fields.tools') },
-  { name: 'displayMode', type: '"auto" | "window" | "iframe" | null', description: t('docs.manifest.fields.displayMode') }
+  { name: 'displayMode', type: '"auto" | "window" | "iframe" | null', description: t('docs.manifest.fields.displayMode') },
+  { name: 'backend', type: '{ component: string; world: string; resources?: object } | null', description: t('docs.manifest.fields.backend') },
+  { name: 'localData', type: '{ clearable?: string[] } | null', description: t('docs.manifest.fields.localData') },
+  { name: 'selftest', type: '{ suites: { id: string; name: string }[] } | null', description: t('docs.manifest.fields.selftest') }
 ])
 </script>
 

@@ -53,7 +53,9 @@
           "intro": "Migrationen legen deine Tabellen an und ändern sie. Erzeuge sie mit drizzle-kit, verweise im Manifest mit migrationsDir darauf und lass haex sign sie ins Bundle legen. haex-vault wendet offene Migrationen bei jedem Start der Extension an. Der Setup-Hook registriert dieselben Dateien; eine Migration, die nicht zum installierten Bundle gehört, wird abgelehnt.",
           "rules": {
             "allowed": "Erlaubt: CREATE TABLE und CREATE INDEX auf deinen eigenen Tabellen (Fremdschlüssel nur auf eigene Tabellen), ALTER TABLE (Spalte hinzufügen, umbenennen oder löschen, Tabelle umbenennen), DROP TABLE, DROP INDEX sowie INSERT, UPDATE und DELETE auf deinen eigenen Tabellen.",
-            "forbidden": "Nicht erlaubt: Views, Trigger, virtuelle Tabellen, TEMP-Tabellen, ATTACH, jedes PRAGMA, VACUUM, Transaktionssteuerung, Tabellen anderer Extensions und Spalten, die mit haex_ beginnen.",
+            "forbidden": "Nicht erlaubt: Views, Trigger, virtuelle Tabellen, TEMP-Tabellen, ATTACH, PRAGMA (der von drizzle-kit geschriebene foreign_keys-Schalter wird übersprungen), VACUUM, Transaktionssteuerung, Tabellen anderer Extensions und Spalten, die mit haex_ beginnen.",
+            "keys": "Eine synchronisierte Tabelle braucht genau eine Primärschlüsselspalte, als NOT NULL deklariert und kein Fremdschlüssel. Eindeutigkeit legst du mit CREATE UNIQUE INDEX fest, nicht mit UNIQUE innerhalb von CREATE TABLE.",
+            "indexes": "Indexnamen müssen mit deinem Tabellenpräfix publicKey__extensionName__ beginnen.",
             "editing": "Ändere keine Migration, die schon angewendet wurde. Füge stattdessen eine neue hinzu."
           },
           "warning": "Scheitert eine Migration oder wird sie abgelehnt, startet die Extension nicht. Eine Migration darf 60 Sekunden laufen."
@@ -63,7 +65,7 @@
           "intro": "client.query() und client.execute() schicken eine Anweisung an haex-vault. Zeilen kommen als Arrays von Werten in Spaltenreihenfolge zurück; client.database.execute() liefert zusätzlich die Spaltennamen, und Drizzle bildet Zeilen auf Objekte ab.",
           "rulesTitle": "Welches SQL erlaubt ist",
           "rules": {
-            "statements": "Jeder Aufruf führt genau eine SELECT-, INSERT-, UPDATE- oder DELETE-Anweisung aus. RETURNING, ON CONFLICT ... DO UPDATE und WITH sind in Ordnung. CREATE, ALTER, DROP, PRAGMA, ATTACH und Transaktionsanweisungen werden abgelehnt; nutze für Schemaänderungen Migrationen.",
+            "statements": "Jeder Aufruf führt genau eine SELECT-, INSERT-, UPDATE- oder DELETE-Anweisung aus. RETURNING, ON CONFLICT ... DO UPDATE und WITH sind in Ordnung. CREATE, ALTER, DROP, PRAGMA, ATTACH und Transaktionsanweisungen werden abgelehnt; nutze für Schemaänderungen Migrationen. Von den SQL-Funktionen ist nur eine feste Auswahl erlaubt.",
             "tables": "Du kannst deine eigenen Tabellen und die Tabellen anderer Extensions verwenden, für die du eine Berechtigung hast.",
             "syncColumns": "Spalten, die mit haex_ beginnen, lassen sich nicht per Namen lesen oder schreiben, und Ergebnisse enthalten keine Sync-Spalten.",
             "writes": "Auf synchronisierten Tabellen ist INSERT OR REPLACE nicht erlaubt, und UPDATE kann den Primärschlüssel einer bestehenden Zeile nicht ändern.",

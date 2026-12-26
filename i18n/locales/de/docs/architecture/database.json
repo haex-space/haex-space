@@ -28,13 +28,16 @@
         "dirtyTables": "Tabellen mit lokalen Änderungen",
         "crdtMigrations": "Journal der angewendeten haex-crdt-Migrationen für die Verwaltung",
         "appMigrations": "Journal der angewendeten Schema-Migrationen von haex-vault",
-        "deletedRows": "Lösch-Log zum Replizieren von Löschungen"
+        "deletedRows": "Lösch-Log zum Replizieren von Löschungen",
+        "originProgress": "Wie weit dieses Gerät Änderungen angewendet hat, pro Ursprungsgerät",
+        "held": "Transaktionen anderer Geräte, die sich noch nicht anwenden lassen, und die Zeilen, die sie schreiben",
+        "resend": "Werte, die dieses Gerät erneut senden muss",
+        "conflicts": "Werte, die bei einer Kollision auf einem eindeutigen Index ohne Zeilenzusammenführung verdrängt wurden"
       },
       "deviceTables": {
         "identitySecret": "Privater Schlüssel des Vaults; nur Hauptgeräte haben eine Zeile",
         "deviceKeys": "Die Schlüssel dieser Installation: ihr Geräteschlüssel und ihr Verbindungsschlüssel",
         "contentKeys": "Entpackte Inhaltsschlüssel dieses Geräts",
-        "progress": "Wie weit dieses Gerät Änderungen angewendet hat, pro Ursprungsgerät",
         "presence": "Zuletzt gesehen und zuletzt bekannte Adresse anderer Geräte"
       },
       "sections": {
@@ -67,7 +70,7 @@
         },
         "crdtInfra": {
           "title": "CRDT-Infrastruktur",
-          "intro": "Diese Tabellen unterstützen die CRDT-Schicht. Alle außer dem Lösch-Log gehören nur zum jeweiligen Gerät.",
+          "intro": "Diese Tabellen unterstützen die CRDT-Schicht. Alle außer dem Lösch-Log und der Konflikttabelle gehören nur zum jeweiligen Gerät.",
           "synced": "Synchronisiert",
           "syncedYes": "Ja",
           "localOnly": "Nur lokal",
@@ -82,7 +85,7 @@
           },
           "scope": {
             "title": "Gerätedaten in synchronisierten Tabellen",
-            "description": "Daten, die zu einem Gerät gehören, aber in einem kopierten Vault sicher bleiben sollen, nutzen einen zusammengesetzten Schlüssel mit vault_device_uuid und einen Fremdschlüssel auf known_devices. Die Nil-UUID steht für den ganzen Vault."
+            "description": "Daten, die zu einem Gerät gehören, aber in einem kopierten Vault sicher bleiben sollen, führen vault_device_uuid als Teil eines eindeutigen Index, mit einem Fremdschlüssel auf known_devices. Die Nil-UUID steht für den ganzen Vault."
           }
         },
         "extensionTables": {
@@ -96,7 +99,8 @@
             "core": "Kerntabellen (alles andere, auch sqlite_* sowie die haex_*-Tabellen und -Spalten): nie, egal welche Berechtigungen erteilt sind. Kerndaten erreicht man über typisierte Host-Funktionen.",
             "statements": "Jede Anweisung ist ein einzelnes select, insert, update oder delete. Schemaänderungen (CREATE, ALTER, DROP) passieren nur über die Migrationen im Bundle.",
             "keys": "INSERT OR REPLACE ist nicht erlaubt, und der Primärschlüssel einer bestehenden Zeile lässt sich nicht ändern.",
-            "functions": "Es steht nur eine Allowlist von SQL-Funktionen zur Verfügung. load_extension, sqlcipher_* und pragma_* gehören zum Beispiel nicht dazu."
+            "functions": "Es steht nur eine Allowlist von SQL-Funktionen zur Verfügung. load_extension, sqlcipher_* und pragma_* gehören zum Beispiel nicht dazu.",
+            "schema": "Eine synchronisierte Tabelle hat genau eine Primärschlüsselspalte, die kein Fremdschlüssel sein darf. Ein mit CREATE UNIQUE INDEX angelegter eindeutiger Index führt Zeilen zusammen: Schreiben zwei Geräte Zeilen mit denselben Werten, wird daraus eine Zeile."
           },
           "auto": {
             "title": "Automatisches CRDT-Setup",
@@ -105,7 +109,7 @@
         },
         "triggers": {
           "title": "SQLite-Trigger",
-          "intro": "Synchronisierte Tabellen bekommen automatisch drei Trigger. Sie halten fest, welche Spalten sich mit welchem HLC geändert haben, markieren die Tabelle als Tabelle mit lokalen Änderungen und protokollieren Löschungen in haex_deleted_rows. Sie wirken nur auf Schreibvorgänge über haex-crdt und sind abgeschaltet, während Änderungen anderer Geräte angewendet werden.",
+          "intro": "Synchronisierte Tabellen bekommen automatisch drei Trigger. Sie halten fest, welche Spalten sich mit welchem HLC geändert haben, markieren die Tabelle als Tabelle mit lokalen Änderungen und protokollieren Löschungen in haex_deleted_rows. Außerdem signieren sie die geänderten Spalten. Einfügungen und Änderungen werden nur bei Schreibvorgängen über haex-crdt verfolgt, und alle drei Trigger sind abgeschaltet, während Änderungen anderer Geräte angewendet werden.",
           "naming": "Namenskonvention:",
           "example": "Beispiel-Trigger",
           "auto": {

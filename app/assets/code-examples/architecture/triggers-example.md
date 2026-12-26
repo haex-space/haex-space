@@ -1,11 +1,11 @@
 ```sql
 -- haex-crdt installs three triggers per synced table, simplified here.
 -- Naming convention: z_dirty_{TABLE}_{insert|update|delete}
--- They only fire for writes that carry an HLC, and are switched off while
--- changes from another device are being applied.
+-- Insert and update only fire for writes that carry an HLC. All three are
+-- switched off while changes from another device are being applied.
 
--- INSERT: stamp every tracked column with the HLC of the transaction and
--- mark the table as having local changes.
+-- INSERT: stamp every tracked column with the HLC of the transaction, sign
+-- it and mark the table as having local changes.
 CREATE TRIGGER "z_dirty_notes_insert" AFTER INSERT ON "notes" ... BEGIN
   UPDATE "notes"
   SET haex_column_hlcs_no_sync = json_object('title', NEW.haex_hlc_no_sync, 'body', NEW.haex_hlc_no_sync)

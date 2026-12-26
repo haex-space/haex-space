@@ -2,19 +2,20 @@
   "docs": {
     "sdkWeb": {
       "title": "Web API",
-      "subtitle": "HTTP-Anfragen an externe APIs stellen.",
+      "subtitle": "HTTP-Anfragen an externe APIs stellen und WebSocket-Verbindungen öffnen.",
       "toc": {
         "overview": "Übersicht",
         "fetch": "Fetch",
         "convenienceMethods": "Convenience-Methoden",
         "openUrl": "URL öffnen",
         "permissions": "Berechtigungen",
-        "types": "Typen"
+        "types": "Typen",
+        "webSocket": "WebSockets"
       },
       "sections": {
         "overview": {
           "title": "Übersicht",
-          "intro": "Die Web API ermöglicht deiner Extension, HTTP-Anfragen an externe APIs zu stellen und URLs im Browser des Benutzers zu öffnen.",
+          "intro": "Die Web API ermöglicht deiner Extension, HTTP-Anfragen an externe APIs zu stellen, WebSocket-Verbindungen zu halten und URLs im Browser des Benutzers zu öffnen.",
           "warning": "Anfragen brauchen eine web-Berechtigung für das Ziel. Bei Zielen, die nicht im Manifest deklariert sind, fragt haex-vault den Benutzer; lehnt er ab, wird der Aufruf abgewiesen."
         },
         "fetch": {
@@ -22,7 +23,7 @@
           "intro": "Die fetchAsync-Methode bietet vollständige Kontrolle über HTTP-Anfragen. Der Body der Antwort ist ein ArrayBuffer:",
           "basic": "Einfache Anfrage",
           "headers": "Anfrage mit Headers",
-          "limits": "Es funktionieren nur http- und https-URLs. haex-vault folgt höchstens 10 Weiterleitungen und prüft jedes Ziel gegen deine Berechtigungen. Verlässt eine Weiterleitung den Origin, entfernt es die Header Authorization und Cookie, und Header wie Host und Content-Length setzt es selbst."
+          "limits": "Es funktionieren nur http- und https-URLs. haex-vault folgt höchstens 10 Weiterleitungen und prüft jedes Ziel gegen deine Berechtigungen. Verlässt eine Weiterleitung den Origin, entfernt es die Header Authorization und Cookie, und Header wie Host und Content-Length setzt es selbst. Eine Anfrage darf standardmäßig 5 Sekunden dauern. Die Option timeout verkürzt das nur; der Benutzer kann die Grenze in den Einstellungen deiner Extension anheben."
         },
         "convenienceMethods": {
           "title": "Convenience-Methoden",
@@ -30,17 +31,22 @@
         },
         "openUrl": {
           "title": "URL im Browser öffnen",
-          "intro": "Öffne eine URL im Standardbrowser des Benutzers:"
+          "intro": "Öffne eine URL im Standardbrowser des Benutzers. Wie eine Anfrage braucht das eine web-Berechtigung für die Adresse (GET):"
         },
         "permissions": {
-          "title": "HTTP-Berechtigungen",
-          "intro": "Eine web-Berechtigung hat ein Ziel und eine Action, das ist eine HTTP-Methode oder * für jede Methode; die Manifest-Kategorie heißt http oder web. Ein Ziel ist *, eine Domain wie example.org (inklusive Subdomains), *.example.org (nur Subdomains) oder ein URL-Muster wie https://api.example.com/* mit einem einzelnen * am Ende des Pfads. Ohne Action ist jede Methode erlaubt:",
+          "title": "Web-Berechtigungen",
+          "intro": "Eine web-Berechtigung hat ein Ziel und eine Action; die Manifest-Kategorie heißt http oder web. Die Action ist eine HTTP-Methode, * für jede Methode oder connect für WebSockets, das * nicht einschließt. Ohne Action ist jede HTTP-Methode erlaubt. Ein Ziel ist *, eine Domain wie example.org (inklusive Subdomains), *.example.org (nur Subdomains) oder ein URL-Muster wie https://api.example.com/* mit einem einzelnen * am Ende des Pfads. * und Domains erreichen nie diesen Computer oder Geräte im lokalen Netz; dafür ist eine eigene Berechtigung nötig:",
           "note": "Für detaillierte Berechtigungsinformationen siehe den",
           "learnMore": "Berechtigungs-Leitfaden"
         },
         "types": {
           "title": "Typdefinitionen",
           "intro": "TypeScript-Interfaces für Web-Anfragen:"
+        },
+        "webSocket": {
+          "title": "WebSockets",
+          "intro": "haex-vault hält die Verbindung für deine Extension. Zum Öffnen brauchst du eine web-Berechtigung mit der Action connect:",
+          "limits": "Es funktionieren nur ws- und wss-URLs. Eine Extension kann bis zu 8 Verbindungen halten, und eine Nachricht darf bis zu 256 KiB groß sein. Die Verbindung endet, wenn deine Extension geschlossen wird. Das Backend einer Extension kann keine WebSockets öffnen."
         }
       }
     }

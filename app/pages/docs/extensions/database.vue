@@ -26,7 +26,7 @@ tableOfContents.value = [
 
 const code = {
   tableNaming: `const table = client.getTableName('notes')
-// "b4401f13f65e576b8a30ff9fd83df82a8bb707e1994d40c99996fe88603cefca__my-extension__notes"
+// '"b4401f13f65e576b8a30ff9fd83df82a8bb707e1994d40c99996fe88603cefca__my-extension__notes"'
 
 // In a schema file, without a client:
 import { getTableName } from '@haex-space/vault-sdk'
@@ -69,7 +69,7 @@ const features = computed(() => [
 })))
 
 const namingRules = ['extensionName', 'tableName', 'separator', 'quoting']
-const migrationRules = ['allowed', 'forbidden', 'editing']
+const migrationRules = ['allowed', 'forbidden', 'keys', 'indexes', 'editing']
 const queryRules = ['statements', 'tables', 'syncColumns', 'writes', 'limits']
 const syncColumns = [
   { name: 'haex_hlc_no_sync', key: 'hlc' },

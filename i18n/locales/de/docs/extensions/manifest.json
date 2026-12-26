@@ -28,13 +28,16 @@
         "entry": "HTML-Einstiegsdatei im Bundle.",
         "icon": "Pfad der Icon-Datei im Bundle, z. B. haextension/icon.png. Dateien im haextension-Ordner werden mit Ausnahme der Schlüssel ins Bundle gepackt.",
         "singleInstance": "Wenn true, wird die Extension höchstens einmal geöffnet.",
-        "migrationsDir": "Ordner mit Drizzle-Migrationen im Bundle (meta/_journal.json und je Migration eine .sql-Datei). haex sign kopiert ihn aus build.migrationsSourceDir, standardmäßig app/ gefolgt vom Wert von migrationsDir.",
+        "migrationsDir": "Ordner mit Migrationen im Drizzle-Stil innerhalb des Bundles: eine .sql-Datei pro Migration, geordnet nach meta/_journal.json (ohne Journal nach Dateiname). haex sign kopiert ihn aus build.migrationsSourceDir, standardmäßig app/ gefolgt vom Wert von migrationsDir.",
         "i18n": "Übersetzungen von Name und Beschreibung je Sprachcode, z. B. de und en.",
         "permissions": "Die Berechtigungen, die du erklärst, als Listen je Kategorie. Siehe unten.",
         "permissionsDefault": "leere Listen",
         "openers": "Arten von Links, die deine Extension öffnet: bis zu 8 Einträge der Form wort.wort. haex-vault kennt nur mail.compose. Die Anmeldung gibt keinen Zugriff.",
         "tools": "Funktionen, die deine Extension dem Agenten von haex-vault anbietet. Jedes Tool hat name, title (de und en), description, inputSchema, effect (read, change oder destructive) und examples (de und en); bis zu 32 Tools. Der Nutzer bestätigt sie bei der Installation.",
-        "displayMode": "Wird akzeptiert, aber ignoriert: haex-vault 3 öffnet eine Extension immer als Tab."
+        "displayMode": "Wird akzeptiert, aber ignoriert: haex-vault 3 öffnet eine Extension immer als Tab.",
+        "backend": "Eine WebAssembly-Komponente im Bundle, die haex-vault ausführt, wenn du client.backend.call() aufrufst. component ist ihr Pfad im Bundle und endet auf .wasm; world ist die Schnittstellenversion, derzeit haex:backend{'@'}0.1.0. resources (wallClockMs, memoryMiB, fuel) ist optional. Sie hat nur die Berechtigungen deiner Extension.",
+        "localData": "clearable nennt die _no_sync-Tabellen (ohne Präfix), die deine Extension neu aufbauen kann, etwa Caches. haex-vault darf sie bei den Daten auf diesem Gerät löschen.",
+        "selftest": "Nur für Extensions, die Prüfungen für den Selbsttest des Geräts liefern: suites ist eine Liste von Einträgen mit id und name. Dazu gehört ein Tool namens selftest_run."
       },
       "sections": {
         "overview": {

@@ -109,7 +109,7 @@
           "intro": "haex-vault braucht kein haex.space-Konto, und es gibt keinen Sync-Server. Je nachdem, was du nutzt, kann die App diese Dienste kontaktieren:",
           "relays": {
             "title": "Nostr- und iroh-Relays",
-            "description": "Nostr-Relays transportieren die kurzen Präsenznachrichten, mit denen Geräte sich finden, und, falls du den Chat nutzt, Nachrichten an Kontakte. iroh-Relays tragen die verschlüsselte Verbindung zwischen Geräten, die sich noch nicht direkt erreichen können, und tragen sie weiter, wenn sich kein direkter Weg öffnet. Beide Listen kannst du in den Einstellungen ändern. Chat-Anhänge gehen an einen Blossom-Server deiner Wahl."
+            "description": "Nostr-Relays transportieren die kurzen Präsenznachrichten, mit denen Geräte sich finden, und, falls du den Chat nutzt, Nachrichten an Kontakte. iroh-Relays tragen die verschlüsselte Verbindung zwischen Geräten, die sich noch nicht direkt erreichen können, und tragen sie weiter, wenn sich kein direkter Weg öffnet. Beide Listen kannst du in den Einstellungen ändern. Chat-Anhänge bis 200 MiB gehen verschlüsselt an einen Blossom-Server: Einer ist voreingestellt, du kannst ihn ändern oder keinen wählen. Größere Dateien kannst du als Dateifreigabe direkt von deinem Gerät weitergeben."
           },
           "marketplace": {
             "title": "Extension-Marketplaces",
@@ -121,7 +121,7 @@
           },
           "models": {
             "title": "Modelle und KI-Anbieter",
-            "description": "Lokale Modelle werden von huggingface.co heruntergeladen. KI-Anbieter, die du einrichtest, werden kontaktiert, wenn du sie benutzt."
+            "description": "Lokale Modelle werden von huggingface.co heruntergeladen. KI-Anbieter, die du einrichtest, werden kontaktiert, wenn du sie benutzt. Kommandozeilen-Agenten, die du aus haex-vault heraus installierst, werden von ihren Anbietern heruntergeladen."
           },
           "noAccount": {
             "title": "Kein Konto, keine Telemetrie",

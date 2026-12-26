@@ -18,6 +18,7 @@ tableOfContents.value = [
   { id: 'overview', title: t('docs.sdkWeb.toc.overview'), level: 2 },
   { id: 'fetch', title: t('docs.sdkWeb.toc.fetch'), level: 2 },
   { id: 'convenience-methods', title: t('docs.sdkWeb.toc.convenienceMethods'), level: 2 },
+  { id: 'web-socket', title: t('docs.sdkWeb.toc.webSocket'), level: 2 },
   { id: 'open-url', title: t('docs.sdkWeb.toc.openUrl'), level: 2 },
   { id: 'permissions', title: t('docs.sdkWeb.toc.permissions'), level: 2 },
   { id: 'types', title: t('docs.sdkWeb.toc.types'), level: 2 },
@@ -83,6 +84,13 @@ tableOfContents.value = [
         fetchBlobAsync()
       </h3>
       <DocsCodeBlock path="/sdk/web-fetch-blob" />
+    </DocsSection>
+
+    <!-- WebSocket -->
+    <DocsSection id="web-socket" :title="t('docs.sdkWeb.sections.webSocket.title')" :icon="Code">
+      <p class="text-muted-foreground mb-6">{{ t('docs.sdkWeb.sections.webSocket.intro') }}</p>
+      <DocsCodeBlock path="/sdk/web-socket" class="mb-6" />
+      <p class="text-sm text-muted-foreground">{{ t('docs.sdkWeb.sections.webSocket.limits') }}</p>
     </DocsSection>
 
     <!-- Open URL -->

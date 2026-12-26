@@ -20,7 +20,7 @@ Break something on purpose and see it fail, then undo it:
 
 - rename a connection id in a step: `pnpm diagrams:check` prints `step "…" names unknown connection "…"`;
 - delete one German step text: the check prints `i18n de: missing …steps.<id>`;
-- change a colour token in `app/assets/css/tailwind.css`: the check prints `stale: public/diagrams/…`; fix with
+- change a colour token in `node_modules/@haex-space/ui/assets/css/theme.css`: the check prints `stale: public/diagrams/…`; fix with
   `pnpm diagrams:export` and review the picture diff.
 
 ## 2. Look at the page

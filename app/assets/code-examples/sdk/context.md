@@ -11,6 +11,7 @@ ctx?.theme    // 'light' | 'dark' | 'system'
 ctx?.locale   // 'de' | 'en' | ...
 ctx?.platform // 'linux' | 'windows' | 'macos' | 'android' | 'ios' | ...
 ctx?.deviceId // unique identifier of this device
+ctx?.tokens   // colours of haex-vault, e.g. { '--primary': 'oklch(...)' }, may be absent
 
 // React to context changes (Vue)
 watch(() => context.value?.theme, (theme) => {

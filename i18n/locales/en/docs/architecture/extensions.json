@@ -48,7 +48,7 @@
             "scripts": "Scripts",
             "scriptsValue": "Only the extension's own files and inline scripts that haex-vault hashed after verifying the bundle. WebAssembly is allowed, eval is not",
             "network": "Network",
-            "networkValue": "None from the frame itself. Requests go through the host and the web permission",
+            "networkValue": "No network from the frame itself, apart from the extension’s own media streams served by haex-vault on this device. Requests go through the host and the web permission",
             "rights": "Frame rights",
             "rightsValue": "Scripts, pointer lock and fullscreen. No same-origin access, popups, navigating the host window or forms",
             "identity": "Identity",
@@ -107,6 +107,10 @@
           "tools": {
             "title": "Tools for the assistant",
             "description": "In the other direction, the built-in assistant of haex-vault can call tools that an extension declares in its signed manifest. This uses MCP, with haex-vault as the client. Each tool declares its effect (read, change or destructive), which decides how a call is approved."
+          },
+          "backend": {
+            "title": "Optional WebAssembly backend",
+            "description": "An extension may also ship a backend: one WebAssembly component in its signed bundle, named in the backend block of the manifest. The frame calls it through the SDK (client.backend.call), and haex-vault runs it. It has no rights beyond the manifest: host requests of the backend pass the same allowlist and permission checks as requests of the frame. Every call starts a fresh instance and is limited, by default to 10 seconds, 64 MiB of memory and 4 MiB each for input and result, so state belongs in the database or in storage. Native code is not supported."
           }
         },
         "devMode": {

@@ -28,13 +28,16 @@
         "entry": "HTML entry file inside the bundle.",
         "icon": "Path of the icon file inside the bundle, e.g. haextension/icon.png. Files in the haextension folder are packaged, except the keys.",
         "singleInstance": "If true, the extension opens at most once.",
-        "migrationsDir": "Folder with Drizzle-style migrations inside the bundle (meta/_journal.json and one .sql file per migration). haex sign copies it from build.migrationsSourceDir, by default app/ followed by the value of migrationsDir.",
+        "migrationsDir": "Folder with Drizzle-style migrations inside the bundle: one .sql file per migration, ordered by meta/_journal.json (without a journal, by file name). haex sign copies it from build.migrationsSourceDir, by default app/ followed by the value of migrationsDir.",
         "i18n": "Translations of name and description per locale code, e.g. de and en.",
         "permissions": "The permissions you declare, as lists per category. See below.",
         "permissionsDefault": "empty lists",
         "openers": "Kinds of links your extension handles: up to 8 entries of the form word.word. The only kind haex-vault knows is mail.compose. Registering grants no access.",
         "tools": "Functions your extension offers to the haex-vault agent. Each tool has name, title (de and en), description, inputSchema, effect (read, change or destructive) and examples (de and en); up to 32 tools. The user confirms them at install.",
-        "displayMode": "Accepted but ignored: haex-vault 3 always opens an extension as a tab."
+        "displayMode": "Accepted but ignored: haex-vault 3 always opens an extension as a tab.",
+        "backend": "A WebAssembly component in the bundle that haex-vault runs when you call client.backend.call(). component is its path in the bundle and ends in .wasm; world is the interface version, currently haex:backend{'@'}0.1.0. resources (wallClockMs, memoryMiB, fuel) is optional. It has only the permissions of your extension.",
+        "localData": "clearable lists the _no_sync tables (without the prefix) that your extension can rebuild, such as caches. haex-vault may delete them from the data on this device.",
+        "selftest": "Only for extensions that deliver checks to the device self-test: suites is a list of entries with id and name. It also needs a tool named selftest_run."
       },
       "sections": {
         "overview": {
