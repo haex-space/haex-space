@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'docs'
 })
 
-const { t } = useI18n()
+const { t } = useDocs()
 
 useSeoMeta({
   title: () => `${t('docs.manifest.title')} - haex.space`,
@@ -120,9 +120,9 @@ const optionalFields = computed(() => [
     <!-- Header -->
     <div class="mb-12">
       <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <NuxtLinkLocale to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</NuxtLinkLocale>
+        <DocsLink to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</DocsLink>
         <span>/</span>
-        <NuxtLinkLocale to="/docs/extensions" class="hover:text-foreground">{{ t('docs.nav.extensions') }}</NuxtLinkLocale>
+        <DocsLink to="/docs/extensions" class="hover:text-foreground">{{ t('docs.nav.extensions') }}</DocsLink>
         <span>/</span>
         <span>{{ t('docs.nav.manifest') }}</span>
       </div>
@@ -198,9 +198,9 @@ const optionalFields = computed(() => [
 
       <DocsAlert type="info" class="mt-6">
         {{ t('docs.manifest.sections.permissions.note') }}
-        <NuxtLinkLocale to="/docs/extensions/permissions" class="underline hover:no-underline ml-1">
+        <DocsLink to="/docs/extensions/permissions" class="underline hover:no-underline ml-1">
           {{ t('docs.manifest.sections.permissions.learnMore') }}
-        </NuxtLinkLocale>
+        </DocsLink>
       </DocsAlert>
     </DocsSection>
 
@@ -212,14 +212,14 @@ const optionalFields = computed(() => [
 
     <!-- Navigation -->
     <div class="flex justify-between pt-8 border-t mt-12">
-      <NuxtLinkLocale to="/docs/extensions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      <DocsLink to="/docs/extensions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>&larr;</span>
         <span>{{ t('docs.nav.buildExtension') }}</span>
-      </NuxtLinkLocale>
-      <NuxtLinkLocale to="/docs/extensions/permissions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      </DocsLink>
+      <DocsLink to="/docs/extensions/permissions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>{{ t('docs.nav.permissions') }}</span>
         <span>&rarr;</span>
-      </NuxtLinkLocale>
+      </DocsLink>
     </div>
   </div>
 </template>

@@ -1,10 +1,23 @@
 <script setup lang="ts">
-import { BookOpen, Puzzle, Rocket, Settings, Shield, Database, Code, ExternalLink, ChevronRight, Menu, X, ChevronDown, Plug, Layers, RefreshCw, Table, TestTube2 } from '@lucide/vue'
+import { Database, Code, ExternalLink, ChevronRight, Menu, X, ChevronDown, TestTube2 } from '@lucide/vue'
+import { currentVersion, docsVersionState } from '~/docs/versions'
 
 const { t } = useI18n()
+const { t: versionText, version, page, content, link } = useDocs()
 const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
+
+// Unreleased and outdated versions carry a notice and stay out of search engines, so that a search leads to the
+// current one. Its permanent address (/docs/3.2/…) names the address without a version as the original.
+const versionState = computed(() => docsVersionState(version.value))
+useHead({
+  meta: () => (versionState.value === 'current' ? [] : [{ name: 'robots', content: 'noindex' }]),
+  link: () =>
+    versionState.value === 'current'
+      ? [{ rel: 'canonical', href: `https://haex.space${localePath(`/docs${page.value}`)}` }]
+      : [],
+})
 
 // Mobile sidebar state
 const leftSidebarOpen = ref(false)
@@ -53,53 +66,15 @@ function scrollToHash(hash: string) {
   }
 }
 
-// Documentation navigation structure
-const docsNavigation = computed(() => [
-  {
-    title: t('docs.nav.gettingStarted'),
-    items: [
-      { title: t('docs.nav.introduction'), href: '/docs', icon: BookOpen },
-      { title: t('docs.nav.quickstart'), href: '/docs/quickstart', icon: Rocket },
-    ]
-  },
-  {
-    title: t('docs.nav.architecture'),
-    items: [
-      { title: t('docs.nav.archOverview'), href: '/docs/architecture', icon: Layers },
-      { title: t('docs.nav.archSync'), href: '/docs/architecture/sync', icon: RefreshCw },
-      { title: t('docs.nav.archExtensions'), href: '/docs/architecture/extensions', icon: Puzzle },
-      { title: t('docs.nav.archDatabase'), href: '/docs/architecture/database', icon: Table },
-    ]
-  },
-  {
-    title: t('docs.nav.extensions'),
-    items: [
-      { title: t('docs.nav.buildExtension'), href: '/docs/extensions', icon: Puzzle },
-      { title: t('docs.nav.manifest'), href: '/docs/extensions/manifest', icon: Code },
-      { title: t('docs.nav.permissions'), href: '/docs/extensions/permissions', icon: Shield },
-      { title: t('docs.nav.database'), href: '/docs/extensions/database', icon: Database },
-      { title: t('docs.nav.publishing'), href: '/docs/extensions/publishing', icon: Rocket },
-    ]
-  },
-  {
-    title: t('docs.nav.sdkReference'),
-    items: [
-      { title: t('docs.nav.sdkOverview'), href: '/docs/sdk', icon: Code },
-      { title: t('docs.nav.sdkDatabase'), href: '/docs/sdk/database', icon: Database },
-      { title: t('docs.nav.sdkStorage'), href: '/docs/sdk/storage', icon: Settings },
-      { title: t('docs.nav.sdkFilesystem'), href: '/docs/sdk/filesystem', icon: Code },
-      { title: t('docs.nav.sdkWeb'), href: '/docs/sdk/web', icon: ExternalLink },
-      { title: t('docs.nav.sdkExternalBridge'), href: '/docs/sdk/external-bridge', icon: Plug },
-    ]
-  }
-])
+// The navigation belongs to the version of the page
+const docsNavigation = computed(() => content.value.navigation)
 
 // Get current page's table of contents from the page component
 const tableOfContents = useState<Array<{ id: string; title: string; level?: number }>>('docs-toc', () => [])
 
 // Check if current nav item is active
 function isActive(href: string) {
-  return route.path === localePath(href)
+  return route.path === localePath(link(href))
 }
 
 // Smooth scroll to section and update URL hash
@@ -130,7 +105,7 @@ function scrollToSection(id: string) {
             variant="ghost"
             size="icon"
             class="lg:hidden -ml-2"
-            :aria-label="t('docs.navigation')"
+            :aria-label="t('docsLayout.navigation')"
             :aria-expanded="leftSidebarOpen"
             @click="leftSidebarOpen = !leftSidebarOpen"
           >
@@ -143,7 +118,7 @@ function scrollToSection(id: string) {
 
           <div class="hidden md:flex items-center gap-1 text-sm text-muted-foreground">
             <ChevronRight class="w-4 h-4" />
-            <span class="font-medium text-foreground">{{ t('docs.title') }}</span>
+            <span class="font-medium text-foreground">{{ t('docsLayout.title') }}</span>
           </div>
         </div>
 
@@ -195,7 +170,7 @@ function scrollToSection(id: string) {
               :aria-expanded="rightSidebarOpen"
               @click="rightSidebarOpen = !rightSidebarOpen"
             >
-              {{ t('docs.onThisPage') }}
+              {{ t('docsLayout.onThisPage') }}
             </ShadcnButton>
           </ClientOnly>
 
@@ -225,20 +200,24 @@ function scrollToSection(id: string) {
         <div class="h-full overflow-y-auto py-6 px-4">
           <!-- Mobile close button -->
           <div class="flex items-center justify-between mb-6 lg:hidden">
-            <span class="font-semibold">{{ t('docs.navigation') }}</span>
+            <span class="font-semibold">{{ t('docsLayout.navigation') }}</span>
             <ShadcnButton variant="ghost" size="icon-sm" :aria-label="t('common.close')" @click="leftSidebarOpen = false">
               <X class="w-5 h-5" />
             </ShadcnButton>
           </div>
 
+          <div class="mb-8">
+            <DocsVersionSwitcher />
+          </div>
+
           <nav class="space-y-8">
             <div v-for="section in docsNavigation" :key="section.title">
               <h3 class="font-semibold text-sm uppercase tracking-wide text-muted-foreground mb-3 px-3">
-                {{ section.title }}
+                {{ versionText(section.title) }}
               </h3>
               <ul class="space-y-1">
                 <li v-for="item in section.items" :key="item.href">
-                  <NuxtLinkLocale
+                  <DocsLink
                     :to="item.href"
                     :class="[
                       'flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-colors',
@@ -248,8 +227,8 @@ function scrollToSection(id: string) {
                     ]"
                   >
                     <component :is="item.icon" class="w-4 h-4 shrink-0" />
-                    {{ item.title }}
-                  </NuxtLinkLocale>
+                    {{ versionText(item.title) }}
+                  </DocsLink>
                 </li>
               </ul>
             </div>
@@ -258,7 +237,7 @@ function scrollToSection(id: string) {
           <!-- External Links -->
           <div class="mt-8 pt-8 border-t border-border">
             <h3 class="font-semibold text-sm uppercase tracking-wide text-muted-foreground mb-3 px-3">
-              {{ t('docs.nav.resources') }}
+              {{ t('docsLayout.resources') }}
             </h3>
             <ul class="space-y-1">
               <li>
@@ -268,7 +247,7 @@ function scrollToSection(id: string) {
                   class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                 >
                   <Code class="w-4 h-4" />
-                  {{ t('docs.nav.sdkRepository') }}
+                  {{ t('docsLayout.sdkRepository') }}
                   <ExternalLink class="w-3 h-3 ml-auto" />
                 </a>
               </li>
@@ -279,7 +258,7 @@ function scrollToSection(id: string) {
                   class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                 >
                   <Database class="w-4 h-4" />
-                  {{ t('docs.nav.vaultRepository') }}
+                  {{ t('docsLayout.vaultRepository') }}
                   <ExternalLink class="w-3 h-3 ml-auto" />
                 </a>
               </li>
@@ -289,7 +268,7 @@ function scrollToSection(id: string) {
                   class="flex items-center gap-3 px-3 py-2 text-sm rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                 >
                   <TestTube2 class="w-4 h-4" />
-                  {{ t('docs.nav.e2eArtifacts') }}
+                  {{ t('docsLayout.e2eArtifacts') }}
                 </NuxtLinkLocale>
               </li>
             </ul>
@@ -300,6 +279,12 @@ function scrollToSection(id: string) {
       <!-- Main Content (scrollable) -->
       <main ref="mainContent" class="flex-1 min-w-0 overflow-y-auto">
         <div class="max-w-4xl mx-auto px-6 py-12">
+          <DocsAlert v-if="versionState !== 'current'" type="info" class="mb-8">
+            {{ t(`docsLayout.notice.${versionState}`, { version }) }}
+            <NuxtLinkLocale to="/docs" class="font-medium text-primary hover:underline">
+              {{ t('docsLayout.notice.link', { version: currentVersion }) }}
+            </NuxtLinkLocale>
+          </DocsAlert>
           <slot />
         </div>
       </main>
@@ -315,7 +300,7 @@ function scrollToSection(id: string) {
         <div class="h-full overflow-y-auto py-6 px-4">
           <!-- Mobile close button -->
           <div class="flex items-center justify-between mb-6 lg:hidden">
-            <span class="font-semibold">{{ t('docs.onThisPage') }}</span>
+            <span class="font-semibold">{{ t('docsLayout.onThisPage') }}</span>
             <ShadcnButton variant="ghost" size="icon-sm" :aria-label="t('common.close')" @click="rightSidebarOpen = false">
               <X class="w-5 h-5" />
             </ShadcnButton>
@@ -323,7 +308,7 @@ function scrollToSection(id: string) {
 
           <div>
             <h3 class="font-semibold text-sm uppercase tracking-wide text-muted-foreground mb-4 hidden lg:block">
-              {{ t('docs.onThisPage') }}
+              {{ t('docsLayout.onThisPage') }}
             </h3>
             <nav class="space-y-1">
               <a

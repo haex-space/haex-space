@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { useIntersectionObserver, usePreferredReducedMotion, useRafFn } from '@vueuse/core'
 import { ChevronLeft, ChevronRight, Pause, Play } from '@lucide/vue'
-import { diagrams } from '~/lib/diagrams/connect-flow.ts'
 import type { Diagram } from '~/lib/diagrams/model.ts'
 import { cssColors } from '~/lib/diagrams/palette.ts'
-import { PICTURE_DIR, pictureName } from '~/lib/diagrams/pictures.ts'
+import { pictureDir, pictureName } from '~/lib/diagrams/pictures.ts'
 import { createPlayer, frameAt, next, pause, play, previous, selectFlow, selectStep, tick } from '~/lib/diagrams/player.ts'
 import type { PlayerState } from '~/lib/diagrams/player.ts'
 import { renderScene } from '~/lib/diagrams/render.ts'
@@ -15,10 +14,10 @@ import type { SceneTexts } from '~/lib/diagrams/render.ts'
 // the clock is `player.ts`; this component only connects them to the page.
 const props = defineProps<{ diagram: string }>()
 
-const { t } = useI18n()
+const { t, content, version } = useDocs()
 const base = 'docs.sync.sections.discovery.connect'
 
-const definition = computed<Diagram | undefined>(() => diagrams[props.diagram])
+const definition = computed<Diagram | undefined>(() => content.value.diagrams[props.diagram])
 if (definition.value === undefined && import.meta.dev) {
   console.warn(`DocsFlowDiagram: unknown diagram "${props.diagram}"`)
 }
@@ -154,7 +153,7 @@ useIntersectionObserver(root, ([entry]) => {
 
 // Without JavaScript the live scene and the tabs do nothing; the still picture of the first flow stands in for them
 // (FR-018). The step list below is server-rendered text either way.
-const stillBase = `/${PICTURE_DIR.replace(/^public\//, '')}`
+const stillBase = `/${pictureDir(version.value).replace(/^public\//, '')}`
 const still = computed(() => {
   const first = definition.value?.flows[0]
   if (first === undefined) return undefined

@@ -25,13 +25,22 @@ node node_modules/@haex-space/ui/scripts/check-design.js
 pnpm build
 ```
 
-CI runs the first three on every pull request. `pnpm build` first checks that the connection diagrams in `public/diagrams/` match their data, texts and colours (`pnpm diagrams:check`); `pnpm diagrams:export` redraws them.
+CI runs the first three on every pull request. `pnpm build` first checks that the connection diagrams in `public/diagrams/<version>/` match their data, texts and colours (`pnpm diagrams:check`); `pnpm diagrams:export` redraws them.
 
 Read [DESIGN.md](DESIGN.md) before changing the interface.
 
 ## Documentation content
 
-The developer documentation under `app/pages/docs/` describes haex-vault and `@haex-space/vault-sdk`. Its prose is in `i18n/locales/<locale>/docs/`, its code samples in `app/assets/code-examples/`. When either project changes behaviour that the docs describe, the docs change with it.
+The developer documentation describes haex-vault and `@haex-space/vault-sdk`. Every version has a folder of its own, `app/docs/<version>/`, with its pages, texts (`texts/<locale>/`), code samples (`examples/`), navigation and diagram data. Its diagram pictures are in `public/diagrams/<version>/`. A change in one folder never changes another version.
+
+`app/docs/versions.ts` lists the versions, newest first, and names the current one. `/docs/…` shows the current version, `/docs/<version>/…` always shows that version. Versions above the current one are marked as preview, those below as outdated.
+
+- **Describe a change of the next release**: edit the newest folder. Links are written as `/docs/…` with `DocsLink`, which adds the version.
+- **Correct an error**: edit every version that has it.
+- **Start a version**: copy the newest folder in `app/docs/` and in `public/diagrams/`, then add the version at the top of the list. A version stands for a minor release; start one only when the documentation differs.
+- **Make a version current**: when users can install the release, change `currentVersion`. The previous version stays available and becomes outdated.
+
+`pnpm test` checks that every version has the same texts in both languages and that its links, texts and code samples exist. Restart the dev server after adding a page.
 
 ## Release and deployment
 

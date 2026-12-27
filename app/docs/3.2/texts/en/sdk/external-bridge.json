@@ -1,0 +1,23 @@
+{
+  "docs": {
+    "sdkExternalBridge": {
+      "title": "External Bridge",
+      "subtitle": "A built-in service of haex-vault, not an extension API.",
+      "toc": {
+        "overview": "Overview",
+        "extensions": "Extensions"
+      },
+      "sections": {
+        "overview": {
+          "title": "Overview",
+          "intro": "In haex-vault 3 the External Bridge is a built-in service of the password manager. The haex-pass browser extension uses it to talk to haex-vault on the same device. The bridge is off until the user switches it on, and it listens on the local device only."
+        },
+        "extensions": {
+          "title": "Extensions",
+          "intro": "Extensions cannot receive external requests. haex-vault never sends external request events to an extension and does not accept responses from one.",
+          "note": "The SDK still contains client.onExternalRequest, client.actions.register and the related types so that extensions written for earlier versions keep compiling. In haex-vault 3 these handlers are never invoked, so do not build integrations that depend on them."
+        }
+      }
+    }
+  }
+}

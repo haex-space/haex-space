@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'docs'
 })
 
-const { t } = useI18n()
+const { t } = useDocs()
 
 useSeoMeta({
   title: () => `${t('docs.quickstart.title')} - haex.space`,
@@ -42,7 +42,7 @@ const paths = {
     <!-- Header -->
     <div class="mb-12">
       <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <NuxtLinkLocale to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</NuxtLinkLocale>
+        <DocsLink to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</DocsLink>
         <span>/</span>
         <span>{{ t('docs.nav.quickstart') }}</span>
       </div>
@@ -197,7 +197,7 @@ const paths = {
       <p class="text-muted-foreground mb-6">{{ t('docs.quickstart.sections.nextSteps.intro') }}</p>
 
       <div class="grid md:grid-cols-2 gap-4">
-        <NuxtLinkLocale to="/docs/extensions" class="group">
+        <DocsLink to="/docs/extensions" class="group">
           <ShadcnCard class="h-full transition-colors hover:border-primary/50">
             <ShadcnCardContent class="pt-6">
               <h4 class="font-medium mb-2 group-hover:text-primary transition-colors">
@@ -208,9 +208,9 @@ const paths = {
               </p>
             </ShadcnCardContent>
           </ShadcnCard>
-        </NuxtLinkLocale>
+        </DocsLink>
 
-        <NuxtLinkLocale to="/docs/sdk" class="group">
+        <DocsLink to="/docs/sdk" class="group">
           <ShadcnCard class="h-full transition-colors hover:border-primary/50">
             <ShadcnCardContent class="pt-6">
               <h4 class="font-medium mb-2 group-hover:text-primary transition-colors">
@@ -221,9 +221,9 @@ const paths = {
               </p>
             </ShadcnCardContent>
           </ShadcnCard>
-        </NuxtLinkLocale>
+        </DocsLink>
 
-        <NuxtLinkLocale to="/docs/extensions/database" class="group">
+        <DocsLink to="/docs/extensions/database" class="group">
           <ShadcnCard class="h-full transition-colors hover:border-primary/50">
             <ShadcnCardContent class="pt-6">
               <h4 class="font-medium mb-2 group-hover:text-primary transition-colors">
@@ -234,9 +234,9 @@ const paths = {
               </p>
             </ShadcnCardContent>
           </ShadcnCard>
-        </NuxtLinkLocale>
+        </DocsLink>
 
-        <NuxtLinkLocale to="/docs/extensions/publishing" class="group">
+        <DocsLink to="/docs/extensions/publishing" class="group">
           <ShadcnCard class="h-full transition-colors hover:border-primary/50">
             <ShadcnCardContent class="pt-6">
               <h4 class="font-medium mb-2 group-hover:text-primary transition-colors">
@@ -247,20 +247,20 @@ const paths = {
               </p>
             </ShadcnCardContent>
           </ShadcnCard>
-        </NuxtLinkLocale>
+        </DocsLink>
       </div>
     </DocsSection>
 
     <!-- Navigation -->
     <div class="flex justify-between pt-8 border-t mt-12">
-      <NuxtLinkLocale to="/docs" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      <DocsLink to="/docs" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>&larr;</span>
         <span>{{ t('docs.nav.introduction') }}</span>
-      </NuxtLinkLocale>
-      <NuxtLinkLocale to="/docs/extensions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      </DocsLink>
+      <DocsLink to="/docs/extensions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>{{ t('docs.nav.buildExtension') }}</span>
         <span>&rarr;</span>
-      </NuxtLinkLocale>
+      </DocsLink>
     </div>
   </div>
 </template>

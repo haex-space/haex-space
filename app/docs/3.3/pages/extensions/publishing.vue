@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'docs'
 })
 
-const { t } = useI18n()
+const { t } = useDocs()
 
 useSeoMeta({
   title: () => `${t('docs.publishing.title')} - haex.space`,
@@ -100,9 +100,9 @@ const submitSteps = ['step1', 'step2', 'step3', 'step4']
     <!-- Header -->
     <div class="mb-12">
       <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <NuxtLinkLocale to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</NuxtLinkLocale>
+        <DocsLink to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</DocsLink>
         <span>/</span>
-        <NuxtLinkLocale to="/docs/extensions" class="hover:text-foreground">{{ t('docs.nav.extensions') }}</NuxtLinkLocale>
+        <DocsLink to="/docs/extensions" class="hover:text-foreground">{{ t('docs.nav.extensions') }}</DocsLink>
         <span>/</span>
         <span>{{ t('docs.nav.publishing') }}</span>
       </div>
@@ -232,14 +232,14 @@ const submitSteps = ['step1', 'step2', 'step3', 'step4']
 
     <!-- Navigation -->
     <div class="flex justify-between pt-8 border-t mt-12">
-      <NuxtLinkLocale to="/docs/extensions/database" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      <DocsLink to="/docs/extensions/database" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>&larr;</span>
         <span>{{ t('docs.nav.database') }}</span>
-      </NuxtLinkLocale>
-      <NuxtLinkLocale to="/docs/sdk" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      </DocsLink>
+      <DocsLink to="/docs/sdk" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>{{ t('docs.nav.sdkOverview') }}</span>
         <span>&rarr;</span>
-      </NuxtLinkLocale>
+      </DocsLink>
     </div>
   </div>
 </template>

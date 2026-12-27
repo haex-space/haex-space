@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'docs'
 })
 
-const { t } = useI18n()
+const { t } = useDocs()
 
 useSeoMeta({
   title: () => `${t('docs.sdk.title')} - haex.space`,
@@ -80,7 +80,7 @@ const otherApis = computed(() => [
     <!-- Header -->
     <div class="mb-12">
       <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <NuxtLinkLocale to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</NuxtLinkLocale>
+        <DocsLink to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</DocsLink>
         <span>/</span>
         <span>{{ t('docs.nav.sdkReference') }}</span>
       </div>
@@ -93,7 +93,7 @@ const otherApis = computed(() => [
       <p class="text-muted-foreground mb-6">{{ t('docs.sdk.sections.overview.intro') }}</p>
 
       <div class="grid md:grid-cols-2 gap-4">
-        <NuxtLinkLocale
+        <DocsLink
           v-for="module in apiModules"
           :key="module.href"
           :to="module.href"
@@ -110,7 +110,7 @@ const otherApis = computed(() => [
               <p class="text-sm text-muted-foreground">{{ module.description }}</p>
             </ShadcnCardContent>
           </ShadcnCard>
-        </NuxtLinkLocale>
+        </DocsLink>
       </div>
     </DocsSection>
 
@@ -288,14 +288,14 @@ const otherApis = computed(() => [
 
     <!-- Navigation -->
     <div class="flex justify-between pt-8 border-t mt-12">
-      <NuxtLinkLocale to="/docs/extensions/publishing" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      <DocsLink to="/docs/extensions/publishing" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>&larr;</span>
         <span>{{ t('docs.nav.publishing') }}</span>
-      </NuxtLinkLocale>
-      <NuxtLinkLocale to="/docs/sdk/database" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      </DocsLink>
+      <DocsLink to="/docs/sdk/database" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>{{ t('docs.nav.sdkDatabase') }}</span>
         <span>&rarr;</span>
-      </NuxtLinkLocale>
+      </DocsLink>
     </div>
   </div>
 </template>

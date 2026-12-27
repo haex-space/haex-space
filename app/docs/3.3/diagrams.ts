@@ -1,7 +1,7 @@
 // The data of the connection diagram: structure only, every visible word is in the translation files
 // (specs/001-sync-diagrams/contracts/i18n-keys.md). Ids are the contract between this file, the
 // translation keys and the picture file names.
-import type { Diagram } from "./model.ts";
+import type { Diagram } from "../../lib/diagrams/model.ts";
 
 export const connectDiagram: Diagram = {
   id: "connect",
@@ -36,5 +36,5 @@ export const connectDiagram: Diagram = {
   ],
 };
 
-/** Every diagram of the site by the key the component's `diagram` prop takes. */
+/** Every diagram of this version by the key the component's `diagram` prop takes. */
 export const diagrams: Record<string, Diagram> = { connect: connectDiagram };

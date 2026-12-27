@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'docs'
 })
 
-const { t } = useI18n()
+const { t } = useDocs()
 
 useSeoMeta({
   title: () => `${t('docs.database.title')} - haex.space`,
@@ -89,9 +89,9 @@ const noSyncExamples = [
     <!-- Header -->
     <div class="mb-12">
       <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <NuxtLinkLocale to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</NuxtLinkLocale>
+        <DocsLink to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</DocsLink>
         <span>/</span>
-        <NuxtLinkLocale to="/docs/extensions" class="hover:text-foreground">{{ t('docs.nav.extensions') }}</NuxtLinkLocale>
+        <DocsLink to="/docs/extensions" class="hover:text-foreground">{{ t('docs.nav.extensions') }}</DocsLink>
         <span>/</span>
         <span>{{ t('docs.nav.database') }}</span>
       </div>
@@ -228,14 +228,14 @@ const noSyncExamples = [
 
     <!-- Navigation -->
     <div class="flex justify-between pt-8 border-t mt-12">
-      <NuxtLinkLocale to="/docs/extensions/permissions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      <DocsLink to="/docs/extensions/permissions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>&larr;</span>
         <span>{{ t('docs.nav.permissions') }}</span>
-      </NuxtLinkLocale>
-      <NuxtLinkLocale to="/docs/extensions/publishing" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      </DocsLink>
+      <DocsLink to="/docs/extensions/publishing" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>{{ t('docs.nav.publishing') }}</span>
         <span>&rarr;</span>
-      </NuxtLinkLocale>
+      </DocsLink>
     </div>
   </div>
 </template>

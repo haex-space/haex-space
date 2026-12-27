@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { connectDiagram as diagram } from "../app/lib/diagrams/connect-flow.ts";
+import { connectDiagram as diagram } from "../app/docs/3.3/diagrams.ts";
 import type { PlayerState } from "../app/lib/diagrams/player.ts";
 import {
   DWELL_MS,

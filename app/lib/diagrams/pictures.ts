@@ -7,7 +7,8 @@ import type { SceneTexts } from "./render.ts";
 import { validateDiagram } from "./model.ts";
 import type { Diagram } from "./model.ts";
 
-export const PICTURE_DIR = "public/diagrams";
+/** The pictures belong to a version of the documentation, like the data and the texts. */
+export const pictureDir = (version: string): string => `public/diagrams/${version}`;
 export const THEMES = ["light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
 
@@ -33,16 +34,20 @@ export function renderPictures(
   return pictures;
 }
 
-/** One line per picture that is missing, differs or has no flow. `committed` holds the files found in `PICTURE_DIR`. */
-export function pictureProblems(expected: Record<string, string>, committed: Record<string, string>): string[] {
+/** One line per picture that is missing, differs or has no flow. `committed` holds the files found in `dir`. */
+export function pictureProblems(
+  dir: string,
+  expected: Record<string, string>,
+  committed: Record<string, string>
+): string[] {
   const problems: string[] = [];
   for (const [name, svg] of Object.entries(expected)) {
     const found = committed[name];
-    if (found === undefined) problems.push(`missing: ${PICTURE_DIR}/${name}`);
-    else if (found !== svg) problems.push(`stale: ${PICTURE_DIR}/${name}`);
+    if (found === undefined) problems.push(`missing: ${dir}/${name}`);
+    else if (found !== svg) problems.push(`stale: ${dir}/${name}`);
   }
   for (const name of Object.keys(committed)) {
-    if (expected[name] === undefined) problems.push(`unexpected: ${PICTURE_DIR}/${name}`);
+    if (expected[name] === undefined) problems.push(`unexpected: ${dir}/${name}`);
   }
   return problems;
 }

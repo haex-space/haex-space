@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { connectDiagram } from "../app/lib/diagrams/connect-flow.ts";
+import { connectDiagram } from "../app/docs/3.3/diagrams.ts";
 import { connectionGeometry } from "../app/lib/diagrams/geometry.ts";
 import { PART_HEIGHT, PART_WIDTH } from "../app/lib/diagrams/model.ts";
 

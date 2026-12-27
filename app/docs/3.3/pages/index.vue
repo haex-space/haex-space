@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'docs'
 })
 
-const { t } = useI18n()
+const { t } = useDocs()
 
 useSeoMeta({
   title: () => `${t('docs.intro.title')} - haex.space`,
@@ -137,7 +137,7 @@ const guides = computed(() => [
       <p class="text-muted-foreground mb-6">{{ t('docs.intro.sections.gettingStarted.intro') }}</p>
 
       <div class="grid gap-4">
-        <NuxtLinkLocale
+        <DocsLink
           v-for="guide in guides"
           :key="guide.href"
           :to="guide.href"
@@ -159,16 +159,16 @@ const guides = computed(() => [
               </div>
             </ShadcnCardContent>
           </ShadcnCard>
-        </NuxtLinkLocale>
+        </DocsLink>
       </div>
     </DocsSection>
 
     <!-- Navigation -->
     <div class="flex justify-end pt-8 border-t mt-12">
-      <NuxtLinkLocale to="/docs/quickstart" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      <DocsLink to="/docs/quickstart" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>{{ t('docs.nav.quickstart') }}</span>
         <span>&rarr;</span>
-      </NuxtLinkLocale>
+      </DocsLink>
     </div>
   </div>
 </template>

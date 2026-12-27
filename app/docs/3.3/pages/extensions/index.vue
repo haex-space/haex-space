@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'docs'
 })
 
-const { t } = useI18n()
+const { t } = useDocs()
 
 useSeoMeta({
   title: () => `${t('docs.extensions.title')} - haex.space`,
@@ -103,7 +103,7 @@ const paths = {
     <!-- Page Header -->
     <div class="mb-12">
       <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <NuxtLinkLocale to="/docs" class="hover:text-foreground">{{ t('docs.nav.gettingStarted') }}</NuxtLinkLocale>
+        <DocsLink to="/docs" class="hover:text-foreground">{{ t('docs.nav.gettingStarted') }}</DocsLink>
         <ChevronRight class="w-4 h-4" />
         <span>{{ t('docs.nav.buildExtension') }}</span>
       </div>
@@ -133,9 +133,9 @@ const paths = {
               <div>
                 <span class="font-medium">{{ item.name }}</span>
                 <span class="text-muted-foreground"> - {{ item.description }}</span>
-                <NuxtLinkLocale v-if="item.link" :to="item.link" class="text-primary hover:underline ml-1">
+                <DocsLink v-if="item.link" :to="item.link" class="text-primary hover:underline ml-1">
                   {{ t('docs.sections.prerequisites.download') }}
-                </NuxtLinkLocale>
+                </DocsLink>
               </div>
             </li>
           </ul>
@@ -268,9 +268,9 @@ const paths = {
       <h3 class="font-semibold mb-3">{{ t('docs.sections.manifest.basic') }}</h3>
       <DocsCodeBlock :path="paths.manifestBasic" class="mb-4" />
 
-      <NuxtLinkLocale to="/docs/extensions/manifest" class="text-primary hover:underline text-sm">
+      <DocsLink to="/docs/extensions/manifest" class="text-primary hover:underline text-sm">
         {{ t('docs.sections.manifest.reference') }} &rarr;
-      </NuxtLinkLocale>
+      </DocsLink>
     </DocsSection>
 
     <!-- SDK Setup -->
@@ -324,9 +324,9 @@ const paths = {
       </p>
       <DocsCodeBlock :path="paths.drizzleSetup" class="mb-4" />
 
-      <NuxtLinkLocale to="/docs/extensions/database" class="text-primary hover:underline text-sm">
+      <DocsLink to="/docs/extensions/database" class="text-primary hover:underline text-sm">
         {{ t('docs.sections.database.reference') }} &rarr;
-      </NuxtLinkLocale>
+      </DocsLink>
     </DocsSection>
 
     <!-- Storage, Filesystem, Web Requests -->
@@ -349,9 +349,9 @@ const paths = {
       <h3 class="font-semibold mb-3">{{ t('docs.sections.permissions.checking.title') }}</h3>
       <DocsCodeBlock :path="paths.permissionsCheck" class="mb-4" />
 
-      <NuxtLinkLocale to="/docs/extensions/permissions" class="text-primary hover:underline text-sm">
+      <DocsLink to="/docs/extensions/permissions" class="text-primary hover:underline text-sm">
         {{ t('docs.sections.permissions.reference') }} &rarr;
-      </NuxtLinkLocale>
+      </DocsLink>
     </DocsSection>
 
     <!-- Context -->
@@ -393,9 +393,9 @@ const paths = {
         </ShadcnCardContent>
       </ShadcnCard>
 
-      <NuxtLinkLocale to="/docs/extensions/publishing" class="text-primary hover:underline text-sm">
+      <DocsLink to="/docs/extensions/publishing" class="text-primary hover:underline text-sm">
         {{ t('docs.sections.publish.reference') }} &rarr;
-      </NuxtLinkLocale>
+      </DocsLink>
     </DocsSection>
 
     <!-- Complete Example -->

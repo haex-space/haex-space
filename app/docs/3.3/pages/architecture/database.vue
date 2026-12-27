@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'docs'
 })
 
-const { t } = useI18n()
+const { t } = useDocs()
 
 useSeoMeta({
   title: () => `${t('docs.dbSchema.title')} - haex.space`,
@@ -80,9 +80,9 @@ const paths = {
     <!-- Page Header -->
     <div class="mb-12">
       <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <NuxtLinkLocale to="/docs" class="hover:text-foreground">{{ t('docs.nav.gettingStarted') }}</NuxtLinkLocale>
+        <DocsLink to="/docs" class="hover:text-foreground">{{ t('docs.nav.gettingStarted') }}</DocsLink>
         <ChevronRight class="w-4 h-4" />
-        <NuxtLinkLocale to="/docs/architecture" class="hover:text-foreground">{{ t('docs.architecture.title') }}</NuxtLinkLocale>
+        <DocsLink to="/docs/architecture" class="hover:text-foreground">{{ t('docs.architecture.title') }}</DocsLink>
         <ChevronRight class="w-4 h-4" />
         <span>{{ t('docs.dbSchema.title') }}</span>
       </div>
@@ -279,14 +279,14 @@ const paths = {
 
     <!-- Next Links -->
     <div class="flex flex-col sm:flex-row justify-between gap-4 pt-8 border-t mt-12">
-      <NuxtLinkLocale to="/docs/architecture/extensions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      <DocsLink to="/docs/architecture/extensions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>&larr;</span>
         <span>{{ t('docs.extArch.title') }}</span>
-      </NuxtLinkLocale>
-      <NuxtLinkLocale to="/docs/extensions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      </DocsLink>
+      <DocsLink to="/docs/extensions" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>{{ t('docs.nav.buildExtension') }}</span>
         <span>&rarr;</span>
-      </NuxtLinkLocale>
+      </DocsLink>
     </div>
   </div>
 </template>

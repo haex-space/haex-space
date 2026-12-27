@@ -1,0 +1,24 @@
+{
+  "docsLayout": {
+    "e2eArtifacts": "E2E Test Artifacts",
+    "navigation": "Navigation",
+    "onThisPage": "On this page",
+    "resources": "Resources",
+    "sdkRepository": "SDK repository",
+    "title": "Developer Documentation",
+    "vaultRepository": "haex-vault repository",
+    "version": "Version {version}",
+    "sdk": "vault-sdk {sdk}",
+    "switch": "Choose version",
+    "state": {
+      "current": "current",
+      "unreleased": "preview",
+      "outdated": "outdated"
+    },
+    "notice": {
+      "unreleased": "This page describes haex-vault {version}, which is not released yet. It can still change.",
+      "outdated": "This page describes haex-vault {version}, an older version.",
+      "link": "Go to the current version {version}"
+    }
+  }
+}

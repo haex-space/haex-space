@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'docs'
 })
 
-const { t } = useI18n()
+const { t } = useDocs()
 
 useSeoMeta({
   title: () => `${t('docs.sdkWeb.title')} - haex.space`,
@@ -30,9 +30,9 @@ tableOfContents.value = [
     <!-- Header -->
     <div class="mb-12">
       <div class="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <NuxtLinkLocale to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</NuxtLinkLocale>
+        <DocsLink to="/docs" class="hover:text-foreground">{{ t('docs.title') }}</DocsLink>
         <span>/</span>
-        <NuxtLinkLocale to="/docs/sdk" class="hover:text-foreground">{{ t('docs.nav.sdkReference') }}</NuxtLinkLocale>
+        <DocsLink to="/docs/sdk" class="hover:text-foreground">{{ t('docs.nav.sdkReference') }}</DocsLink>
         <span>/</span>
         <span>{{ t('docs.nav.sdkWeb') }}</span>
       </div>
@@ -106,9 +106,9 @@ tableOfContents.value = [
 
       <DocsAlert type="info" class="mt-6">
         {{ t('docs.sdkWeb.sections.permissions.note') }}
-        <NuxtLinkLocale to="/docs/extensions/permissions" class="underline hover:no-underline ml-1">
+        <DocsLink to="/docs/extensions/permissions" class="underline hover:no-underline ml-1">
           {{ t('docs.sdkWeb.sections.permissions.learnMore') }}
-        </NuxtLinkLocale>
+        </DocsLink>
       </DocsAlert>
     </DocsSection>
 
@@ -120,14 +120,14 @@ tableOfContents.value = [
 
     <!-- Navigation -->
     <div class="flex justify-between pt-8 border-t mt-12">
-      <NuxtLinkLocale to="/docs/sdk/filesystem" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      <DocsLink to="/docs/sdk/filesystem" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>&larr;</span>
         <span>{{ t('docs.nav.sdkFilesystem') }}</span>
-      </NuxtLinkLocale>
-      <NuxtLinkLocale to="/docs/sdk/external-bridge" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
+      </DocsLink>
+      <DocsLink to="/docs/sdk/external-bridge" class="group flex items-center gap-2 text-muted-foreground hover:text-foreground">
         <span>{{ t('docs.nav.sdkExternalBridge') }}</span>
         <span>&rarr;</span>
-      </NuxtLinkLocale>
+      </DocsLink>
     </div>
   </div>
 </template>

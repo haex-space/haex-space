@@ -2,8 +2,6 @@
   "docs": {
     "title": "Entwickler-Dokumentation",
     "badge": "Entwickler-Leitfaden",
-    "navigation": "Navigation",
-    "onThisPage": "Auf dieser Seite",
     "nav": {
       "gettingStarted": "Erste Schritte",
       "introduction": "Einführung",
@@ -25,11 +23,7 @@
       "sdkStorage": "Storage API",
       "sdkFilesystem": "Filesystem API",
       "sdkWeb": "Web API",
-      "sdkExternalBridge": "External Bridge",
-      "resources": "Ressourcen",
-      "e2eArtifacts": "E2E-Test-Artefakte",
-      "sdkRepository": "SDK-Repository",
-      "vaultRepository": "haex-vault-Repository"
+      "sdkExternalBridge": "External Bridge"
     },
     "toc": {
       "overview": "Übersicht",
