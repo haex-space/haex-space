@@ -15,14 +15,16 @@
         "overview": {
           "title": "Overview",
           "intro": "The Filesystem API has three parts: dialogs in which the user chooses a file or folder, direct access by absolute path, and helpers that show data in the system viewer.",
-          "note": "Direct access (readFile, writeFile, readDir and the like) needs the filesystem permission, read or readWrite, for the target path. A path that the user picked in a dialog can be used by your page without another prompt. Files of haex-vault itself are always blocked. On Android and iOS only paths from dialogs work."
+          "note": "Direct access (readFile, writeFile, readDir and the like) needs the filesystem permission, read or readWrite, for the target path. A path that the user picked in a dialog can be used by your page without another prompt. Files of haex-vault itself are always blocked. On Android and iOS only paths from dialogs work, and there is no folder dialog."
         },
         "saveFile": {
           "title": "Save File",
           "intro": "Save data through the save dialog. The result is null if the user cancels:",
           "text": "Save Text File",
           "json": "Save JSON File",
-          "binary": "Save Binary Data"
+          "binary": "Save Binary Data",
+          "multiple": "Save Several Files",
+          "multipleNote": "The user chooses one folder for all files, at most 200 files and 512 MiB in total. Existing files are never overwritten: a taken name gets a number. Not available on Android and iOS."
         },
         "openFile": {
           "title": "Pick Files and Folders",
@@ -39,7 +41,7 @@
         "showImage": {
           "title": "Viewers",
           "intro": "Two helpers show data to the user: showImageAsync displays an image from a data URL, and openFileAsync opens data in the system's default viewer for its file type:",
-          "note": "openFileAsync only opens documents, images and media files."
+          "note": "openFileAsync only opens documents, images and media files. Both helpers need the desktop app; on Android and iOS they return success: false. A Wallet pass (.pkpass) is offered to the Wallet of haex-vault instead, on every platform."
         },
         "types": {
           "title": "Type Definitions",

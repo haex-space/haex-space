@@ -21,10 +21,13 @@ Pages that talk to the marketplace need the `NUXT_PUBLIC_MARKETPLACE_*` variable
 ```bash
 pnpm typecheck
 pnpm test
+node node_modules/@haex-space/ui/scripts/check-design.js
 pnpm build
 ```
 
-CI runs the first two on every pull request.
+CI runs the first three on every pull request. `pnpm build` first checks that the connection diagrams in `public/diagrams/` match their data, texts and colours (`pnpm diagrams:check`); `pnpm diagrams:export` redraws them.
+
+Read [DESIGN.md](DESIGN.md) before changing the interface.
 
 ## Documentation content
 

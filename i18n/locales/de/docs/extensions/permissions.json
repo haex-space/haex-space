@@ -24,7 +24,7 @@
       "kinds": {
         "database": "alle Tabellen einer Extension (publicKey__name__*) oder eine Tabelle (publicKey__name__table)",
         "filesystem": "* oder ein absoluter Pfad; ein Ordner umfasst alles darunter",
-        "httpActions": "eine HTTP-Methode wie GET oder * (Standard)",
+        "httpActions": "eine HTTP-Methode wie GET oder * (Standard); connect für WebSockets",
         "http": "*, ein URL-Muster oder eine Domain",
         "passwords": "ein Tag oder *",
         "remoteStorage": "eine Speicher-ID oder *; bei add der Host des Endpunkts",
@@ -36,11 +36,11 @@
         "overview": {
           "title": "Übersicht",
           "intro": "Erkläre die Berechtigungen, die deine Extension braucht, im permissions-Objekt ihres Manifests. Der Nutzer prüft sie bei der Installation, alles andere wird bei der ersten Nutzung abgefragt.",
-          "installNote": "Der Installationsdialog listet jede erklärte Berechtigung, standardmäßig angehakt; eine abgehakte bleibt auf „Fragen“. Außer bei shell, das nur auf dem Gerät gilt, auf dem es erteilt wurde, gilt eine gemerkte Berechtigung auf allen Geräten des Nutzers. Bei einem Update werden nur neu erklärte Berechtigungen angezeigt."
+          "installNote": "Der Installationsdialog listet jede erklärte Berechtigung, standardmäßig angehakt; eine abgehakte bleibt auf „Fragen“. Eine gemerkte Berechtigung gilt auf allen Geräten des Nutzers, außer bei shell und bei Adressen auf diesem Computer oder im eigenen Netzwerk: Diese gelten nur auf dem Gerät, auf dem sie erteilt wurden. Bei einem Update werden nur neu erklärte Berechtigungen angezeigt."
         },
         "types": {
           "title": "Berechtigungsarten",
-          "intro": "Ein Eintrag nennt ein Ziel und eine Operation (action funktioniert ebenfalls). Diese Kategorien kannst du erklären:",
+          "intro": "Ein Eintrag nennt ein Ziel und eine Operation (action funktioniert ebenfalls). Ohne Operation bedeutet er read (database, filesystem, passwords, remoteStorage, contacts), jede Methode (http) oder die einzige Operation der Kategorie; bei mail muss sie angegeben werden. Diese Kategorien kannst du erklären:",
           "category": "Kategorie",
           "actions": "Operationen",
           "target": "Ziel",
@@ -59,11 +59,12 @@
         },
         "http": {
           "title": "HTTP-Berechtigungen",
-          "intro": "Eine http-Berechtigung nennt ein Ziel und optional eine HTTP-Methode. Anfragen laufen über die Web-API; jedes Weiterleitungsziel wird erneut geprüft.",
+          "intro": "Eine http-Berechtigung nennt ein Ziel und optional eine HTTP-Methode. Anfragen laufen über die Web-API; jedes Weiterleitungsziel wird erneut geprüft. WebSockets (client.web.socket) brauchen die Operation connect, die in * nicht enthalten ist.",
           "patterns": "Zielformen",
           "patternPrefix": "am Ende einer URL: jeder Pfad, der mit dem Text davor beginnt",
           "patternSubdomains": "am Anfang einer Domain: nur die Subdomains",
-          "patternPort": "Eine URL ohne Port umfasst nur den Standardport ihres Schemas."
+          "patternPort": "Eine URL ohne Port umfasst nur den Standardport ihres Schemas.",
+          "patternLocal": "* und Domain-Ziele umfassen nur öffentliche Adressen. Für diesen Computer oder das eigene Netzwerk nennst du die Adresse; ein Hostname im eigenen Netzwerk braucht lan+ vor dem Schema. Dort steht :* für jeden Port."
         },
         "checking": {
           "title": "Berechtigungen prüfen",
@@ -79,7 +80,7 @@
         },
         "bestPractices": {
           "title": "Best Practices",
-          "warning": "Ein Ziel * und die http-Operation * werden im Installationsdialog und in der Berechtigungsabfrage als Warnung hervorgehoben."
+          "warning": "Ein Ziel *, die http-Operation * sowie Adressen auf diesem Computer oder im eigenen Netzwerk werden im Installationsdialog und in der Berechtigungsabfrage als Warnung hervorgehoben."
         }
       },
       "bestPractices": {

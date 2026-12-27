@@ -53,7 +53,9 @@
           "intro": "Migrations create and change your tables. Generate them with drizzle-kit, point migrationsDir in the manifest at them and let haex sign put them into the bundle. haex-vault applies pending migrations whenever the extension starts. The setup hook registers the same files; a migration that is not part of the installed bundle is refused.",
           "rules": {
             "allowed": "Allowed: CREATE TABLE and CREATE INDEX on your own tables (foreign keys only to your own tables), ALTER TABLE (add, rename or drop a column, rename the table), DROP TABLE, DROP INDEX, and INSERT, UPDATE and DELETE on your own tables.",
-            "forbidden": "Not allowed: views, triggers, virtual tables, TEMP tables, ATTACH, any PRAGMA, VACUUM, transaction control, tables of other extensions and columns starting with haex_.",
+            "forbidden": "Not allowed: views, triggers, virtual tables, TEMP tables, ATTACH, PRAGMA (the foreign_keys switch drizzle-kit writes is skipped), VACUUM, transaction control, tables of other extensions and columns starting with haex_.",
+            "keys": "A synced table needs exactly one primary-key column, declared NOT NULL, that is not a foreign key. Make values unique with CREATE UNIQUE INDEX, not with UNIQUE inside CREATE TABLE.",
+            "indexes": "Index names must start with your table prefix publicKey__extensionName__.",
             "editing": "Do not change a migration that was already applied. Add a new one instead."
           },
           "warning": "If a migration fails or is refused, the extension does not start. One migration may run for 60 seconds."
@@ -63,7 +65,7 @@
           "intro": "client.query() and client.execute() send one statement to haex-vault. Rows come back as arrays of values in column order; client.database.execute() also returns the column names, and Drizzle maps rows to objects.",
           "rulesTitle": "What SQL is allowed",
           "rules": {
-            "statements": "Each call runs exactly one SELECT, INSERT, UPDATE or DELETE statement. RETURNING, ON CONFLICT ... DO UPDATE and WITH are fine. CREATE, ALTER, DROP, PRAGMA, ATTACH and transaction statements are refused; use migrations for schema changes.",
+            "statements": "Each call runs exactly one SELECT, INSERT, UPDATE or DELETE statement. RETURNING, ON CONFLICT ... DO UPDATE and WITH are fine. CREATE, ALTER, DROP, PRAGMA, ATTACH and transaction statements are refused; use migrations for schema changes. Only an allowlist of SQL functions can be used.",
             "tables": "You can use your own tables and the tables of other extensions you hold a permission for.",
             "syncColumns": "Columns starting with haex_ cannot be read or written by name, and results contain no sync columns.",
             "writes": "On synced tables INSERT OR REPLACE is not allowed, and UPDATE cannot change the primary key of an existing row.",

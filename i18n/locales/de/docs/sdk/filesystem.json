@@ -15,14 +15,16 @@
         "overview": {
           "title": "Übersicht",
           "intro": "Die Filesystem API hat drei Teile: Dialoge, in denen der Benutzer eine Datei oder einen Ordner wählt, direkten Zugriff über absolute Pfade und Helfer, die Daten im System-Viewer anzeigen.",
-          "note": "Direkter Zugriff (readFile, writeFile, readDir und Ähnliches) braucht die filesystem-Berechtigung, read oder readWrite, für den Zielpfad. Einen Pfad, den der Benutzer in einem Dialog gewählt hat, kann deine Seite ohne weitere Rückfrage nutzen. Dateien von haex-vault selbst sind immer gesperrt. Auf Android und iOS funktionieren nur Pfade aus Dialogen."
+          "note": "Direkter Zugriff (readFile, writeFile, readDir und Ähnliches) braucht die filesystem-Berechtigung, read oder readWrite, für den Zielpfad. Einen Pfad, den der Benutzer in einem Dialog gewählt hat, kann deine Seite ohne weitere Rückfrage nutzen. Dateien von haex-vault selbst sind immer gesperrt. Auf Android und iOS funktionieren nur Pfade aus Dialogen, und es gibt keinen Ordnerdialog."
         },
         "saveFile": {
           "title": "Datei speichern",
           "intro": "Speichere Daten über den Speicherdialog. Das Ergebnis ist null, wenn der Benutzer abbricht:",
           "text": "Textdatei speichern",
           "json": "JSON-Datei speichern",
-          "binary": "Binärdaten speichern"
+          "binary": "Binärdaten speichern",
+          "multiple": "Mehrere Dateien speichern",
+          "multipleNote": "Der Benutzer wählt einen Ordner für alle Dateien, höchstens 200 Dateien und zusammen 512 MiB. Vorhandene Dateien werden nie überschrieben: Ein vergebener Name bekommt eine Nummer. Auf Android und iOS nicht verfügbar."
         },
         "openFile": {
           "title": "Dateien und Ordner auswählen",
@@ -39,7 +41,7 @@
         "showImage": {
           "title": "Viewer",
           "intro": "Zwei Helfer zeigen dem Benutzer Daten: showImageAsync zeigt ein Bild aus einer Data-URL, und openFileAsync öffnet Daten im Standard-Viewer des Systems für ihren Dateityp:",
-          "note": "openFileAsync öffnet nur Dokumente, Bilder und Mediendateien."
+          "note": "openFileAsync öffnet nur Dokumente, Bilder und Mediendateien. Beide Helfer brauchen die Desktop-App; auf Android und iOS liefern sie success: false. Ein Wallet-Pass (.pkpass) wird stattdessen auf jeder Plattform der Wallet von haex-vault angeboten."
         },
         "types": {
           "title": "Typdefinitionen",

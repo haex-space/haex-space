@@ -244,6 +244,9 @@ const lifecycleDiagram = computed(() => `flowchart LR
       <h3 class="font-semibold mb-4">{{ t('docs.extArch.sections.communication.iframe.title') }}</h3>
       <DocsCodeBlock :path="paths.iframeCommunication" class="mb-6" />
 
+      <h3 class="font-semibold mb-4">{{ t('docs.extArch.sections.communication.backend.title') }}</h3>
+      <p class="text-muted-foreground mb-6">{{ t('docs.extArch.sections.communication.backend.description') }}</p>
+
       <h3 class="font-semibold mb-4">{{ t('docs.extArch.sections.communication.tools.title') }}</h3>
       <p class="text-muted-foreground">{{ t('docs.extArch.sections.communication.tools.description') }}</p>
     </DocsSection>

@@ -10,7 +10,7 @@
       "sections": {
         "overview": {
           "title": "Überblick",
-          "intro": "In haex-vault 3 ist die External Bridge ein eingebauter Dienst des Passwortmanagers. Die haex-pass Browser-Erweiterung nutzt sie, um auf demselben Gerät mit haex-vault zu sprechen. Die Bridge lauscht nur auf dem lokalen Gerät."
+          "intro": "In haex-vault 3 ist die External Bridge ein eingebauter Dienst des Passwortmanagers. Die haex-pass Browser-Erweiterung nutzt sie, um auf demselben Gerät mit haex-vault zu sprechen. Die Bridge ist aus, bis der Benutzer sie einschaltet, und sie lauscht nur auf dem lokalen Gerät."
         },
         "extensions": {
           "title": "Extensions",

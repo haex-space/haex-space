@@ -65,6 +65,7 @@ const otherApis = computed(() => [
   { accessor: 'client.encryptedFolders', description: t('docs.sdk.sections.moreApis.rows.encryptedFolders'), permission: 'remoteStorage, encryptedFolder' },
   { accessor: 'client.models', description: t('docs.sdk.sections.moreApis.rows.models'), permission: 'runtime' },
   { accessor: 'client.peers', description: t('docs.sdk.sections.moreApis.rows.peers'), permission: 'peers' },
+  { accessor: 'client.backend', description: t('docs.sdk.sections.moreApis.rows.backend'), permission: 'backend (manifest)' },
   { accessor: 'client.tools', description: t('docs.sdk.sections.moreApis.rows.tools'), permission: 'tools (manifest)' },
   { accessor: 'client.openers', description: t('docs.sdk.sections.moreApis.rows.openers'), permission: 'openers (manifest)' },
   { accessor: 'client.notifications', description: t('docs.sdk.sections.moreApis.rows.notifications'), permission: 'notifications' },
@@ -205,6 +206,10 @@ const otherApis = computed(() => [
     <DocsSection id="client-api" :title="t('docs.sdk.sections.clientApi.title')" :icon="Code">
       <p class="text-muted-foreground mb-6">{{ t('docs.sdk.sections.clientApi.intro') }}</p>
       <DocsCodeBlock path="/sdk/client-api" />
+
+      <DocsAlert type="info" class="mt-6">
+        {{ t('docs.sdk.sections.clientApi.limits') }}
+      </DocsAlert>
     </DocsSection>
 
     <!-- Context -->
@@ -275,6 +280,10 @@ const otherApis = computed(() => [
           </tbody>
         </table>
       </div>
+
+      <DocsAlert type="warning" class="mt-6">
+        {{ t('docs.sdk.sections.moreApis.unsupported') }}
+      </DocsAlert>
     </DocsSection>
 
     <!-- Navigation -->

@@ -48,7 +48,7 @@
             "scripts": "Skripte",
             "scriptsValue": "Nur die eigenen Dateien der Extension und Inline-Skripte, deren Hash haex-vault nach der Prüfung des Bundles berechnet hat. WebAssembly ist erlaubt, eval nicht",
             "network": "Netzwerk",
-            "networkValue": "Keines aus dem Frame selbst. Anfragen laufen über den Host und die Web-Berechtigung",
+            "networkValue": "Kein Netzwerk aus dem Frame selbst, abgesehen von den eigenen Medienströmen der Extension, die haex-vault auf diesem Gerät ausliefert. Anfragen laufen über den Host und die Web-Berechtigung",
             "rights": "Frame-Rechte",
             "rightsValue": "Skripte, Pointer Lock und Vollbild. Kein Same-Origin-Zugriff, keine Popups, keine Navigation des Host-Fensters, keine Formulare",
             "identity": "Identität",
@@ -107,6 +107,10 @@
           "tools": {
             "title": "Tools für den Assistenten",
             "description": "In die andere Richtung kann der integrierte Assistent von haex-vault Tools aufrufen, die eine Extension in ihrem signierten Manifest deklariert. Dafür wird MCP genutzt, mit haex-vault als Client. Jedes Tool deklariert seine Wirkung (read, change oder destructive), die bestimmt, wie ein Aufruf freigegeben wird."
+          },
+          "backend": {
+            "title": "Optionales WebAssembly-Backend",
+            "description": "Eine Extension kann zusätzlich ein Backend mitbringen: eine WebAssembly-Komponente in ihrem signierten Bundle, benannt im backend-Block des Manifests. Der Frame ruft es über das SDK auf (client.backend.call), und haex-vault führt es aus. Es hat keine Rechte über das Manifest hinaus: Host-Anfragen des Backends durchlaufen dieselbe Allowlist und dieselben Berechtigungsprüfungen wie Anfragen des Frames. Jeder Aufruf startet eine neue Instanz und ist begrenzt, standardmäßig auf 10 Sekunden, 64 MiB Speicher und je 4 MiB für Eingabe und Ergebnis. Zustand gehört deshalb in die Datenbank oder den Speicher. Nativer Code wird nicht unterstützt."
           }
         },
         "devMode": {

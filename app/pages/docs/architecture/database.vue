@@ -40,14 +40,17 @@ const crdtTables = computed(() => [
   { name: 'haex_crdt_dirty_tables_no_sync', description: t('docs.dbSchema.crdtTables.dirtyTables'), synced: false },
   { name: 'haex_crdt_migrations_no_sync', description: t('docs.dbSchema.crdtTables.crdtMigrations'), synced: false },
   { name: 'haex_app_migrations_no_sync', description: t('docs.dbSchema.crdtTables.appMigrations'), synced: false },
+  { name: 'haex_crdt_origin_progress_no_sync', description: t('docs.dbSchema.crdtTables.originProgress'), synced: false },
+  { name: 'haex_crdt_held_groups_no_sync, haex_crdt_held_rows_no_sync', description: t('docs.dbSchema.crdtTables.held'), synced: false },
+  { name: 'haex_crdt_resend_no_sync', description: t('docs.dbSchema.crdtTables.resend'), synced: false },
   { name: 'haex_deleted_rows', description: t('docs.dbSchema.crdtTables.deletedRows'), synced: true },
+  { name: 'haex_conflicts', description: t('docs.dbSchema.crdtTables.conflicts'), synced: true },
 ])
 
 const deviceTables = computed(() => [
   { name: 'vault_identity_secret_no_sync', description: t('docs.dbSchema.deviceTables.identitySecret') },
   { name: 'device_keys_no_sync', description: t('docs.dbSchema.deviceTables.deviceKeys') },
   { name: 'vault_content_keys_no_sync', description: t('docs.dbSchema.deviceTables.contentKeys') },
-  { name: 'sync_progress_no_sync', description: t('docs.dbSchema.deviceTables.progress') },
   { name: 'device_presence_no_sync', description: t('docs.dbSchema.deviceTables.presence') },
 ])
 
@@ -57,6 +60,7 @@ const sqlRules = computed(() => [
   t('docs.dbSchema.sections.extensionTables.rules.core'),
   t('docs.dbSchema.sections.extensionTables.rules.statements'),
   t('docs.dbSchema.sections.extensionTables.rules.keys'),
+  t('docs.dbSchema.sections.extensionTables.rules.schema'),
   t('docs.dbSchema.sections.extensionTables.rules.functions'),
 ])
 

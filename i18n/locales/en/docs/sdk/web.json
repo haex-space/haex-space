@@ -2,19 +2,20 @@
   "docs": {
     "sdkWeb": {
       "title": "Web API",
-      "subtitle": "Make HTTP requests to external APIs.",
+      "subtitle": "Make HTTP requests to external APIs and open WebSocket connections.",
       "toc": {
         "overview": "Overview",
         "fetch": "Fetch",
         "convenienceMethods": "Convenience Methods",
         "openUrl": "Open URL",
         "permissions": "Permissions",
-        "types": "Types"
+        "types": "Types",
+        "webSocket": "WebSockets"
       },
       "sections": {
         "overview": {
           "title": "Overview",
-          "intro": "The Web API allows your extension to make HTTP requests to external APIs and open URLs in the user's browser.",
+          "intro": "The Web API allows your extension to make HTTP requests to external APIs, hold WebSocket connections and open URLs in the user's browser.",
           "warning": "Requests need a web permission for the target. Targets that are not declared in the manifest make haex-vault ask the user; if the user denies, the call is rejected."
         },
         "fetch": {
@@ -22,7 +23,7 @@
           "intro": "The fetchAsync method provides full control over HTTP requests. The response body is an ArrayBuffer:",
           "basic": "Basic Request",
           "headers": "Request with Headers",
-          "limits": "Only http and https URLs work. haex-vault follows at most 10 redirects and checks each target against your permissions. It drops the Authorization and Cookie headers when a redirect leaves the origin, and it sets headers such as Host and Content-Length itself."
+          "limits": "Only http and https URLs work. haex-vault follows at most 10 redirects and checks each target against your permissions. It drops the Authorization and Cookie headers when a redirect leaves the origin, and it sets headers such as Host and Content-Length itself. A request may take 5 seconds by default. The timeout option only shortens this; the user can raise the limit in the settings of your extension."
         },
         "convenienceMethods": {
           "title": "Convenience Methods",
@@ -30,17 +31,22 @@
         },
         "openUrl": {
           "title": "Open URL in Browser",
-          "intro": "Open a URL in the user's default browser:"
+          "intro": "Open a URL in the user's default browser. Like a request, this needs a web permission for the address (GET):"
         },
         "permissions": {
-          "title": "HTTP Permissions",
-          "intro": "A web permission has a target and an action, which is an HTTP method or * for every method; the manifest category is http or web. A target is *, a domain such as example.org (including subdomains), *.example.org (subdomains only), or a URL pattern such as https://api.example.com/* with a single * at the end of the path. Without an action, every method is allowed:",
+          "title": "Web Permissions",
+          "intro": "A web permission has a target and an action; the manifest category is http or web. The action is an HTTP method, * for every method, or connect for WebSockets, which * does not include. Without an action, every HTTP method is allowed. A target is *, a domain such as example.org (including subdomains), *.example.org (subdomains only), or a URL pattern such as https://api.example.com/* with a single * at the end of the path. * and domains never reach this computer or devices in the local network; these need a permission of their own:",
           "note": "For detailed permission information, see the",
           "learnMore": "Permissions Guide"
         },
         "types": {
           "title": "Type Definitions",
           "intro": "TypeScript interfaces for web requests:"
+        },
+        "webSocket": {
+          "title": "WebSockets",
+          "intro": "haex-vault holds the connection for your extension. Opening it needs a web permission with the action connect. Its target is written with https for wss and http for ws:",
+          "limits": "Only ws and wss URLs work. An extension can hold up to 8 connections, and a message can be up to 256 KiB. The connection ends when your extension is closed. The backend of an extension cannot open WebSockets."
         }
       }
     }

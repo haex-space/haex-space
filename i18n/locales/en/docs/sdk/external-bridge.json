@@ -10,7 +10,7 @@
       "sections": {
         "overview": {
           "title": "Overview",
-          "intro": "In haex-vault 3 the External Bridge is a built-in service of the password manager. The haex-pass browser extension uses it to talk to haex-vault on the same device. The bridge listens on the local device only."
+          "intro": "In haex-vault 3 the External Bridge is a built-in service of the password manager. The haex-pass browser extension uses it to talk to haex-vault on the same device. The bridge is off until the user switches it on, and it listens on the local device only."
         },
         "extensions": {
           "title": "Extensions",

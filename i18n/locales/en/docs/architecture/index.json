@@ -109,7 +109,7 @@
           "intro": "haex-vault does not need a haex.space account, and there is no sync server. Depending on what you use, it can contact these services:",
           "relays": {
             "title": "Nostr and iroh relays",
-            "description": "Nostr relays carry the short presence messages that devices use to find each other and, if you use the chat, messages to contacts. iroh relays carry the encrypted connection between devices that cannot reach each other directly yet, and keep carrying it when no direct path opens. Both lists can be edited in the settings. Chat attachments go to a Blossom server you choose."
+            "description": "Nostr relays carry the short presence messages that devices use to find each other and, if you use the chat, messages to contacts. iroh relays carry the encrypted connection between devices that cannot reach each other directly yet, and keep carrying it when no direct path opens. Both lists can be edited in the settings. Chat attachments of up to 200 MiB go, encrypted, to a Blossom server: one is preset, and you can change it or choose none. Larger files can be handed over as a file share, directly from your device."
           },
           "marketplace": {
             "title": "Extension marketplaces",
@@ -121,7 +121,7 @@
           },
           "models": {
             "title": "Models and AI providers",
-            "description": "Local models are downloaded from huggingface.co. AI providers that you configure are contacted when you use them."
+            "description": "Local models are downloaded from huggingface.co. AI providers that you configure are contacted when you use them. Command-line agents that you install from haex-vault are downloaded from their vendors."
           },
           "noAccount": {
             "title": "No account, no telemetry",

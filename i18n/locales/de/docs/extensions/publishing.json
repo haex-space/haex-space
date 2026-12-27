@@ -60,7 +60,7 @@
         },
         "packaging": {
           "title": "Paketinhalt",
-          "intro": "haex sign erstellt eine .xt-Datei, ein ZIP-Archiv mit höchstens 64 MiB. haex verify prüft sie so, wie es haex-vault tut:",
+          "intro": "haex sign erstellt eine .xt-Datei, ein ZIP-Archiv mit höchstens 64 MiB, höchstens 2.000 Dateien und je Datei höchstens 25 MiB. haex verify prüft sie so, wie es haex-vault tut:",
           "contents": "Paketinhalt",
           "note": "private.key, public.key und haextension.config.json gelangen nie in ein Bundle, und haex-vault lehnt ein Bundle ab, das sie enthält. Wenn du nach dem Signieren eine Datei änderst, hinzufügst, umbenennst oder entfernst, wird die Signatur ungültig."
         },

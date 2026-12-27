@@ -27,7 +27,7 @@
         },
         "web": {
           "title": "Web API",
-          "description": "Make HTTP requests to external APIs"
+          "description": "Make HTTP requests to external APIs and open WebSocket connections"
         }
       },
       "sections": {
@@ -52,7 +52,8 @@
         },
         "clientApi": {
           "title": "Client API Overview",
-          "intro": "The client provides access to all SDK features:"
+          "intro": "The client provides access to all SDK features:",
+          "limits": "haex-vault limits every extension. By default a request may run for 5 seconds, an answer may hold 16 MiB, a query may return 10,000 rows, and 20 database calls may run at the same time. The user can change these limits per extension in the settings."
         },
         "context": {
           "title": "Application Context",
@@ -82,7 +83,7 @@
             "contacts": "Read the address book (read-only)",
             "mail": "Read and send mail over IMAP and SMTP, watch mailboxes for new mail",
             "shell": "Terminal sessions (desktop only)",
-            "remoteStorage": "Upload, download and list objects in the user's remote storages",
+            "remoteStorage": "Upload, download, list and delete objects in the user's remote storages, and propose new storages",
             "encryptedFolders": "Read and write encrypted folders; haex-vault encrypts and decrypts",
             "models": "Run jobs on language and vision models that the user allowed for your extension",
             "peers": "Channels to your extension in other vaults, for example for multiplayer games",
@@ -91,8 +92,10 @@
             "notifications": "Show and dismiss notifications",
             "header": "Controls in the header of your extension's window",
             "tab": "Ask for the user's attention on your extension's tab",
-            "dialog": "Confirm dialogs drawn by haex-vault; window.confirm does not work in the sandbox"
-          }
+            "dialog": "Confirm dialogs drawn by haex-vault; window.confirm does not work in the sandbox",
+            "backend": "Run an operation of your backend, a WebAssembly component in the bundle; it keeps nothing in memory between two calls"
+          },
+          "unsupported": "The SDK also contains client.localsend, client.getDependencies and client.respondToSearch. haex-vault 3 does not offer these functions; calls to them fail."
         }
       }
     }

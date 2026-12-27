@@ -106,7 +106,7 @@
           },
           "pkWarning": {
             "title": "Primary Keys Are NOT Tracked",
-            "description": "CRDT only tracks non-primary-key columns. If your table has a composite primary key (e.g., PRIMARY KEY (item_id, group_id)) and you change one of the key columns, that change will NOT sync. Use a single-column primary key and keep changeable fields as regular columns. Extension SQL cannot change the primary key of an existing row at all."
+            "description": "CRDT only tracks non-primary-key columns: the primary key names the row, so a changed key is not merged as a change of the same row. Use a single-column primary key and keep changeable fields as regular columns. Synced extension tables must have exactly one primary-key column that is not a foreign key, and extension SQL cannot change the primary key of an existing row at all."
           },
           "hlcJson": {
             "title": "Column HLC Storage"
@@ -121,7 +121,7 @@
           },
           "apply": {
             "title": "Whole transactions",
-            "description": "Changes arrive in pages and are applied as whole transactions: columns that were written together arrive together. A device checks a transaction, including the device signature of every column, applies it in one database transaction and only then advances its progress. If the connection drops halfway, it continues from the last committed progress."
+            "description": "Changes arrive in pages and are applied as whole transactions: columns that were written together arrive together. A device checks a transaction, including the device signature of every column, applies it in one database transaction and only then advances its progress. If the connection drops halfway, it continues from the last committed progress. A transaction that cannot be applied yet, for example because an extension’s table does not exist on this device, is kept and applied later."
           }
         },
         "softDelete": {
@@ -146,7 +146,7 @@
           },
           "iroh": {
             "title": "iroh relays",
-            "description": "A connection can start through an iroh relay when no direct address answers yet, and it moves to a direct path as soon as one opens. If none opens, the relay keeps forwarding the encrypted connection. This list can be changed in the settings as well."
+            "description": "A connection can start through an iroh relay when no direct address answers yet, and it moves to a direct path as soon as one opens. If none opens, the relay keeps forwarding the encrypted connection. This list can be changed in the settings as well. Both relay lists (Nostr and iroh) are vault settings, so they apply on all your devices. A relay that you remove or switch off stays in use for 30 days, so that your other devices can still reach each other while they take over the change."
           },
           "connect": {
             "title": "How two devices connect",

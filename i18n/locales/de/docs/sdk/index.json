@@ -27,7 +27,7 @@
         },
         "web": {
           "title": "Web API",
-          "description": "HTTP-Anfragen an externe APIs stellen"
+          "description": "HTTP-Anfragen an externe APIs stellen und WebSocket-Verbindungen öffnen"
         }
       },
       "sections": {
@@ -52,7 +52,8 @@
         },
         "clientApi": {
           "title": "Client API Übersicht",
-          "intro": "Der Client bietet Zugriff auf alle SDK-Funktionen:"
+          "intro": "Der Client bietet Zugriff auf alle SDK-Funktionen:",
+          "limits": "haex-vault begrenzt jede Extension. Standardmäßig darf eine Anfrage 5 Sekunden laufen, eine Antwort 16 MiB groß sein, eine Abfrage 10.000 Zeilen liefern, und 20 Datenbankaufrufe dürfen gleichzeitig laufen. Der Benutzer kann diese Grenzen je Extension in den Einstellungen ändern."
         },
         "context": {
           "title": "Anwendungskontext",
@@ -82,7 +83,7 @@
             "contacts": "Das Adressbuch lesen (nur lesend)",
             "mail": "Mails über IMAP und SMTP lesen und senden, Postfächer auf neue Mails überwachen",
             "shell": "Terminal-Sitzungen (nur Desktop)",
-            "remoteStorage": "Objekte in den entfernten Speichern des Benutzers hochladen, herunterladen und auflisten",
+            "remoteStorage": "Objekte in den entfernten Speichern des Benutzers hochladen, herunterladen, auflisten und löschen sowie neue Speicher vorschlagen",
             "encryptedFolders": "Verschlüsselte Ordner lesen und schreiben; haex-vault ver- und entschlüsselt",
             "models": "Aufträge auf Sprach- und Bildmodellen ausführen, die der Benutzer für deine Extension freigegeben hat",
             "peers": "Kanäle zu deiner Extension in anderen Vaults, zum Beispiel für Multiplayer-Spiele",
@@ -91,8 +92,10 @@
             "notifications": "Benachrichtigungen anzeigen und schließen",
             "header": "Steuerelemente im Header des Fensters deiner Extension",
             "tab": "Die Aufmerksamkeit des Benutzers auf den Tab deiner Extension lenken",
-            "dialog": "Bestätigungsdialoge, die haex-vault zeichnet; window.confirm funktioniert in der Sandbox nicht"
-          }
+            "dialog": "Bestätigungsdialoge, die haex-vault zeichnet; window.confirm funktioniert in der Sandbox nicht",
+            "backend": "Eine Operation deines Backends ausführen, einer WebAssembly-Komponente im Bundle; zwischen zwei Aufrufen behält es nichts im Speicher"
+          },
+          "unsupported": "Das SDK enthält außerdem client.localsend, client.getDependencies und client.respondToSearch. haex-vault 3 bietet diese Funktionen nicht an; Aufrufe schlagen fehl."
         }
       }
     }

@@ -24,7 +24,7 @@
       "kinds": {
         "database": "all tables of an extension (publicKey__name__*) or one table (publicKey__name__table)",
         "filesystem": "* or an absolute path; a folder covers everything below it",
-        "httpActions": "an HTTP method such as GET, or * (default)",
+        "httpActions": "an HTTP method such as GET or * (default); connect for WebSockets",
         "http": "*, a URL pattern or a domain",
         "passwords": "a tag or *",
         "remoteStorage": "a storage id or *; for add the host of the endpoint",
@@ -36,11 +36,11 @@
         "overview": {
           "title": "Overview",
           "intro": "Declare the permissions your extension needs in the permissions object of its manifest. The user reviews them when installing and everything else is requested on first use.",
-          "installNote": "The install dialog lists every declared permission, ticked by default; an unticked one stays on ask. Except for shell, which applies to the device it was granted on, a remembered permission applies to all of the user's devices. On an update, only newly declared permissions are shown."
+          "installNote": "The install dialog lists every declared permission, ticked by default; an unticked one stays on ask. A remembered permission applies to all of the user's devices, except for shell and for addresses on this computer or in the own network: those apply to the device they were granted on. On an update, only newly declared permissions are shown."
         },
         "types": {
           "title": "Permission Types",
-          "intro": "An entry names a target and an operation (action works as well). These categories can be declared:",
+          "intro": "An entry names a target and an operation (action works as well). Without an operation it means read (database, filesystem, passwords, remoteStorage, contacts), every method (http) or the only operation of the category; mail must name one. These categories can be declared:",
           "category": "Category",
           "actions": "Operations",
           "target": "Target",
@@ -59,11 +59,12 @@
         },
         "http": {
           "title": "HTTP Permissions",
-          "intro": "An http permission names a target and, optionally, an HTTP method. Requests go through the Web API; every redirect target is checked again.",
+          "intro": "An http permission names a target and, optionally, an HTTP method. Requests go through the Web API; every redirect target is checked again. WebSockets (client.web.socket) need the operation connect, which * does not include.",
           "patterns": "Target forms",
           "patternPrefix": "at the end of a URL: every path that starts with the text before it",
           "patternSubdomains": "at the start of a domain: only the subdomains",
-          "patternPort": "A URL without a port covers only the default port of its scheme."
+          "patternPort": "A URL without a port covers only the default port of its scheme.",
+          "patternLocal": "* and domain targets cover public addresses only. For this computer or the own network, name the address; a host name in the own network needs lan+ before the scheme. There, :* stands for every port."
         },
         "checking": {
           "title": "Checking Permissions",
@@ -79,7 +80,7 @@
         },
         "bestPractices": {
           "title": "Best Practices",
-          "warning": "A target of * and the http operation * are highlighted as warnings in the install dialog and in the permission prompt."
+          "warning": "A target of *, the http operation * and addresses on this computer or in the own network are highlighted as warnings in the install dialog and in the permission prompt."
         }
       },
       "bestPractices": {

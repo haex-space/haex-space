@@ -5,6 +5,7 @@ const { client } = useHaexVaultSdk()
 
 // Dialogs: the user chooses the file or folder
 await client.filesystem.saveFileAsync(data, options)
+await client.filesystem.saveFilesAsync(files, options)
 const files = await client.filesystem.selectFile(options)
 const folder = await client.filesystem.selectFolder(options)
 

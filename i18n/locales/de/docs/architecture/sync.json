@@ -106,7 +106,7 @@
           },
           "pkWarning": {
             "title": "Primärschlüssel werden NICHT verfolgt",
-            "description": "CRDT verfolgt nur Spalten, die nicht zum Primärschlüssel gehören. Hat deine Tabelle einen zusammengesetzten Primärschlüssel (z. B. PRIMARY KEY (item_id, group_id)) und du änderst eine der Schlüsselspalten, wird diese Änderung NICHT synchronisiert. Nutze einen Primärschlüssel aus einer Spalte und halte veränderliche Felder in normalen Spalten. Extension-SQL kann den Primärschlüssel einer bestehenden Zeile gar nicht ändern."
+            "description": "CRDT verfolgt nur Spalten, die nicht zum Primärschlüssel gehören: Der Primärschlüssel benennt die Zeile, ein geänderter Schlüssel wird also nicht als Änderung derselben Zeile zusammengeführt. Nutze einen Primärschlüssel aus einer Spalte und halte veränderliche Felder in normalen Spalten. Synchronisierte Extension-Tabellen müssen genau eine Primärschlüsselspalte haben, die kein Fremdschlüssel ist, und Extension-SQL kann den Primärschlüssel einer bestehenden Zeile gar nicht ändern."
           },
           "hlcJson": {
             "title": "Speicherung der Spalten-HLCs"
@@ -121,7 +121,7 @@
           },
           "apply": {
             "title": "Ganze Transaktionen",
-            "description": "Änderungen kommen seitenweise an und werden als ganze Transaktionen angewendet: Spalten, die zusammen geschrieben wurden, kommen zusammen an. Ein Gerät prüft eine Transaktion samt der Gerätesignatur jeder Spalte, wendet sie in einer Datenbank-Transaktion an und setzt erst dann seinen Fortschritt weiter. Bricht die Verbindung mittendrin ab, macht es beim zuletzt bestätigten Fortschritt weiter."
+            "description": "Änderungen kommen seitenweise an und werden als ganze Transaktionen angewendet: Spalten, die zusammen geschrieben wurden, kommen zusammen an. Ein Gerät prüft eine Transaktion samt der Gerätesignatur jeder Spalte, wendet sie in einer Datenbank-Transaktion an und setzt erst dann seinen Fortschritt weiter. Bricht die Verbindung mittendrin ab, macht es beim zuletzt bestätigten Fortschritt weiter. Eine Transaktion, die sich noch nicht anwenden lässt, etwa weil die Tabelle einer Extension auf diesem Gerät noch nicht existiert, wird aufbewahrt und später angewendet."
           }
         },
         "softDelete": {
@@ -146,7 +146,7 @@
           },
           "iroh": {
             "title": "iroh-Relays",
-            "description": "Eine Verbindung kann über ein iroh-Relay beginnen, wenn noch keine direkte Adresse antwortet, und wechselt auf einen direkten Weg, sobald einer offen ist. Öffnet sich keiner, leitet das Relay die verschlüsselte Verbindung weiter. Auch diese Liste kannst du in den Einstellungen ändern."
+            "description": "Eine Verbindung kann über ein iroh-Relay beginnen, wenn noch keine direkte Adresse antwortet, und wechselt auf einen direkten Weg, sobald einer offen ist. Öffnet sich keiner, leitet das Relay die verschlüsselte Verbindung weiter. Auch diese Liste kannst du in den Einstellungen ändern. Beide Relay-Listen (Nostr und iroh) sind Vault-Einstellungen und gelten damit auf allen deinen Geräten. Ein Relay, das du entfernst oder abschaltest, bleibt noch 30 Tage in Benutzung, damit sich deine anderen Geräte weiter erreichen, während sie die Änderung übernehmen."
           },
           "connect": {
             "title": "Wie sich zwei Geräte verbinden",

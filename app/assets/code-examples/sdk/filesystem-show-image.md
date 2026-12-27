@@ -7,7 +7,7 @@ const bytes = await client.filesystem.readFile(imagePath)
 const dataUrl = await new Promise<string>((resolve) => {
   const reader = new FileReader()
   reader.onload = () => resolve(reader.result as string)
-  reader.readAsDataURL(new Blob([bytes], { type: 'image/png' }))
+  reader.readAsDataURL(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
 })
 
 await client.filesystem.showImageAsync({ dataUrl })

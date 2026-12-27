@@ -10,6 +10,17 @@ interface SaveFileResult {
   success: boolean
 }
 
+interface SaveFilesItem {
+  fileName: string
+  data: Uint8Array
+}
+
+interface SaveFilesResult {
+  folder: string
+  saved: Array<{ fileName: string; path: string }>
+  failed: Array<{ fileName: string; error: string }>
+}
+
 interface SelectFileOptions {
   title?: string
   defaultPath?: string
