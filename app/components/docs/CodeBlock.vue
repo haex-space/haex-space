@@ -2,32 +2,16 @@
 const props = defineProps<{
   code?: string
   language?: string
-  path?: string  // Path to markdown file (e.g., '/sdk/vue-setup')
+  path?: string  // Example of the version, below its folder `examples` (e.g., '/sdk/vue-setup')
 }>()
 
 const { t } = useI18n()
-
-// Import all markdown files at build time using relative path from this file
-const codeExamples = import.meta.glob<string>('../../assets/code-examples/**/*.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true
-})
-
-// Build a map with simplified keys for easier lookup
-const codeExampleMap = Object.fromEntries(
-  Object.entries(codeExamples).map(([key, value]) => {
-    // Extract path like '/sdk/vue-setup' from '../../assets/code-examples/sdk/vue-setup.md'
-    const match = key.match(/code-examples(.+)\.md$/)
-    return [match ? match[1] : key, restoreImportMeta(value)]
-  })
-)
+const { content } = useDocs()
 
 // Get markdown content from path
 const markdownContent = computed(() => {
   if (props.path) {
-    // path is like '/sdk/vue-setup', key in map is '/sdk/vue-setup'
-    return codeExampleMap[props.path] || ''
+    return content.value.examples[props.path] || ''
   }
   if (props.code) {
     // For inline code, wrap it in markdown code block
@@ -39,19 +23,19 @@ const markdownContent = computed(() => {
 // Extract raw code for clipboard (without markdown backticks)
 // Supports multiple code blocks - combines all of them
 const rawCode = computed(() => {
-  const content = markdownContent.value
-  if (!content) return props.code || ''
+  const markdown = markdownContent.value
+  if (!markdown) return props.code || ''
 
   // Match all code blocks and extract their content
   const codeBlockRegex = /```\w*\n([\s\S]*?)\n```/g
-  const matches = [...content.matchAll(codeBlockRegex)]
+  const matches = [...markdown.matchAll(codeBlockRegex)]
 
   if (matches.length === 0) {
-    return content.trim()
+    return markdown.trim()
   }
 
   // Combine all code blocks with newlines
-  return matches.map(match => match[1].trim()).join('\n\n')
+  return matches.map(match => match[1]!.trim()).join('\n\n')
 })
 </script>
 

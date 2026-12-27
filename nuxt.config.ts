@@ -1,5 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 
+import { docsRoutes } from "./app/docs/routes";
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
@@ -38,6 +40,13 @@ export default defineNuxtConfig({
       // postgrest-js reaches the browser as raw CommonJS ("exports is not defined") unless it is
       // pre-bundled itself; the nested form is how pnpm's layout resolves it.
       include: ["@supabase/supabase-js", "@supabase/supabase-js > @supabase/postgrest-js"],
+    },
+  },
+
+  // The documentation lives in one folder per version, not in app/pages. Restart the dev server after adding a page.
+  hooks: {
+    "pages:extend"(pages) {
+      pages.push(...docsRoutes());
     },
   },
 

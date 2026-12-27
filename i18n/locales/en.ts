@@ -12,23 +12,7 @@ import authConfirm from './en/auth/confirm.json'
 import authCheckEmail from './en/auth/check-email.json'
 import authForgotPassword from './en/auth/forgot-password.json'
 import authResetPassword from './en/auth/reset-password.json'
-import docsIndex from './en/docs/index.json'
-import docsQuickstart from './en/docs/quickstart.json'
-import docsExtensionsIndex from './en/docs/extensions/index.json'
-import docsExtensionsManifest from './en/docs/extensions/manifest.json'
-import docsExtensionsPermissions from './en/docs/extensions/permissions.json'
-import docsExtensionsDatabase from './en/docs/extensions/database.json'
-import docsExtensionsPublishing from './en/docs/extensions/publishing.json'
-import docsSdkIndex from './en/docs/sdk/index.json'
-import docsSdkDatabase from './en/docs/sdk/database.json'
-import docsSdkStorage from './en/docs/sdk/storage.json'
-import docsSdkFilesystem from './en/docs/sdk/filesystem.json'
-import docsSdkWeb from './en/docs/sdk/web.json'
-import docsSdkExternalBridge from './en/docs/sdk/external-bridge.json'
-import docsArchitectureIndex from './en/docs/architecture/index.json'
-import docsArchitectureSync from './en/docs/architecture/sync.json'
-import docsArchitectureExtensions from './en/docs/architecture/extensions.json'
-import docsArchitectureDatabase from './en/docs/architecture/database.json'
+import docsLayout from './en/docsLayout.json'
 import developerIndex from './en/developer/index.json'
 import developerSettings from './en/developer/settings.json'
 import developerExtensions from './en/developer/extensions.json'
@@ -49,23 +33,7 @@ export default defineI18nLocale(() => {
     authCheckEmail,
     authForgotPassword,
     authResetPassword,
-    docsIndex,
-    docsQuickstart,
-    docsExtensionsIndex,
-    docsExtensionsManifest,
-    docsExtensionsPermissions,
-    docsExtensionsDatabase,
-    docsExtensionsPublishing,
-    docsSdkIndex,
-    docsSdkDatabase,
-    docsSdkStorage,
-    docsSdkFilesystem,
-    docsSdkWeb,
-    docsSdkExternalBridge,
-    docsArchitectureIndex,
-    docsArchitectureSync,
-    docsArchitectureExtensions,
-    docsArchitectureDatabase,
+    docsLayout,
     developerIndex,
     developerSettings,
     developerExtensions,

@@ -1,0 +1,102 @@
+{
+  "docs": {
+    "permissions": {
+      "title": "Permissions",
+      "subtitle": "How the permission system works and how to declare permissions in your extension.",
+      "toc": {
+        "overview": "Overview",
+        "permissionTypes": "Permission Types",
+        "database": "Database",
+        "filesystem": "Filesystem",
+        "http": "HTTP",
+        "checking": "Checking Permissions",
+        "requesting": "Runtime Prompts",
+        "bestPractices": "Best Practices"
+      },
+      "status": {
+        "granted": "Granted",
+        "grantedDesc": "Permission is approved",
+        "denied": "Denied",
+        "deniedDesc": "Permission was rejected",
+        "ask": "Ask",
+        "askDesc": "Will prompt the user"
+      },
+      "kinds": {
+        "database": "all tables of an extension (publicKey__name__*) or one table (publicKey__name__table)",
+        "filesystem": "* or an absolute path; a folder covers everything below it",
+        "httpActions": "an HTTP method such as GET or * (default); connect for WebSockets",
+        "http": "*, a URL pattern or a domain",
+        "passwords": "a tag or *",
+        "remoteStorage": "a storage id or *; for add the host of the endpoint",
+        "mail": "*, host:port or host (all ports)",
+        "shell": "absolute path of a program or *; desktop only, applies per device",
+        "contacts": "* or the name of a group"
+      },
+      "sections": {
+        "overview": {
+          "title": "Overview",
+          "intro": "Declare the permissions your extension needs in the permissions object of its manifest. The user reviews them when installing and everything else is requested on first use.",
+          "installNote": "The install dialog lists every declared permission, ticked by default; an unticked one stays on ask. A remembered permission applies to all of the user's devices, except for shell and for addresses on this computer or in the own network: those apply to the device they were granted on. On an update, only newly declared permissions are shown."
+        },
+        "types": {
+          "title": "Permission Types",
+          "intro": "An entry names a target and an operation (action works as well). Without an operation it means read (database, filesystem, passwords, remoteStorage, contacts), every method (http) or the only operation of the category; mail must name one. These categories can be declared:",
+          "category": "Category",
+          "actions": "Operations",
+          "target": "Target",
+          "note": "Tools in the manifest's tools block become permissions as well. Access to encrypted folders and to models is granted by the user at runtime and can never be declared; a manifest that declares encrypted folders is refused. Categories haex-vault does not offer, such as spaces, are listed as unsupported in the install dialog and never stored."
+        },
+        "database": {
+          "title": "Database Permissions",
+          "intro": "A database permission gives access to the tables of another extension. The target is the table name in the form publicKey__name__table, or publicKey__name__* for all of that extension's tables. readWrite includes read.",
+          "ownTablesNote": "Your own tables need no permission. Another extension's tables need one, and that extension must be installed. Tables of haex-vault itself can never be reached.",
+          "accessTitle": "Accessing another extension's tables"
+        },
+        "filesystem": {
+          "title": "Filesystem Permissions",
+          "intro": "A filesystem permission names an absolute path or *. A folder covers everything below it. Glob patterns such as ** do not exist.",
+          "note": "A file or folder the user picks in a dialog can be used without a further permission. Files of the vault and app data are always blocked. On Android and iOS only dialog selections work."
+        },
+        "http": {
+          "title": "HTTP Permissions",
+          "intro": "An http permission names a target and, optionally, an HTTP method. Requests go through the Web API; every redirect target is checked again. WebSockets (client.web.socket) need the operation connect, which * does not include.",
+          "patterns": "Target forms",
+          "patternPrefix": "at the end of a URL: every path that starts with the text before it",
+          "patternSubdomains": "at the start of a domain: only the subdomains",
+          "patternPort": "A URL without a port covers only the default port of its scheme.",
+          "patternLocal": "* and domain targets cover public addresses only. For this computer or the own network, name the address; a host name in the own network needs lan+ before the scheme. There, :* stands for every port."
+        },
+        "checking": {
+          "title": "Checking Permissions",
+          "intro": "Check whether a permission is granted before you start an operation. A check only reports the state and never grants anything:"
+        },
+        "requesting": {
+          "title": "Runtime Prompts",
+          "intro": "A permission you did not declare, or one set to ask, is requested when an operation first needs it:",
+          "prompt": "haex-vault asks the user to allow or deny it, with an option to remember the choice.",
+          "retry": "The SDK waits for the answer and repeats your call, so your code needs no extra step.",
+          "denied": "If the user denies it, the call is rejected with code 1002; detect it with isPermissionDeniedError(). A denial wins over a grant.",
+          "settings": "Remembered decisions can be changed or revoked per extension in Settings → Extensions."
+        },
+        "bestPractices": {
+          "title": "Best Practices",
+          "warning": "A target of *, the http operation * and addresses on this computer or in the own network are highlighted as warnings in the install dialog and in the permission prompt."
+        }
+      },
+      "bestPractices": {
+        "minimal": {
+          "title": "Request Minimal Permissions",
+          "description": "Only declare permissions your extension actually needs. Users are more likely to install extensions with fewer permissions."
+        },
+        "specific": {
+          "title": "Be Specific",
+          "description": "Name exact tables, folders and URLs instead of wildcards. This makes your extension's behavior more predictable and trustworthy."
+        },
+        "graceful": {
+          "title": "Handle Denials Gracefully",
+          "description": "If a permission is denied, show a helpful message and offer alternatives where possible."
+        }
+      }
+    }
+  }
+}

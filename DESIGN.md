@@ -22,7 +22,7 @@ Components of this site:
 | --------- | ---------- | ---- |
 | `LoadError` | a load that failed, in place of the content, with a retry | `app/components/LoadError.vue` |
 | `MobileNav` | the header links on narrow screens | `app/components/MobileNav.vue` |
-| `DocsSection`, `DocsStep`, `DocsCodeBlock`, `DocsAlert`, `DocsFeatureGrid`, `DocsFlowDiagram` | documentation pages | `app/components/docs` |
+| `DocsSection`, `DocsStep`, `DocsCodeBlock`, `DocsAlert`, `DocsFeatureGrid`, `DocsFlowDiagram`, `DocsLink`, `DocsVersionSwitcher` | documentation pages | `app/components/docs` |
 
 The Toaster is mounted once in `app/app.vue`; features call `toast` from
 `vue-sonner`.

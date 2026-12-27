@@ -1,0 +1,124 @@
+{
+  "docs": {
+    "dbSchema": {
+      "title": "Datenbank-Schema",
+      "subtitle": "Vollständige Dokumentation des haex-vault Datenbank-Schemas, einschließlich lokaler SQLite-Tabellen und Sync-Server-Schema.",
+      "toc": {
+        "overview": "Übersicht",
+        "crdtColumns": "CRDT-Spalten",
+        "coreTables": "Kern-Tabellen",
+        "crdtInfra": "CRDT-Infrastruktur",
+        "extensionTables": "Extension-Tabellen",
+        "syncServer": "Sync-Server Schema",
+        "triggers": "Trigger"
+      },
+      "tables": {
+        "extensions": "Metadaten installierter Extensions",
+        "permissions": "Vom Benutzer erteilte Extension-Berechtigungen",
+        "migrations": "Tracking angewendeter Extension-Migrationen",
+        "identities": "Lokale DID-Identitäten zur Signierung von Server-Anfragen",
+        "spaces": "Geteilte Spaces, an denen dieser Vault teilnimmt",
+        "syncBackends": "Konfigurierte haex-sync-server Backends"
+      },
+      "crdtTables": {
+        "configs": "Pro-Gerät HLC Node-ID und persistierter Clock-Status",
+        "dirtyTables": "Tabellen mit ausstehenden lokalen Änderungen zum Sync",
+        "migrations": "Tracking angewendeter Schema-Migrationen",
+        "conflicts": "Erkannte Sync-Konflikte (nur lokal, für Debugging)",
+        "deletedRows": "Pro-Zeile Lösch-Log, um Deletes über Sync zu replizieren"
+      },
+      "syncBackends": {
+        "homeServerUrl": "Basis-URL des haex-sync-server Backends",
+        "spaceId": "Geteilte Space-ID auf dem Server",
+        "identityId": "DID-Identität für die Authentifizierung",
+        "lastPushHlc": "HLC des letzten erfolgreichen Push",
+        "lastPullServerAt": "Server-Timestamp des letzten erfolgreichen Pull"
+      },
+      "dirtyTables": {
+        "comment": "Verfolgt welche Tabellen ungesyncte Änderungen haben",
+        "example": "Beispiel: Nach Aktualisierung eines Passworts"
+      },
+      "vaultKeys": {
+        "encryptedKey": "AES-256-GCM Ciphertext, nur auf dem Client entschlüsselbar",
+        "encryptedName": "AES-256-GCM Ciphertext des Vault-Namens",
+        "keySalt": "Salt für die Vault-Key-Ableitung",
+        "nameSalt": "Salt für die Vault-Name-Ableitung"
+      },
+      "syncChanges": {
+        "rowPks": "JSON-Objekt mit Primärschlüsselwerten",
+        "newValue": "Verschlüsselter Spaltenwert (AES-256-GCM)",
+        "partition": "Indiziert pro Space:",
+        "autoCreated": "Wird vom Pull-Endpoint als Forward-Log genutzt"
+      },
+      "sections": {
+        "overview": {
+          "title": "Schema-Übersicht",
+          "intro": "haex-vault nutzt eine duale Datenbank-Architektur: eine lokale, verschlüsselte SQLite-Datenbank auf jedem Gerät und der haex-sync-server mit eigener DB zur geräteübergreifenden Replikation.",
+          "local": {
+            "title": "Lokale Datenbank",
+            "description": "SQLite mit SQLCipher-Verschlüsselung, speichert alle Benutzer- und Extension-Daten mit CRDT-Spalten."
+          },
+          "server": {
+            "title": "Sync-Server",
+            "description": "haex-sync-server: HTTP- und WebSocket-Dienst, der verschlüsselte Spalten-Änderungen speichert. Authentifizierung über DID; der Server sieht nie Klartext."
+          }
+        },
+        "crdtColumns": {
+          "title": "CRDT-Spalten",
+          "intro": "Jede synchronisierte Tabelle erhält automatisch zwei CRDT-Spalten. Deletes werden separat über die Tabelle haex_deleted_rows getrackt - es gibt keine Tombstone-Spalte in deinen Tabellen.",
+          "comment": "Automatisch zu allen synchronisierten Tabellen hinzugefügt",
+          "hlc": "Row-Level Hybrid Logical Clock (Maximum aller Spalten-HLCs)",
+          "columnHlcs": "JSON-Objekt mit HLC pro Spalte für Spalten-Level-Merging",
+          "deletesNote": "Deletes fügen KEINE Tombstone-Spalte hinzu. Ein BEFORE DELETE Trigger schreibt Löschungen in haex_deleted_rows.",
+          "example": {
+            "title": "Beispiel-Abfrage",
+            "comment": "CRDT-Spalten inspizieren"
+          }
+        },
+        "coreTables": {
+          "title": "Kern-Tabellen",
+          "intro": "Diese Tabellen sind Teil des haex-vault Kerns und existieren in jedem Vault. Alle nehmen am CRDT-Sync teil.",
+          "table": {
+            "name": "Tabellenname",
+            "description": "Beschreibung"
+          }
+        },
+        "crdtInfra": {
+          "title": "CRDT-Infrastruktur",
+          "intro": "Diese Tabellen unterstützen die Sync-Engine, werden aber selbst NICHT synchronisiert (nur lokal).",
+          "synced": "Synchronisiert",
+          "localOnly": "Nur lokal"
+        },
+        "extensionTables": {
+          "title": "Extension-Tabellen",
+          "intro": "Extensions können eigene Tabellen erstellen. Diese werden automatisch namespaced, um Konflikte zu vermeiden.",
+          "naming": "Namensschema:",
+          "example": "Beispiele (haex-pass Extension):",
+          "auto": {
+            "title": "Automatisches CRDT-Setup",
+            "description": "Wenn eine Extension via Migration eine Tabelle erstellt, werden CRDT-Spalten (haex_hlc, haex_column_hlcs) und die Dirty/Delete-Trigger automatisch hinzugefügt. Extension-Tabellen synchronisieren wie Kern-Tabellen."
+          }
+        },
+        "syncServer": {
+          "title": "Sync-Server Schema",
+          "intro": "Der Sync-Server (haex-sync-server) führt ein verschlüsseltes, append-only Change-Log pro Space und authentifiziert Clients über DID-signierte Requests.",
+          "partitioned": "Indiziert pro Space",
+          "rls": {
+            "title": "Space-basierte Autorisierung",
+            "description": "Jeder Read/Write wird gegen die Space-Mitgliedschaft der aufrufenden DID autorisiert. Der Server kann die Inhalte nicht entschlüsseln - nur autorisierte Mitglieder können das."
+          }
+        },
+        "triggers": {
+          "title": "SQLite-Trigger",
+          "intro": "CRDT-Tabellen bekommen drei Trigger automatisch: INSERT und UPDATE markieren die Tabelle als dirty für den nächsten Push; BEFORE DELETE loggt zusätzlich die Primärschlüssel der gelöschten Zeile in haex_deleted_rows, damit das Delete repliziert werden kann.",
+          "naming": "Namenskonvention:",
+          "example": "Beispiel-Trigger:",
+          "auto": {
+            "title": "Automatisch generiert",
+            "description": "Trigger werden vom Rust-Backend erstellt, wenn eine Tabelle für CRDT-Sync eingerichtet wird. Du musst sie nicht manuell erstellen."
+          }
+        }
+      }
+    }
+  }
+}

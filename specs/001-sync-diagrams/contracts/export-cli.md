@@ -1,5 +1,8 @@
 # Contract: the picture command and the check
 
+> Since spec 004 the pictures, the data and the texts belong to a documentation version: `public/diagrams/<version>/`,
+> `app/docs/<version>/diagrams.ts` and `app/docs/<version>/texts/`. Both commands run over every version.
+
 Both are one script, `scripts/diagrams.ts`, run by Node 22 without a build step. It reads files, calls the same
 `render.ts` the page uses, and writes or compares files; it holds no drawing logic of its own.
 
@@ -38,4 +41,4 @@ The fix for `stale`, `missing` and `unexpected` is `pnpm diagrams:export`.
 
 - `app/lib/diagrams/connect-flow.ts` (data)
 - `i18n/locales/en/docs/architecture/sync.json` and the German file (texts)
-- `app/assets/css/tailwind.css` (the `:root` and `.dark` token blocks)
+- `node_modules/@haex-space/ui/assets/css/theme.css` (the `:root` and `.dark` token blocks)

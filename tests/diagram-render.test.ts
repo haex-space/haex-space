@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { connectDiagram } from "../app/lib/diagrams/connect-flow.ts";
+import { connectDiagram } from "../app/docs/3.3/diagrams.ts";
 import { SUB_CHARS, connectionStates, renderPicture, renderScene, stepNumbers, wrapText } from "../app/lib/diagrams/render.ts";
 import type { SceneTexts } from "../app/lib/diagrams/render.ts";
 import { cssColors } from "../app/lib/diagrams/palette.ts";

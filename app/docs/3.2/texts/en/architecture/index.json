@@ -1,0 +1,146 @@
+{
+  "docs": {
+    "architecture": {
+      "title": "Architecture Overview",
+      "subtitle": "How haex-vault is built: a local encrypted vault on every device, synchronized directly between your devices.",
+      "nav": {
+        "sync": "Sync & CRDT",
+        "extensions": "Extension System",
+        "database": "Database Schema"
+      },
+      "toc": {
+        "overview": "Overview",
+        "techStack": "Tech Stack",
+        "repositories": "Repositories",
+        "dataFlow": "Data Flow",
+        "security": "Security",
+        "services": "Online Services"
+      },
+      "repos": {
+        "vault": "The app: Tauri 2, Nuxt frontend and Rust backend",
+        "sdk": "{'@'}haex-space/vault-sdk: SDK and CLI for extension developers, and the bundle format haex-vault reads",
+        "extensions": "Monorepo of extensions for haex-vault",
+        "crdt": "Column-level CRDT storage on SQLCipher, used by haex-vault"
+      },
+      "techStack": {
+        "frontend": {
+          "title": "Frontend"
+        },
+        "backend": {
+          "title": "Backend (Rust)"
+        },
+        "sync": {
+          "title": "Device Sync"
+        },
+        "extensions": {
+          "title": "Extensions"
+        },
+        "items": {
+          "pinia": "Pinia state management",
+          "crdt": "haex-crdt (column-level CRDT)",
+          "host": "Extension host",
+          "iroh": "iroh (QUIC) between your devices",
+          "nostr": "Nostr relays for presence",
+          "deviceList": "Signed device list",
+          "hlc": "Column-level HLC",
+          "iframe": "Sandboxed iframe in a tab",
+          "permissions": "Host-side permissions",
+          "bundles": "Signed bundles"
+        }
+      },
+      "sections": {
+        "overview": {
+          "title": "System Overview",
+          "intro": "haex-vault is a desktop and mobile app that keeps your data in a local, encrypted vault and hosts extensions (haextensions). It is built on three ideas: every device holds a complete copy of the vault, devices sync directly with each other without a central server, and extensions run sandboxed with permissions you control.",
+          "description": "The Nuxt frontend talks to the Rust backend through Tauri commands. Everything lives in one SQLite database per vault, encrypted with SQLCipher. The haex-crdt library records every change so that your devices can merge them, and your devices exchange those changes over authenticated, encrypted QUIC connections."
+        },
+        "techStack": {
+          "title": "Technology Stack",
+          "intro": "The main building blocks of haex-vault 3."
+        },
+        "repositories": {
+          "title": "Repositories",
+          "intro": "The haex ecosystem consists of several repositories."
+        },
+        "dataFlow": {
+          "title": "Data Flow",
+          "intro": "A change travels from your click to the database, and from there to your other devices.",
+          "steps": {
+            "step1": {
+              "title": "User Interaction",
+              "description": "You interact with Vue components. State lives in Pinia stores."
+            },
+            "step2": {
+              "title": "Tauri Commands",
+              "description": "The frontend calls Tauri commands. Commands that touch the vault only work while the vault is open."
+            },
+            "step3": {
+              "title": "Rust and haex-crdt",
+              "description": "The Rust backend writes to the SQLCipher database through haex-crdt. All writes of one transaction share one HLC timestamp, and database triggers record which columns changed."
+            },
+            "step4": {
+              "title": "Sync",
+              "description": "Your other devices learn that there is something new and pull the changes directly from your device. The frontend refreshes its views from a single change event, whether the change came from a local edit or from another device."
+            }
+          }
+        },
+        "security": {
+          "title": "Security Architecture",
+          "intro": "Security does not depend on a server: it is built into the vault file, the device keys and the connections between your devices.",
+          "encryption": {
+            "title": "Encrypted Storage",
+            "description": "The whole vault database is encrypted with SQLCipher. The key comes from your vault passphrase (at least 8 characters), which haex-vault only uses to open the database."
+          },
+          "devices": {
+            "title": "Trusted Devices",
+            "description": "Each device has its own keys, stored inside the encrypted database. The vault itself has a key pair too: its private key exists only on main devices and signs the device list. A device only syncs with devices on that list."
+          },
+          "transport": {
+            "title": "Authenticated Transport",
+            "description": "Devices connect over QUIC with TLS. Before any vault data flows, both sides prove that they hold the key of a device on the signed list. No account or server is involved in this check."
+          },
+          "secrets": {
+            "title": "No Second Encryption Layer",
+            "description": "Secrets such as passwords are stored as ordinary values inside the encrypted database. They are protected by the vault encryption and by permission checks: extensions only get what you have granted, and the built-in AI assistant never receives a secret."
+          }
+        },
+        "services": {
+          "title": "Online Services",
+          "intro": "haex-vault does not need a haex.space account, and there is no sync server. Depending on what you use, it can contact these services:",
+          "relays": {
+            "title": "Nostr and iroh relays",
+            "description": "Nostr relays carry the short presence messages that devices use to find each other and, if you use the chat, messages to contacts. iroh relays carry the encrypted connection between devices that cannot reach each other directly yet, and keep carrying it when no direct path opens. Both lists can be edited in the settings. Chat attachments of up to 200 MiB go, encrypted, to a Blossom server: one is preset, and you can change it or choose none. Larger files can be handed over as a file share, directly from your device."
+          },
+          "marketplace": {
+            "title": "Extension marketplaces",
+            "description": "Extensions are loaded over HTTPS from one or more marketplaces. The preset points to marketplace.haex.space; you can switch it off and add your own."
+          },
+          "storages": {
+            "title": "Your own storage",
+            "description": "S3, WebDAV and SFTP storages that you configure are used for files: the file browser, sync rules and encrypted folders. They never carry vault data."
+          },
+          "models": {
+            "title": "Models and AI providers",
+            "description": "Local models are downloaded from huggingface.co. AI providers that you configure are contacted when you use them. Command-line agents that you install from haex-vault are downloaded from their vendors."
+          },
+          "noAccount": {
+            "title": "No account, no telemetry",
+            "description": "haex-vault has no haex.space account and no telemetry or analytics code of its own. On Android, the code scanner from Google (ML Kit) sends usage data to Google. Installers are published as GitHub releases."
+          }
+        }
+      },
+      "diagram": {
+        "device": "Each of your devices",
+        "frontend": "Nuxt / Vue frontend",
+        "frontendParts": "views, Pinia stores, extension frames",
+        "backend": "Rust backend (Tauri 2)",
+        "backendParts": "extension host, haex-crdt, sync service",
+        "commands": "Tauri commands",
+        "direct": "QUIC, device to device",
+        "others": "Your other devices",
+        "presence": "presence messages",
+        "relayed": "encrypted traffic, if needed"
+      }
+    }
+  }
+}
