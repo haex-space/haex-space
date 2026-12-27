@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.14.0](https://github.com/haex-space/haex-space/compare/v1.13.5...v1.14.0) (2026-12-27)
+
+
+### Features
+
+* **docs:** give every haex-vault version its own documentation ([cc1e84f](https://github.com/haex-space/haex-space/commit/cc1e84fb80c1b01bc3e7d5dacd5669eea65ab4a8))
+* **docs:** give every haex-vault version its own documentation ([ebf8eef](https://github.com/haex-space/haex-space/commit/ebf8eef8fe1566bf736b6558e2696461420a90a6))
+
+
+### Bug Fixes
+
+* **docs:** show the framework logos of version 2 in the text colour ([671eeb6](https://github.com/haex-space/haex-space/commit/671eeb63ea4ae6f0b7e33f79d10a769892bc6a44))
+
 ## [1.13.5](https://github.com/haex-space/haex-space/compare/v1.13.4...v1.13.5) (2026-12-25)
 
 
