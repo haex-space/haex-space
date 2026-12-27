@@ -434,7 +434,7 @@ const paths = {
             target="_blank"
             class="flex items-center gap-2 p-3 rounded-lg border border-border bg-background hover:border-primary/50 transition-colors text-sm"
           >
-            <Icon name="simple-icons:nuxtdotjs" class="w-4 h-4 text-[#00DC82]" />
+            <Icon name="simple-icons:nuxtdotjs" class="w-4 h-4" />
             <span>{{ t('docs.nextSteps.examples.nuxt') }}</span>
           </a>
           <a
@@ -442,7 +442,7 @@ const paths = {
             target="_blank"
             class="flex items-center gap-2 p-3 rounded-lg border border-border bg-background hover:border-primary/50 transition-colors text-sm"
           >
-            <Icon name="simple-icons:vite" class="w-4 h-4 text-[#646CFF]" />
+            <Icon name="simple-icons:vite" class="w-4 h-4" />
             <span>{{ t('docs.nextSteps.examples.vite') }}</span>
           </a>
           <a
@@ -450,7 +450,7 @@ const paths = {
             target="_blank"
             class="flex items-center gap-2 p-3 rounded-lg border border-border bg-background hover:border-primary/50 transition-colors text-sm"
           >
-            <Icon name="simple-icons:react" class="w-4 h-4 text-[#61DAFB]" />
+            <Icon name="simple-icons:react" class="w-4 h-4" />
             <span>{{ t('docs.nextSteps.examples.react') }}</span>
           </a>
           <a
@@ -458,7 +458,7 @@ const paths = {
             target="_blank"
             class="flex items-center gap-2 p-3 rounded-lg border border-border bg-background hover:border-primary/50 transition-colors text-sm"
           >
-            <Icon name="simple-icons:svelte" class="w-4 h-4 text-[#FF3E00]" />
+            <Icon name="simple-icons:svelte" class="w-4 h-4" />
             <span>{{ t('docs.nextSteps.examples.svelte') }}</span>
           </a>
           <a
