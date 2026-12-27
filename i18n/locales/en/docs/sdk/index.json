@@ -95,7 +95,7 @@
             "dialog": "Confirm dialogs drawn by haex-vault; window.confirm does not work in the sandbox",
             "backend": "Run an operation of your backend, a WebAssembly component in the bundle; it keeps nothing in memory between two calls"
           },
-          "unsupported": "The SDK also contains client.localsend, client.spaces, client.getDependencies and client.respondToSearch. haex-vault 3 does not offer these functions; calls to them fail."
+          "unsupported": "The SDK also contains client.localsend, client.getDependencies and client.respondToSearch. haex-vault 3 does not offer these functions; calls to them fail."
         }
       }
     }
