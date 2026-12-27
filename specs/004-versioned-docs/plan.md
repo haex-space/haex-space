@@ -75,7 +75,7 @@ Checked again after the design: no change.
 **Reused as it is**
 
 - `ShadcnDropdownMenu*` and `ShadcnBadge` (`@haex-space/ui`) inside the switcher.
-- `DocsAlert`, type `warning`, for the notice on unreleased and outdated versions.
+- `DocsAlert`, type `info`, for the notice on unreleased and outdated versions. The layer keeps `warning` for the loss of a connection or of state, never for a hint.
 
 **Extended**
 
@@ -83,7 +83,7 @@ Checked again after the design: no change.
 
 **New**
 
-- `DocsVersionSwitcher` (`app/components/docs/VersionSwitcher.vue`): lists all versions with their state. The dropdown of the layer is a set of parts without this logic.
+- `DocsVersionSwitcher` (`app/components/docs/VersionSwitcher.vue`): lists all versions with their state. The dropdown of the layer is a set of parts without this logic. It belongs to this site and not to the layer, because only this site has documentation versions.
 - `DocsLink` (`app/components/docs/Link.vue`): `NuxtLinkLocale` that stays in the version of the page. `NuxtLinkLocale` belongs to the i18n module and cannot be extended.
 - `DESIGN.md`, section 4: both are added to the row of the documentation components.
 
@@ -137,7 +137,7 @@ stay shared.
 ## Order of work
 
 1. Merge `docs/align-with-code` (pull request 85) into this branch.
-2. Move the documentation into `app/docs/3.3`; registry, routes, texts, links and examples work with this one version.
+2. Move the documentation into `app/docs/3.3`; registry, routes, texts, links and examples work with this one version. First check in a browser what the prototype left open (research.md).
 3. Copy it to `app/docs/3.2`, take out what only holds for 3.3, checked against the tag `v3.2.3` of haex-vault; 3.2 becomes the current version.
 4. Switcher, notice, search engine hints, automatic check.
 5. Restore version 2 from the last commit before `7e38754`, with the component names of today.

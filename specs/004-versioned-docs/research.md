@@ -1,7 +1,9 @@
 # Research: Versioned documentation
 
-Items 1 to 4 were tried in a throwaway prototype with two versions, both languages, a
-production build, server rendering and a run in Chromium.
+Items 1 to 3 were tried in a throwaway prototype with two small versions, both languages, a
+production build, server rendering and a run in Chromium. Not covered by it: links between
+versions (item 4), switching versions in an open page, lazily loaded examples, and a proof
+that the page becomes interactive in the browser. These are checked first in the implementation.
 
 ## 1. Where a version lives
 
@@ -31,7 +33,8 @@ under a key of the version. `useDocs().t('docs.…')` adds that key, so the text
 and files stay as they are.
 
 **Rationale**: in the build each version and language became its own file, and a page did not
-contain the texts of the others. Two versions can be loaded at once without mixing.
+contain the texts of the others. Because each version has its own key, two loaded versions
+cannot mix.
 Escaped `@` in the texts still worked.
 
 **Alternatives considered**: all versions in the locale files of the site (about 110 KB per
@@ -84,5 +87,7 @@ for the current pages. The wording stays.
 **Decision**: start from the corrected text for 3.3 and take out what 3.2.3 does not have.
 
 **Rationale**: most corrections of pull request 85 are errors that 3.2 has too (FR-012).
-Every sentence changed there is compared with the tag `v3.2.3`. Known for 3.3 only so far:
-merging by unique indexes, exactly one primary-key column, `selftest`, the newer CRDT tables.
+Every sentence changed there is compared with the tag `v3.2.3`. Confirmed so far: the rule
+that a synced extension table has exactly one primary-key column is enforced in `v3.3.0` and
+not in `v3.2.3`. The self-test and the CRDT tables exist in both. Whether rows with equal
+values in a unique index already merge in 3.2.3 is still open.
