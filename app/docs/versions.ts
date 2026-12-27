@@ -14,6 +14,7 @@ export type DocsVersionState = "unreleased" | "current" | "outdated";
 export const docsVersions: DocsVersion[] = [
   { id: "3.3", sdk: "6.6" },
   { id: "3.2", sdk: "6.6" },
+  { id: "2", sdk: "3.7" },
 ];
 
 /** The version shown under /docs. Change it when the release is available to users. */

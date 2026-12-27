@@ -1,0 +1,104 @@
+{
+  "docs": {
+    "architecture": {
+      "title": "Architecture Overview",
+      "subtitle": "Comprehensive technical documentation of the haex-vault architecture, components, and how they work together.",
+      "nav": {
+        "sync": "Sync & CRDT",
+        "extensions": "Extension System",
+        "database": "Database Schema"
+      },
+      "toc": {
+        "overview": "Overview",
+        "techStack": "Tech Stack",
+        "repositories": "Repositories",
+        "projectStructure": "Project Structure",
+        "dataFlow": "Data Flow",
+        "security": "Security"
+      },
+      "repos": {
+        "vault": "Main application - Desktop / Mobile client (Tauri 2 + Vue 3)",
+        "syncServer": "haex-sync-server: encrypted column-level change log over HTTP + WebSocket",
+        "marketplace": "Extension marketplace and distribution",
+        "sdk": "{'@'}haex-space/vault-sdk - SDK + CLI for extension developers",
+        "website": "haex.space website and documentation"
+      },
+      "techStack": {
+        "frontend": {
+          "title": "Frontend"
+        },
+        "backend": {
+          "title": "Backend (Rust)"
+        },
+        "sync": {
+          "title": "Sync Server"
+        },
+        "extensions": {
+          "title": "Extensions"
+        }
+      },
+      "sections": {
+        "overview": {
+          "title": "System Overview",
+          "intro": "haex-vault is a Tauri-based desktop and mobile application that serves as a secure host for extensions (haextensions). The architecture is designed around three core principles: offline-first operation, end-to-end encryption, and extensibility.",
+          "description": "A Vue 3 frontend talks to a Rust backend through Tauri's IPC layer. All user data is stored in an encrypted SQLite database (SQLCipher), with CRDT-based replication to haex-sync-server."
+        },
+        "techStack": {
+          "title": "Technology Stack",
+          "intro": "haex-vault uses a modern tech stack optimized for security, performance, and developer experience."
+        },
+        "repositories": {
+          "title": "Repository Structure",
+          "intro": "The haex ecosystem consists of multiple repositories, each with a specific responsibility."
+        },
+        "projectStructure": {
+          "title": "Project Structure",
+          "intro": "The main haex-vault repository follows a standard Tauri project structure with additional organization for the CRDT sync system and extension runtime."
+        },
+        "dataFlow": {
+          "title": "Data Flow",
+          "intro": "Data flows through the system in a predictable pattern, from user interaction through the sync layer.",
+          "diagram": "User Action → Vue Component → Pinia Store → Tauri IPC → Rust Backend → SQLite",
+          "steps": {
+            "step1": {
+              "title": "User Interaction",
+              "description": "User interacts with Vue components. Changes are dispatched to Pinia stores."
+            },
+            "step2": {
+              "title": "IPC Communication",
+              "description": "Stores call Tauri commands through composable handlers. Data is serialized for IPC."
+            },
+            "step3": {
+              "title": "Rust Processing",
+              "description": "Rust backend validates, encrypts, and stores data in SQLite. CRDT triggers fire."
+            },
+            "step4": {
+              "title": "Sync Orchestration",
+              "description": "Sync orchestrator detects dirty tables and pushes to haex-sync-server. Other devices receive a WebSocket nudge that triggers a debounced pull."
+            }
+          }
+        },
+        "security": {
+          "title": "Security Architecture",
+          "intro": "Security is built into every layer of the haex-vault architecture.",
+          "encryption": {
+            "title": "Encrypted Storage",
+            "description": "All user data is stored in an SQLCipher-encrypted SQLite database. The encryption key is derived from the user's vault password."
+          },
+          "twoPassword": {
+            "title": "DID-Based Authentication",
+            "description": "haex-vault uses a local cryptographic identity (DID) for server authentication and a separate vault password for local encryption:",
+            "vault": "Vault Password",
+            "vaultDesc": "Used to derive the SQLCipher key and the vault encryption key. Never leaves the device.",
+            "server": "DID Identity",
+            "serverDesc": "Each device holds a local key pair. Requests to haex-sync-server are signed with the private key."
+          },
+          "e2e": {
+            "title": "End-to-End Encryption",
+            "description": "Every column value is encrypted with the vault key (AES-256-GCM) before it leaves the device. The sync server never sees plaintext."
+          }
+        }
+      }
+    }
+  }
+}

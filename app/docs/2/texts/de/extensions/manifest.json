@@ -1,0 +1,77 @@
+{
+  "docs": {
+    "manifest": {
+      "title": "Manifest-Referenz",
+      "subtitle": "Vollständige Referenz für die Extension manifest.json Dateistruktur und alle verfügbaren Felder.",
+      "required": "erforderlich",
+      "toc": {
+        "overview": "Übersicht",
+        "requiredFields": "Erforderliche Felder",
+        "optionalFields": "Optionale Felder",
+        "displayModes": "Anzeigemodi",
+        "permissions": "Berechtigungen",
+        "completeExample": "Vollständiges Beispiel"
+      },
+      "table": {
+        "field": "Feld",
+        "type": "Typ",
+        "default": "Standard",
+        "description": "Beschreibung"
+      },
+      "fields": {
+        "name": "Eindeutiger Bezeichner für deine Extension (Kleinbuchstaben, alphanumerisch, Bindestriche)",
+        "version": "Semantische Versionszeichenkette (z.B. 1.0.0)",
+        "publicKey": "Ed25519 Public Key (Base64, generiert durch haex init)",
+        "author": "Autorenname, der im Marketplace angezeigt wird",
+        "description": "Menschenlesbare Beschreibung deiner Extension",
+        "homepage": "URL zur Homepage oder Repository deiner Extension",
+        "entry": "HTML-Einstiegspunkt relativ zum Build-Output",
+        "icon": "Pfad zum Extension-Icon (relativ zum Extension-Root)",
+        "displayMode": "Wie die Extension in haex-vault angezeigt wird",
+        "singleInstance": "Wenn true, kann nur eine Instanz gleichzeitig laufen",
+        "migrationsDir": "Pfad (relativ zum Extension-Root) zu einem Drizzle-Style Migrations-Verzeichnis mit _journal.json und *.sql-Dateien",
+        "i18n": "Locale-spezifische Overrides für Name und Beschreibung (Key ist der Locale-Code, z.B. 'de', 'en')",
+        "signature": "Ed25519-Signatur (wird automatisch beim Signieren hinzugefügt)"
+      },
+      "displayModes": {
+        "auto": "Wählt automatisch den besten Modus (Tauri WebviewWindow auf Desktop, iframe auf Mobile)",
+        "window": "In einem dedizierten Tauri WebviewWindow mit nativen Fenstersteuerungen öffnen",
+        "iframe": "Als eingebetteten iframe innerhalb von haex-vault rendern"
+      },
+      "sections": {
+        "overview": {
+          "title": "Übersicht",
+          "intro": "Die manifest.json Datei ist das Herzstück deiner Extension. Sie definiert Metadaten, Berechtigungen und Konfiguration. Die minimal erforderlichen Felder sind:"
+        },
+        "requiredFields": {
+          "title": "Erforderliche Felder",
+          "intro": "Diese Felder müssen in jedem Manifest vorhanden sein:"
+        },
+        "optionalFields": {
+          "title": "Optionale Felder",
+          "intro": "Diese Felder erweitern deine Extension, sind aber nicht erforderlich:"
+        },
+        "displayModes": {
+          "title": "Anzeigemodi",
+          "intro": "Das displayMode Feld steuert, wie deine Extension in haex-vault erscheint:"
+        },
+        "permissions": {
+          "title": "Berechtigungen",
+          "intro": "Deklariere alle Berechtigungen, die deine Extension benötigt, im Manifest. Benutzer werden diese während der Installation überprüfen.",
+          "database": "Datenbank-Berechtigungen",
+          "databaseDesc": "Operationen: read | readWrite | create | delete | alterDrop. Targets sind die vollständig prefixed Tabellennamen anderer Extensions:",
+          "filesystem": "Dateisystem-Berechtigungen",
+          "filesystemDesc": "Operationen: read | readWrite. Targets verwenden Glob-Patterns:",
+          "http": "HTTP-Berechtigungen",
+          "httpDesc": "Nur URL-Pattern - jede erlaubte URL oder Domain wird als target deklariert. Die HTTP-Methode wird zwar aus dem Manifest geparst, aber zur Laufzeit derzeit nicht enforced. Targets verwenden Glob-Patterns:",
+          "note": "Für detaillierte Berechtigungsinformationen siehe den",
+          "learnMore": "Berechtigungs-Leitfaden"
+        },
+        "completeExample": {
+          "title": "Vollständiges Beispiel",
+          "intro": "Hier ist ein vollständiges Manifest mit allen häufig verwendeten Feldern:"
+        }
+      }
+    }
+  }
+}

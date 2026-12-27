@@ -1,0 +1,110 @@
+{
+  "docs": {
+    "extArch": {
+      "title": "Extension System Architecture",
+      "subtitle": "Deep dive into how extensions are sandboxed, communicate with haex-vault, and integrate with the sync system.",
+      "toc": {
+        "overview": "Overview",
+        "displayModes": "Display Modes",
+        "lifecycle": "Lifecycle",
+        "permissions": "Permissions",
+        "communication": "Communication",
+        "devMode": "Development Mode",
+        "syncEvents": "Sync Events"
+      },
+      "sections": {
+        "overview": {
+          "title": "Extension Overview",
+          "intro": "Extensions are sandboxed web applications that run within haex-vault. They can access vault data through the SDK while being isolated from the host system and each other.",
+          "features": {
+            "sandbox": {
+              "title": "Sandboxed Isolation",
+              "description": "Extensions run in isolated environments with explicit permissions for each action."
+            },
+            "sdk": {
+              "title": "Unified SDK",
+              "description": "The {'@'}haex-space/vault-sdk provides a consistent API regardless of the display mode."
+            },
+            "database": {
+              "title": "Own Database Tables",
+              "description": "Extensions can create and manage their own tables with automatic CRDT sync."
+            },
+            "sync": {
+              "title": "Automatic Sync",
+              "description": "Extension data is automatically synced across devices using the same CRDT system."
+            }
+          }
+        },
+        "displayModes": {
+          "title": "Display Modes",
+          "intro": "Extensions render either as a Tauri WebviewWindow (`window`) or an embedded HTML iframe (`iframe`). The `auto` mode picks per platform - window on desktop, iframe on mobile.",
+          "table": {
+            "aspect": "Aspect",
+            "runtime": "Runtime",
+            "platform": "Platform",
+            "isolation": "Isolation",
+            "communication": "Communication",
+            "debugging": "Debugging"
+          },
+          "manifest": {
+            "title": "Configure in Manifest"
+          }
+        },
+        "lifecycle": {
+          "title": "Extension Lifecycle",
+          "intro": "Extensions go through a defined lifecycle from installation to runtime.",
+          "sync": {
+            "title": "Cross-Device Installation",
+            "description": "When you install an extension, the metadata is synced to other devices. However, the extension files must be downloaded separately on each device from the marketplace."
+          }
+        },
+        "permissions": {
+          "title": "Permission System",
+          "intro": "Extensions must declare permissions in their manifest. Users grant or deny these permissions during installation.",
+          "types": {
+            "title": "Permission Types"
+          },
+          "enforcement": {
+            "title": "Permission Enforcement"
+          }
+        },
+        "communication": {
+          "title": "Extension Communication",
+          "intro": "Extensions communicate with the host through different transports depending on the display mode, but the SDK exposes the same API in both cases.",
+          "iframe": {
+            "title": "iframe Communication (postMessage)"
+          },
+          "webview": {
+            "title": "Window Communication (Tauri WebviewWindow)"
+          }
+        },
+        "devMode": {
+          "title": "Development Mode",
+          "intro": "During development, extensions can be loaded from a local dev server with hot reload support.",
+          "features": {
+            "hotReload": {
+              "title": "Hot Reload",
+              "description": "Changes to your extension code are reflected immediately without reinstalling."
+            },
+            "localOnly": {
+              "title": "Local-Only Data",
+              "description": "Dev extension tables are NOT synced to other devices. They use CREATE TABLE IF NOT EXISTS for idempotency."
+            }
+          },
+          "important": {
+            "title": "No CRDT Sync",
+            "description": "Dev extension tables are local-only and don't push to haex-sync-server. Once you sign + install the extension, full sync support kicks in."
+          }
+        },
+        "syncEvents": {
+          "title": "Receiving Sync Updates",
+          "intro": "Extensions can listen for sync events to reload their data when changes arrive from other devices.",
+          "automatic": {
+            "title": "Automatic Table Prefix",
+            "description": "Extension tables are automatically prefixed with the extension's public key and name, so you only receive events for your own tables."
+          }
+        }
+      }
+    }
+  }
+}

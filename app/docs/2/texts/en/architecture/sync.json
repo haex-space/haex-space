@@ -1,0 +1,136 @@
+{
+  "docs": {
+    "sync": {
+      "title": "Sync & CRDT System",
+      "subtitle": "Deep dive into how haex-vault synchronizes data across devices using Column-Level CRDTs and Hybrid Logical Clocks.",
+      "toc": {
+        "overview": "Overview",
+        "crdtBasics": "CRDT Basics",
+        "hlc": "Hybrid Logical Clocks",
+        "columnLevel": "Column-Level Sync",
+        "syncFlow": "Sync Flow",
+        "push": "Push Operation",
+        "pull": "Pull Operation",
+        "realtime": "Realtime Updates",
+        "softDelete": "Deletes",
+        "events": "Sync Events",
+        "eventFiltering": "Event Filtering"
+      },
+      "sections": {
+        "overview": {
+          "title": "Sync Overview",
+          "intro": "haex-vault uses a CRDT (Conflict-free Replicated Data Type) based sync system that enables seamless offline-first operation with automatic conflict resolution.",
+          "features": {
+            "offline": {
+              "title": "Offline-First",
+              "description": "Work without internet. Changes sync when you're back online."
+            },
+            "realtime": {
+              "title": "Realtime Sync",
+              "description": "A shared WebSocket to haex-sync-server triggers a debounced pull whenever another device pushes."
+            },
+            "e2e": {
+              "title": "E2E Encrypted",
+              "description": "Every column value is encrypted with the vault key before it leaves the device."
+            }
+          }
+        },
+        "crdtBasics": {
+          "title": "CRDT Fundamentals",
+          "intro": "CRDTs are data structures that can be replicated across multiple computers, modified independently, and merged without conflicts.",
+          "lww": {
+            "title": "Last-Write-Wins (LWW)",
+            "description": "haex-vault uses LWW semantics with Hybrid Logical Clocks. The change with the highest HLC always wins, ensuring deterministic conflict resolution across all devices."
+          },
+          "columns": {
+            "title": "CRDT Columns",
+            "description": "Every synced table has two special columns that enable CRDT functionality:",
+            "comment": "All synced tables get these columns",
+            "auto": "added automatically",
+            "hlc": "Row-level HLC (max across all column HLCs, for efficient queries)",
+            "columnHlcs": "JSON object with HLC per column",
+            "deletesNote": "Deletes are tracked in a separate haex_deleted_rows table - there is no tombstone column."
+          }
+        },
+        "hlc": {
+          "title": "Hybrid Logical Clocks",
+          "intro": "HLCs combine physical time with a stable node ID to create globally unique, monotonically increasing timestamps without requiring synchronized clocks.",
+          "format": "HLC Format: {ntp_time_hex}/{node_uuid_hex}",
+          "benefits": "Key benefits of HLCs:",
+          "benefit1": "Lexicographically sortable - can use simple string comparison",
+          "benefit2": "Globally unique - the 16-byte node ID prevents collisions",
+          "benefit3": "Causally ordered - respects happens-before relationships"
+        },
+        "columnLevel": {
+          "title": "Column-Level Sync",
+          "intro": "Unlike row-level sync, haex-vault tracks changes at the column level. Concurrent edits to different columns of the same row merge automatically without data loss.",
+          "example": {
+            "title": "Conflict Resolution Example"
+          },
+          "important": {
+            "title": "No Data Loss",
+            "description": "With column-level tracking, two devices can edit different fields of the same record simultaneously, and both changes will be preserved."
+          },
+          "pkWarning": {
+            "title": "Primary Keys Are NOT Tracked",
+            "description": "CRDT only tracks non-primary-key columns. If your table has a composite primary key (e.g., PRIMARY KEY (item_id, group_id)) and you update one of the PK columns, that change will NOT sync. Use a single-column PK and keep changeable fields as regular columns."
+          },
+          "hlcJson": {
+            "title": "Column HLC Storage"
+          }
+        },
+        "syncFlow": {
+          "title": "Sync Flow",
+          "intro": "The sync process has three pieces: push, pull, and a shared WebSocket that signals other devices.",
+          "push": {
+            "title": "Push Operation",
+            "description": "When you make changes locally, the sync orchestrator scans dirty tables, groups column-level changes by HLC, encrypts each value, and sends chunks (<= 2000 changes) to the server."
+          },
+          "pull": {
+            "title": "Pull Operation",
+            "description": "Pull fetches server changes since the last HLC cursor. Each change is decrypted and applied with column-level HLC comparison; only newer values win."
+          }
+        },
+        "realtime": {
+          "title": "Realtime Updates",
+          "intro": "haex-vault opens a single shared WebSocket to haex-sync-server, authenticated with the device's DID. Incoming events are used purely as triggers - the authoritative data path is always the pull endpoint.",
+          "fallback": {
+            "title": "Fallback Polling",
+            "description": "If the WebSocket connection drops (mobile Doze mode, network changes, ...), the orchestrator falls back to periodic pulls and reconnects with exponential backoff."
+          }
+        },
+        "softDelete": {
+          "title": "Deletes",
+          "intro": "haex-vault deletes rows for real - but a BEFORE DELETE trigger logs the deleted row's table and primary keys into haex_deleted_rows so the deletion can be replicated.",
+          "why": "This means your queries don't need a `WHERE haex_tombstone = 0` filter. Rows that exist are alive; rows that were deleted are gone locally and propagate via haex_deleted_rows to other devices."
+        },
+        "events": {
+          "title": "Sync Events",
+          "intro": "After a successful pull, events are emitted automatically by the sync orchestrator to notify the application that data has changed. Extensions don't need to emit these events - they only need to listen and react to them.",
+          "automatic": {
+            "title": "Automatic Event Emission",
+            "description": "The sync orchestrator emits events after every successful pull. Extensions don't need to emit these events themselves - haex-vault handles it."
+          },
+          "twoEvents": {
+            "title": "Two Event Types",
+            "internal": "For internal Pinia stores (registered via registerStoreForTables)",
+            "extensions": "For extensions via vault-sdk (use this in your extension)"
+          },
+          "filtering": {
+            "title": "Permission-Based Event Filtering",
+            "intro": "For security and privacy, sync events are filtered based on each extension's database permissions. Extensions only receive notifications about tables they have access to.",
+            "description": "When sync completes, haex-vault checks each extension's DB permissions and only includes table names that match:",
+            "wildcard": "Wildcard permission (*) - sees all tables",
+            "prefix": "Prefix match (e.g., publicKey__extName__*) - sees tables with that prefix",
+            "exact": "Exact match - sees only that specific table",
+            "privacy": "This prevents extensions from observing activity in other extensions' tables, ensuring data privacy between extensions."
+          },
+          "usage": {
+            "title": "Handling Sync Events in Extensions",
+            "intro": "The event payload includes a list of table names that were updated (filtered to only tables your extension can access). Check if any of your tables are in the list and reload data accordingly."
+          }
+        }
+      }
+    }
+  }
+}

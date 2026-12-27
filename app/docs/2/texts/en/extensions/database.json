@@ -1,0 +1,93 @@
+{
+  "docs": {
+    "database": {
+      "title": "Database",
+      "subtitle": "Learn how to use SQLite databases in your extension with migrations, CRDT sync, and Drizzle ORM.",
+      "toc": {
+        "overview": "Overview",
+        "tableNaming": "Table Naming",
+        "creatingTables": "Creating Tables",
+        "migrations": "Migrations",
+        "queries": "Queries",
+        "crdtSync": "CRDT Sync",
+        "noSyncTables": "No-Sync Tables",
+        "drizzleOrm": "Drizzle ORM"
+      },
+      "features": {
+        "sqlite": {
+          "title": "Full SQLite",
+          "description": "Complete SQLite support with all standard SQL features"
+        },
+        "namespaced": {
+          "title": "Namespaced Tables",
+          "description": "Tables are automatically prefixed to prevent conflicts"
+        },
+        "migrations": {
+          "title": "Migrations",
+          "description": "Version-controlled schema changes with automatic tracking"
+        },
+        "crdt": {
+          "title": "CRDT Sync",
+          "description": "Conflict-free sync across devices using column-level HLCs"
+        }
+      },
+      "sections": {
+        "overview": {
+          "title": "Overview",
+          "intro": "Extensions have access to a SQLite database with automatic table namespacing. Your tables are prefixed with your public key to prevent conflicts with other extensions.",
+          "ownTablesNote": "Extensions can create, read, and modify their own tables within their namespace without any permissions. Permissions are only required when accessing tables from other extensions.",
+          "systemTablesNote": "System tables (prefixed with haex_) are protected and cannot be accessed by extensions, even with wildcard patterns."
+        },
+        "tableNaming": {
+          "title": "Table Naming",
+          "intro": "Tables are automatically namespaced with the pattern:",
+          "helper": "Use the getTableName() helper to get the full prefixed name:"
+        },
+        "creatingTables": {
+          "title": "Creating Tables",
+          "intro": "Create tables using the onSetup hook to ensure they exist before your extension runs:",
+          "note": "The onSetup callback runs once when your extension initializes. Always call setupComplete() after registering your setup hooks."
+        },
+        "migrations": {
+          "title": "Migrations",
+          "intro": "Use migrations to evolve your database schema over time. Migrations are tracked and only run once:",
+          "warning": "Migration names must be unique. Once a migration has run, its SQL cannot be changed. Add a new migration for schema changes."
+        },
+        "queries": {
+          "title": "Queries & Mutations",
+          "intro": "The SDK provides methods for all common database operations:",
+          "transactions": "Transactions"
+        },
+        "crdtSync": {
+          "title": "CRDT Sync",
+          "intro": "haex-vault automatically adds these columns to all tables for sync support. You don't need to define them:",
+          "column": "Column",
+          "type": "Type",
+          "purpose": "Purpose",
+          "hlcDesc": "Row-level Hybrid Logical Clock (max across all column HLCs)",
+          "hlcsDesc": "JSON map of HLC per column for column-level last-write-wins",
+          "deletesNote": "There is no tombstone column on your tables. Deletes are real DELETEs; a BEFORE DELETE trigger logs them into haex_deleted_rows so they can still be replicated by sync.",
+          "warning": "Do not create columns starting with 'haex_' in your schema. These are reserved and managed by the CRDT layer."
+        },
+        "noSyncTables": {
+          "title": "No-Sync Tables",
+          "intro": "Sometimes you need tables that should NOT be synchronized between devices. For example, caches, session tokens, or temporary data. Use the _no_sync suffix to exclude tables from CRDT synchronization.",
+          "tableName": "Table Name",
+          "synced": "Synced",
+          "useCase": "Use Case",
+          "syncedData": "User data synced across devices",
+          "userPrefs": "User preferences synced across devices",
+          "cacheData": "Local cache, regenerated per device",
+          "sessionData": "Auth tokens, device-specific",
+          "tip": "Tables with the _no_sync suffix don't get CRDT columns and are completely local to each device. Data in these tables will be lost if the app is uninstalled."
+        },
+        "drizzleOrm": {
+          "title": "Drizzle ORM",
+          "intro": "For type-safe database access, use the built-in Drizzle ORM integration:",
+          "setup": "Schema Definition",
+          "queries": "Type-Safe Queries"
+        }
+      }
+    }
+  }
+}

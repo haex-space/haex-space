@@ -117,6 +117,7 @@ app/
 │       ├── pages/**.vue
 │       ├── texts/{en,de}/**.json
 │       ├── examples/**.md
+│       ├── parts/**.vue         # optional: parts of a page that is too long
 │       ├── navigation.ts
 │       ├── diagrams.ts          # only where the version has step diagrams
 │       ├── en.ts  de.ts         # texts of the version as one module per language
