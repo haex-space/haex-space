@@ -109,6 +109,8 @@ specs/004-versioned-docs/
 app/
 ├── docs/
 │   ├── versions.ts              # registry, current version, address logic
+│   ├── routes.ts                # routes for the build, from the folders
+│   ├── content.ts               # loads the modules of a version
 │   ├── 2/                       # one folder per version
 │   ├── 3.2/
 │   └── 3.3/
@@ -118,7 +120,7 @@ app/
 │       ├── navigation.ts
 │       ├── diagrams.ts          # only where the version has step diagrams
 │       ├── en.ts  de.ts         # texts of the version as one module per language
-│       └── examples.ts
+│       └── content.ts           # examples, navigation and diagrams as one module
 ├── components/docs/{Link,VersionSwitcher}.vue
 ├── composables/useDocs.ts
 ├── layouts/docs.vue

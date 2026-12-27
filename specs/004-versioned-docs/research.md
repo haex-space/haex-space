@@ -87,7 +87,12 @@ for the current pages. The wording stays.
 **Decision**: start from the corrected text for 3.3 and take out what 3.2.3 does not have.
 
 **Rationale**: most corrections of pull request 85 are errors that 3.2 has too (FR-012).
-Every sentence changed there is compared with the tag `v3.2.3`. Confirmed so far: the rule
-that a synced extension table has exactly one primary-key column is enforced in `v3.3.0` and
-not in `v3.2.3`. The self-test and the CRDT tables exist in both. Whether rows with equal
-values in a unique index already merge in 3.2.3 is still open.
+Every sentence changed there is compared with the tag `v3.2.3`. Result, which corrects what this
+file said before:
+
+- The rule of exactly one primary-key column holds in both. In 3.2.3 haex-crdt 0.6.8 enforces it.
+- Rows with equal values in a unique index: 3.3 (haex-crdt 0.9.1) merges them when all columns
+  are NOT NULL, and otherwise records the displaced value in `haex_conflicts`. 3.2.3 has neither:
+  it clears a nullable value and holds back the change when all columns are NOT NULL.
+- The manifest field `selftest` is only read by 3.3.
+- The other statements of pull request 85 hold for 3.2.3 as well.
