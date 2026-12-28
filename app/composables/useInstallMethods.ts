@@ -2,8 +2,7 @@ import type { InstallMethods } from '~~/shared/utils/install-methods'
 
 /**
  * The install commands of the latest stable release, as its install tests ran
- * them. The page holds none of its own; titles and descriptions live under
- * `installMethods.<platform>.<id>` in the i18n bundle.
+ * them. The page holds none of its own; titles and descriptions are i18n texts.
  */
 export async function useInstallMethods() {
   const { data, error, refresh } = await useFetch<InstallMethods>('/api/releases/install-methods')

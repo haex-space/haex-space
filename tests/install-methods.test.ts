@@ -26,15 +26,31 @@ test("refuses other format versions and malformed files", () => {
   }
 });
 
-test("serves the released file and keeps it over an unusable successor", async () => {
-  mock.timers.enable({ apis: ["Date"], now: 0 });
-  let body = JSON.stringify(fixture);
-  globalThis.fetch = async () => new Response(body);
+test("serves the newest usable file and asks GitHub again after five minutes", async () => {
+  mock.timers.enable({ apis: ["Date"], now: 10 * 60 * 1000 });
+  const later = () => mock.timers.tick(10 * 60 * 1000);
+  const newer = { ...fixture, methods: [{ ...fixture.methods[0], commands: { ...commands, update: "newer" } }] };
+  let answer = () => new Response(JSON.stringify(fixture));
+  globalThis.fetch = async () => answer();
+  later();
   assert.deepEqual(await getInstallMethods(), fixture);
 
-  body = JSON.stringify({ ...fixture, version: 2 });
-  mock.timers.tick(10 * 60 * 1000);
-  assert.deepEqual(await getInstallMethods(), fixture);
+  answer = () => new Response(JSON.stringify(newer));
+  assert.deepEqual(await getInstallMethods(), fixture, "still cached");
+  later();
+  assert.deepEqual(await getInstallMethods(), newer);
+
+  for (const unusable of [
+    () => new Response(JSON.stringify({ ...fixture, version: 2 })),
+    () => new Response("gone", { status: 404 }),
+    () => {
+      throw new Error("network down");
+    },
+  ]) {
+    answer = unusable;
+    later();
+    assert.deepEqual(await getInstallMethods(), newer);
+  }
   mock.timers.reset();
 });
 
