@@ -22,7 +22,12 @@ interface Release {
   published_at: string
 }
 
-const { linux: linuxMethods } = useInstallMethods()
+const {
+  linux: linuxMethods,
+  homebrew,
+  failed: methodsFailed,
+  refresh: reloadMethods,
+} = await useInstallMethods()
 
 // Fetch latest stable release (via cached server API)
 const { data: release, pending, error: releaseError } = await useFetch<Release>('/api/releases/latest')
@@ -141,10 +146,6 @@ const androidDownloads = computed(() => resolveDownloads([
   { label: 'Android x86_64 (.apk)', patterns: ['-x86_64.apk'] },
 ]))
 
-// Homebrew 6 and later refuse the short name of a cask from a third-party tap; the full name adds the tap
-// and trusts this one cask (https://docs.brew.sh/Tap-Trust).
-const brewCmd = 'brew install --cask haex-space/vault/haex-vault'
-
 const appimageCmd = `# Make executable and run — no install needed
 chmod +x haexvault-*.AppImage
 ./haexvault-*.AppImage`
@@ -246,11 +247,14 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
               <ShadcnCardDescription>{{ t('download.macos.brew.description') }}</ShadcnCardDescription>
             </ShadcnCardHeader>
             <ShadcnCardContent class="space-y-4">
-              <DocsCodeBlock language="bash" :code="brewCmd" />
-              <p class="text-sm text-muted-foreground">
-                {{ t('download.updateNote') }}
-                <code class="text-xs bg-muted px-1.5 py-0.5 rounded">brew upgrade --cask haex-vault</code>
-              </p>
+              <template v-if="homebrew">
+                <DocsCodeBlock language="bash" :code="homebrew.install" />
+                <p class="text-sm text-muted-foreground">
+                  {{ t('download.updateNote') }}
+                  <code class="text-xs bg-muted px-1.5 py-0.5 rounded">{{ homebrew.update }}</code>
+                </p>
+              </template>
+              <LoadError v-else-if="methodsFailed" @retry="reloadMethods()" />
               <div class="pt-4 border-t border-border space-y-2">
                 <p class="text-sm font-medium">{{ t('download.direct.title') }} · {{ versionLabel }}</p>
                 <DownloadLinks :items="macosDownloads" :pending="currentPending" :has-release="!!currentRelease" :failed="currentFailed" />
@@ -261,24 +265,26 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
 
         <!-- Linux -->
         <ShadcnTabsContent value="linux" class="space-y-6">
-          <ShadcnCard v-for="method in linuxMethods" :key="method.key">
+          <LoadError v-if="methodsFailed" @retry="reloadMethods()" />
+
+          <ShadcnCard v-for="method in linuxMethods" :key="method.id">
             <ShadcnCardHeader>
-              <ShadcnBadge v-if="method.key === 'apt'" variant="default" class="w-fit mb-2">
+              <ShadcnBadge v-if="method.id === 'apt'" variant="default" class="w-fit mb-2">
                 {{ t('download.recommended') }}
               </ShadcnBadge>
-              <ShadcnCardTitle>{{ t(`${method.i18nBase}.title`) }}</ShadcnCardTitle>
-              <ShadcnCardDescription>{{ t(`${method.i18nBase}.description`) }}</ShadcnCardDescription>
+              <ShadcnCardTitle>{{ t(`installMethods.linux.${method.id}.title`) }}</ShadcnCardTitle>
+              <ShadcnCardDescription>{{ t(`installMethods.linux.${method.id}.description`) }}</ShadcnCardDescription>
             </ShadcnCardHeader>
             <ShadcnCardContent class="space-y-4">
-              <DocsCodeBlock language="bash" :code="method.snippet" />
+              <DocsCodeBlock language="bash" :code="method.commands.install" />
               <p class="text-sm text-muted-foreground">
-                {{ t(`${method.i18nBase}.updateNote`) }}
-                <code class="text-xs bg-muted px-1.5 py-0.5 rounded">{{ method.updateCmd }}</code>
+                {{ t(`installMethods.linux.${method.id}.updateNote`) }}
+                <code class="text-xs bg-muted px-1.5 py-0.5 rounded">{{ method.commands.update }}</code>
               </p>
-              <div v-if="linuxMethodDownloads[method.key]" class="pt-4 border-t border-border space-y-2">
+              <div v-if="linuxMethodDownloads[method.id]" class="pt-4 border-t border-border space-y-2">
                 <p class="text-sm font-medium">{{ t('download.direct.title') }} · {{ versionLabel }}</p>
                 <DownloadLinks
-                  :items="linuxMethodDownloads[method.key]!"
+                  :items="linuxMethodDownloads[method.id]!"
                   :pending="currentPending"
                   :has-release="!!currentRelease"
                   :failed="currentFailed"
