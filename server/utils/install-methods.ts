@@ -1,12 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseInstallMethods, type InstallMethods } from "../../shared/utils/install-methods.ts";
-import {
-  ensureReleasesDir,
-  getAssetFilePath,
-  getLatestStableRelease,
-  getMetadataPath,
-} from "./release-storage.ts";
+import { ensureReleasesDir, getMetadataPath } from "./release-storage.ts";
 
 const ASSET = "install-methods.json";
 /** A plain file download, so it does not count against GitHub's API limit */
@@ -40,13 +35,6 @@ function keep(methods: InstallMethods): InstallMethods {
   return methods;
 }
 
-/** The file of the mirrored latest stable release, or null without one */
-function readMirrored(): string | null {
-  const release = getLatestStableRelease();
-  if (!release?.assets.some((a) => a.name === ASSET)) return null;
-  return readText(getAssetFilePath(release.tag_name, ASSET));
-}
-
 async function fetchFromGitHub(): Promise<string | null> {
   try {
     const response = await fetch(GITHUB_URL, { headers: { "User-Agent": "haex-space" } });
@@ -59,17 +47,15 @@ async function fetchFromGitHub(): Promise<string | null> {
 }
 
 /**
- * The install methods of the latest stable release: from the mirror, else from
- * GitHub. A missing or unusable file (unknown format version) leaves the last
- * good copy in place; null only when there never was one.
+ * The install methods of the latest stable release, from GitHub like the
+ * downloads. A missing or unusable file (unknown format version) leaves the
+ * last good copy in place; null only when there never was one.
  */
 export async function getInstallMethods(): Promise<InstallMethods | null> {
-  let text = readMirrored();
-  if (text === null) {
-    if (lastGood && Date.now() - fetchedAt < CACHE_TTL) return lastGood;
-    text = await fetchFromGitHub();
-    if (text !== null) fetchedAt = Date.now();
-  }
+  if (lastGood && Date.now() - fetchedAt < CACHE_TTL) return lastGood;
+
+  const text = await fetchFromGitHub();
+  if (text !== null) fetchedAt = Date.now();
 
   const methods = text === null ? null : parseInstallMethods(text);
   if (methods) return keep(methods);
