@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.15.0](https://github.com/haex-space/haex-space/compare/v1.14.0...v1.15.0) (2026-12-28)
+
+
+### Features
+
+* **install:** take the install commands from the release ([80f052e](https://github.com/haex-space/haex-space/commit/80f052e5eccf024b64ded1ce49bd46a2d5c5ce83))
+* **install:** take the install commands from the release ([e588739](https://github.com/haex-space/haex-space/commit/e588739c62f0ec6826b5086a85d2e3c7470caa64))
+
+
+### Bug Fixes
+
+* **install:** keep the package downloads when the commands cannot be loaded ([3a010b5](https://github.com/haex-space/haex-space/commit/3a010b5951223c1fe714d76717b23f9702397c6a))
+
 ## [1.14.0](https://github.com/haex-space/haex-space/compare/v1.13.5...v1.14.0) (2026-12-27)
 
 
