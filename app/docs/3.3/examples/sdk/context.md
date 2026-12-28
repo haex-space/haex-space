@@ -15,7 +15,8 @@ ctx?.tokens   // colours of haex-vault, e.g. { '--primary': 'oklch(...)' }, may 
 
 // React to context changes (Vue)
 watch(() => context.value?.theme, (theme) => {
-  document.documentElement.classList.toggle('dark', theme === 'dark')
+  const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+  document.documentElement.classList.toggle('dark', dark)
 })
 
 // In plain JS:

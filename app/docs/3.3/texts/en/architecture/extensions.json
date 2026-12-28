@@ -90,7 +90,7 @@
             "title": "How decisions are made",
             "confirmed": "A permission that the manifest declared and you confirmed at install passes without a prompt.",
             "ask": "Anything else asks you: allow or deny, with an option to remember the choice. An explicit denial beats a grant.",
-            "scope": "Remembered permissions are vault data and hold on all your devices. Two exceptions hold only on the device where you granted them: shell, and web access to addresses on this computer or in your own network. Temporary permissions last until the vault is closed."
+            "scope": "Remembered permissions are vault data and hold on all your devices. Two exceptions hold only on the device where you granted them: shell, and web access to addresses on this computer or in your own network. Temporary permissions last until the vault is closed (for encrypted folders only until the extension reloads)."
           },
           "enforcement": {
             "title": "Where permissions are enforced",
@@ -133,7 +133,7 @@
           },
           "important": {
             "title": "Separate from installed extensions",
-            "description": "A development version is unsigned, so it can never reach the data of an installed extension. Loading is refused while an extension with the same key and name is installed. A signed, installed extension gets synced tables."
+            "description": "A development version is unsigned, so it can never reach the data of an installed extension. Loading is refused while an extension with the same key and name is installed, or its data was kept when it was removed. A signed, installed extension gets synced tables."
           }
         },
         "syncEvents": {

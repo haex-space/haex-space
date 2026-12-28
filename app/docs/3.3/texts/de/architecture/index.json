@@ -125,7 +125,7 @@
           },
           "noAccount": {
             "title": "Kein Konto, keine Telemetrie",
-            "description": "haex-vault hat kein haex.space-Konto und keinen eigenen Telemetrie- oder Analytics-Code. Auf Android sendet der Code-Scanner von Google (ML Kit) Nutzungsdaten an Google. Installer werden als GitHub-Releases veröffentlicht."
+            "description": "haex-vault hat kein haex.space-Konto und keinen eigenen Telemetrie- oder Analytics-Code. Auf Android gelangen trotzdem Daten an Google: Der Code-Scanner (ML Kit) sendet Nutzungsdaten, die System-WebView kann Nutzungsstatistiken senden, Adressen mit Safe Browsing prüfen und Googles Autofill-Dienst zu Formularen befragen, und Android kann die App-Daten samt verschlüsseltem Vault in das Backup deines Google-Kontos aufnehmen. Installer werden als GitHub-Releases veröffentlicht."
           }
         }
       },

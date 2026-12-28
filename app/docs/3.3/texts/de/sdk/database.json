@@ -35,7 +35,7 @@
         "migrations": {
           "title": "Migrationen",
           "intro": "Registriere Datenbankmigrationen im Setup-Hook. Sie werden getrackt, und jede wird pro Gerät einmal angewendet. Nur so legst du Tabellen an oder änderst sie:",
-          "rules": "Migrationen dürfen nur deine eigenen Tabellen und Indizes anlegen, ändern und löschen. Views, Trigger, virtuelle Tabellen und ATTACH werden abgelehnt. Eine Migration wird ganz oder gar nicht angewendet; scheitert sie, startet die Extension auf diesem Gerät nicht. Setze migrationsDir im Manifest, damit haex sign die Dateien ins Bundle packt; es liest sie aus app/ plus diesem Ordner oder aus build.migrationsSourceDir in der haextension.config.json."
+          "rules": "Migrationen dürfen nur deine eigenen Tabellen und Indizes anlegen, ändern und löschen. Views, Trigger, virtuelle Tabellen und ATTACH werden abgelehnt. Eine Migration wird ganz oder gar nicht angewendet; scheitert sie, startet die Extension auf diesem Gerät nicht. Setze migrationsDir im Manifest, damit haex sign die Dateien ins Bundle packt; es liest sie aus app/ plus diesem Ordner oder aus build.migrationsSourceDir in der haextension.config.json. Eine installierte Extension darf nur Migrationen registrieren, die in ihrem Bundle liegen, mit gleichem Namen (Dateiname ohne .sql) und gleichem SQL; setze in einem Vite-Projekt build.migrationsSourceDir auf den Ordner, den du importierst, zum Beispiel src/database/migrations."
         },
         "drizzle": {
           "title": "Drizzle ORM",

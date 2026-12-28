@@ -15,7 +15,7 @@
         "overview": {
           "title": "Overview",
           "intro": "The Filesystem API has three parts: dialogs in which the user chooses a file or folder, direct access by absolute path, and helpers that show data in the system viewer.",
-          "note": "Direct access (readFile, writeFile, readDir and the like) needs the filesystem permission, read or readWrite, for the target path. A path that the user picked in a dialog can be used by your page without another prompt. Files of haex-vault itself are always blocked. On Android and iOS only paths from dialogs work, and there is no folder dialog."
+          "note": "Direct access (readFile, writeFile, readDir and the like) needs the filesystem permission, read or readWrite, for the target path. Your page can read a file or folder the user picked without another prompt, and can also write the file saved with saveFileAsync, until the page is closed. Writing elsewhere, also into a picked folder, needs the filesystem permission. Files of haex-vault itself are always blocked. On Android and iOS only paths from dialogs work, and there is no folder dialog. readFile and the save and viewer helpers handle up to 16 MiB per file by default (the user can change this limit). Read bigger files with openStream (SDK 7.1 or later): fetch the returned url, then call closeStream. The url also works for audio and video elements, not for images. A document chosen on Android cannot be streamed yet, and at most 16 streams can be open."
         },
         "saveFile": {
           "title": "Save File",

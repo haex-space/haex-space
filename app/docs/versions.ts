@@ -12,13 +12,13 @@ export type DocsVersionState = "unreleased" | "current" | "outdated";
 
 /** Newest first: what stands before the current version is unreleased, what stands after it is outdated. */
 export const docsVersions: DocsVersion[] = [
-  { id: "3.3", sdk: "6.6" },
+  { id: "3.3", sdk: "7.1" },
   { id: "3.2", sdk: "6.6" },
   { id: "2", sdk: "3.7" },
 ];
 
 /** The version shown under /docs. Change it when the release is available to users. */
-export const currentVersion = "3.2";
+export const currentVersion = "3.3";
 
 export function docsVersionState(id: string, versions = docsVersions, current = currentVersion): DocsVersionState {
   if (id === current) return "current";

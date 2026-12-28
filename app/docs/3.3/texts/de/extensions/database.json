@@ -54,7 +54,7 @@
           "rules": {
             "allowed": "Erlaubt: CREATE TABLE und CREATE INDEX auf deinen eigenen Tabellen (Fremdschlüssel nur auf eigene Tabellen), ALTER TABLE (Spalte hinzufügen, umbenennen oder löschen, Tabelle umbenennen), DROP TABLE, DROP INDEX sowie INSERT, UPDATE und DELETE auf deinen eigenen Tabellen.",
             "forbidden": "Nicht erlaubt: Views, Trigger, virtuelle Tabellen, TEMP-Tabellen, ATTACH, PRAGMA (der von drizzle-kit geschriebene foreign_keys-Schalter wird übersprungen), VACUUM, Transaktionssteuerung, Tabellen anderer Extensions und Spalten, die mit haex_ beginnen.",
-            "keys": "Eine synchronisierte Tabelle braucht genau eine Primärschlüsselspalte, als NOT NULL deklariert und kein Fremdschlüssel. Eindeutigkeit legst du mit CREATE UNIQUE INDEX fest, nicht mit UNIQUE innerhalb von CREATE TABLE.",
+            "keys": "Eine synchronisierte Tabelle braucht genau eine Primärschlüsselspalte, als NOT NULL deklariert und kein Fremdschlüssel. Eindeutigkeit legst du mit CREATE UNIQUE INDEX fest, nicht mit UNIQUE innerhalb von CREATE TABLE. Partielle (WHERE) und Ausdrucks-Indizes mit UNIQUE werden abgelehnt. Sind alle Spalten eines eindeutigen Index NOT NULL, werden Zeilen, die zwei Geräte mit denselben Werten schreiben, zu einer zusammengeführt; darf eine Spalte NULL sein, bleiben beide Zeilen und der ältere Wert wird geleert.",
             "indexes": "Indexnamen müssen mit deinem Tabellenpräfix publicKey__extensionName__ beginnen.",
             "editing": "Ändere keine Migration, die schon angewendet wurde. Füge stattdessen eine neue hinzu."
           },

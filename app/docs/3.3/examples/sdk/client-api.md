@@ -46,6 +46,10 @@ await client.filesystem.readFile(path)
 await client.filesystem.writeFile(path, data)
 await client.filesystem.readDir(path)
 
+// Filesystem: streams for big files (SDK 7.1 or later)
+await client.filesystem.openStream(path)
+await client.filesystem.closeStream(streamId)
+
 // Filesystem: viewers
 await client.filesystem.openFileAsync(data, options)
 await client.filesystem.showImageAsync({ dataUrl })

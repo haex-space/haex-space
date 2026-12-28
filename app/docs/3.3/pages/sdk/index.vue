@@ -62,7 +62,7 @@ const otherApis = computed(() => [
   { accessor: 'client.mail', description: t('docs.sdk.sections.moreApis.rows.mail'), permission: 'mail' },
   { accessor: 'client.shell', description: t('docs.sdk.sections.moreApis.rows.shell'), permission: 'shell' },
   { accessor: 'client.remoteStorage', description: t('docs.sdk.sections.moreApis.rows.remoteStorage'), permission: 'remoteStorage' },
-  { accessor: 'client.encryptedFolders', description: t('docs.sdk.sections.moreApis.rows.encryptedFolders'), permission: 'remoteStorage, encryptedFolder' },
+  { accessor: 'client.encryptedFolders', description: t('docs.sdk.sections.moreApis.rows.encryptedFolders'), permission: 'remoteStorage' },
   { accessor: 'client.models', description: t('docs.sdk.sections.moreApis.rows.models'), permission: 'runtime' },
   { accessor: 'client.peers', description: t('docs.sdk.sections.moreApis.rows.peers'), permission: 'peers' },
   { accessor: 'client.backend', description: t('docs.sdk.sections.moreApis.rows.backend'), permission: 'backend (manifest)' },

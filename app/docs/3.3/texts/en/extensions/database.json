@@ -54,7 +54,7 @@
           "rules": {
             "allowed": "Allowed: CREATE TABLE and CREATE INDEX on your own tables (foreign keys only to your own tables), ALTER TABLE (add, rename or drop a column, rename the table), DROP TABLE, DROP INDEX, and INSERT, UPDATE and DELETE on your own tables.",
             "forbidden": "Not allowed: views, triggers, virtual tables, TEMP tables, ATTACH, PRAGMA (the foreign_keys switch drizzle-kit writes is skipped), VACUUM, transaction control, tables of other extensions and columns starting with haex_.",
-            "keys": "A synced table needs exactly one primary-key column, declared NOT NULL, that is not a foreign key. Make values unique with CREATE UNIQUE INDEX, not with UNIQUE inside CREATE TABLE.",
+            "keys": "A synced table needs exactly one primary-key column, declared NOT NULL, that is not a foreign key. Make values unique with CREATE UNIQUE INDEX, not with UNIQUE inside CREATE TABLE. Partial (WHERE) and expression unique indexes are refused. If all columns of a unique index are NOT NULL, rows that two devices write with the same values are merged into one; if one column may be NULL, both rows stay and the older value is cleared.",
             "indexes": "Index names must start with your table prefix publicKey__extensionName__.",
             "editing": "Do not change a migration that was already applied. Add a new one instead."
           },
