@@ -33,7 +33,7 @@
       "sections": {
         "overview": {
           "title": "Übersicht",
-          "intro": "Das haex-vault SDK ({'@'}haex-space/vault-sdk, Version 6) ist der Weg, auf dem deine Extension mit haex-vault spricht: Datenbank, Storage, Dateisystem, Web-Anfragen und mehr. Extensions laufen in einer Sandbox, daher geht jeder Aufruf über haex-vault, das die Berechtigungen deiner Extension prüft."
+          "intro": "Das haex-vault SDK ({'@'}haex-space/vault-sdk, Version 6 oder 7) ist der Weg, auf dem deine Extension mit haex-vault spricht: Datenbank, Storage, Dateisystem, Web-Anfragen und mehr. Extensions laufen in einer Sandbox, daher geht jeder Aufruf über haex-vault, das die Berechtigungen deiner Extension prüft."
         },
         "installation": {
           "title": "Installation",
@@ -53,12 +53,12 @@
         "clientApi": {
           "title": "Client API Übersicht",
           "intro": "Der Client bietet Zugriff auf alle SDK-Funktionen:",
-          "limits": "haex-vault begrenzt jede Extension. Standardmäßig darf eine Anfrage 5 Sekunden laufen, eine Antwort 16 MiB groß sein, eine Abfrage 10.000 Zeilen liefern, und 20 Datenbankaufrufe dürfen gleichzeitig laufen. Der Benutzer kann diese Grenzen je Extension in den Einstellungen ändern."
+          "limits": "haex-vault begrenzt jede Extension. Standardmäßig darf eine Anfrage 5 Sekunden laufen, eine Antwort 16 MiB groß sein, eine Abfrage 10.000 Zeilen liefern, und 20 Datenbankaufrufe dürfen gleichzeitig laufen. Der Benutzer kann diese Grenzen je Extension in den Einstellungen ändern. Der Body einer Web-Antwort darf standardmäßig bis zu 12 MiB groß sein."
         },
         "context": {
           "title": "Anwendungskontext",
           "intro": "Greife auf das aktuelle Theme, Locale, Plattform und die Geräte-ID zu. Der Kontext wird automatisch aktualisiert, wenn der Benutzer Einstellungen ändert.",
-          "themeDesc": "Aktuelles Theme: light, dark oder system",
+          "themeDesc": "Theme-Einstellung: light, dark oder system. system (Standard) bedeutet: dem Betriebssystem folgen, zum Beispiel über prefers-color-scheme",
           "localeDesc": "Aktueller Locale-Code (en, de, etc.)",
           "platformDesc": "Betriebssystem, zum Beispiel windows, macos, linux, ios oder android"
         },
@@ -84,7 +84,7 @@
             "mail": "Mails über IMAP und SMTP lesen und senden, Postfächer auf neue Mails überwachen",
             "shell": "Terminal-Sitzungen (nur Desktop)",
             "remoteStorage": "Objekte in den entfernten Speichern des Benutzers hochladen, herunterladen, auflisten und löschen sowie neue Speicher vorschlagen",
-            "encryptedFolders": "Verschlüsselte Ordner lesen und schreiben; haex-vault ver- und entschlüsselt",
+            "encryptedFolders": "Verschlüsselte Ordner lesen und schreiben; haex-vault ver- und entschlüsselt. Den Zugriff auf einen Ordner erlaubt der Benutzer auf Nachfrage; deklariere encryptedFolder nie im Manifest",
             "models": "Aufträge auf Sprach- und Bildmodellen ausführen, die der Benutzer für deine Extension freigegeben hat",
             "peers": "Kanäle zu deiner Extension in anderen Vaults, zum Beispiel für Multiplayer-Spiele",
             "tools": "Dem Agenten von haex-vault Werkzeuge anbieten; im Manifest deklariert",

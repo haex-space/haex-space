@@ -90,7 +90,7 @@
             "title": "Wie entschieden wird",
             "confirmed": "Eine Berechtigung, die das Manifest deklariert und die du bei der Installation bestätigt hast, läuft ohne Rückfrage durch.",
             "ask": "Alles andere fragt dich: erlauben oder verweigern, mit der Option, die Entscheidung zu merken. Eine ausdrückliche Verweigerung schlägt eine Erlaubnis.",
-            "scope": "Gemerkte Berechtigungen sind Vault-Daten und gelten auf allen deinen Geräten. Zwei Ausnahmen gelten nur auf dem Gerät, auf dem du sie erteilt hast: shell und Web-Zugriffe auf Adressen auf diesem Computer oder in deinem eigenen Netzwerk. Vorläufige Berechtigungen gelten, bis der Vault geschlossen wird."
+            "scope": "Gemerkte Berechtigungen sind Vault-Daten und gelten auf allen deinen Geräten. Zwei Ausnahmen gelten nur auf dem Gerät, auf dem du sie erteilt hast: shell und Web-Zugriffe auf Adressen auf diesem Computer oder in deinem eigenen Netzwerk. Vorläufige Berechtigungen gelten, bis der Vault geschlossen wird (bei verschlüsselten Ordnern nur, bis die Extension neu lädt)."
           },
           "enforcement": {
             "title": "Wo Berechtigungen durchgesetzt werden",
@@ -119,7 +119,7 @@
           "steps": {
             "step1": "Öffne Einstellungen → Erweiterungen und schalte „Entwicklermodus“ ein. Er gilt nur für dieses Gerät, und das Umschalten lädt das Fenster von haex-vault neu.",
             "step2": "Wähle „Projekt laden“ und den Ordner, der haextension/manifest.json enthält. Der Dialog „Erweiterung im Entwicklermodus laden“ zeigt, was geladen werden soll.",
-            "step3": "Die Extension öffnet sich in einem Tab mit dem Badge „Dev“. Mit „Entladen“ entfernst du sie wieder."
+            "step3": "Die Extension öffnet sich in einem Tab mit dem Badge „Entwicklung“. Mit „Entladen“ entfernst du sie wieder."
           },
           "features": {
             "hotReload": {
@@ -133,7 +133,7 @@
           },
           "important": {
             "title": "Getrennt von installierten Extensions",
-            "description": "Eine Entwicklungsversion ist nicht signiert und erreicht deshalb nie die Daten einer installierten Extension. Das Laden wird abgelehnt, solange eine Extension mit demselben Schlüssel und Namen installiert ist. Eine signierte, installierte Extension bekommt synchronisierte Tabellen."
+            "description": "Eine Entwicklungsversion ist nicht signiert und erreicht deshalb nie die Daten einer installierten Extension. Das Laden wird abgelehnt, solange eine Extension mit demselben Schlüssel und Namen installiert ist oder ihre Daten beim Entfernen behalten wurden. Eine signierte, installierte Extension bekommt synchronisierte Tabellen."
           }
         },
         "syncEvents": {

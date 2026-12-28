@@ -82,7 +82,7 @@
         },
         "localOnly": {
           "title": "Local Data Only",
-          "description": "A development version is unsigned and loaded from the dev server. Its tables, permissions and storage stay on this device and are removed when you unload it. It is refused while an installed extension with the same public key and name exists."
+          "description": "A development version is unsigned and loaded from the dev server. Its tables, permissions and storage stay on this device and are removed when you unload it. It is refused while an extension with the same public key and name is installed, or its data was kept when it was removed."
         },
         "config": {
           "title": "haextension.config.json",
@@ -140,7 +140,7 @@
       },
       "storage": {
         "title": "Key-Value Storage",
-        "intro": "For simple data that doesn't need a table, use the Storage API. It offers getItem, setItem, removeItem, keys and clear for your extension. The data stays on the device and is not synced. A key can be 1 KiB, a value 1 MiB and everything together 10 MiB."
+        "intro": "For simple data that doesn't need a table, use the Storage API. It offers getItem, setItem, removeItem, keys and clear for your extension. Each device has its own values: your extension never sees the values of another device. They are stored in the vault, so they are synced with it. A development version keeps them on this device only. A key can be 1 KiB, a value 1 MiB and everything together 10 MiB."
       },
       "filesystem": {
         "title": "Filesystem Access",

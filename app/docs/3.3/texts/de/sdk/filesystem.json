@@ -15,7 +15,7 @@
         "overview": {
           "title": "Übersicht",
           "intro": "Die Filesystem API hat drei Teile: Dialoge, in denen der Benutzer eine Datei oder einen Ordner wählt, direkten Zugriff über absolute Pfade und Helfer, die Daten im System-Viewer anzeigen.",
-          "note": "Direkter Zugriff (readFile, writeFile, readDir und Ähnliches) braucht die filesystem-Berechtigung, read oder readWrite, für den Zielpfad. Einen Pfad, den der Benutzer in einem Dialog gewählt hat, kann deine Seite ohne weitere Rückfrage nutzen. Dateien von haex-vault selbst sind immer gesperrt. Auf Android und iOS funktionieren nur Pfade aus Dialogen, und es gibt keinen Ordnerdialog."
+          "note": "Direkter Zugriff (readFile, writeFile, readDir und Ähnliches) braucht die filesystem-Berechtigung, read oder readWrite, für den Zielpfad. Eine gewählte Datei oder einen gewählten Ordner kann deine Seite ohne weitere Rückfrage lesen, die mit saveFileAsync gespeicherte Datei auch schreiben, bis die Seite geschlossen wird. Schreiben an anderer Stelle, auch in einen gewählten Ordner, braucht die filesystem-Berechtigung. Dateien von haex-vault selbst sind immer gesperrt. Auf Android und iOS funktionieren nur Pfade aus Dialogen, und es gibt keinen Ordnerdialog. readFile sowie die Speicher- und Viewer-Helfer verarbeiten standardmäßig bis zu 16 MiB je Datei (der Benutzer kann die Grenze ändern). Größere Dateien liest du mit openStream (ab SDK 7.1): die gelieferte url per fetch lesen, dann closeStream aufrufen. Die url funktioniert auch für Audio- und Video-Elemente, nicht für Bilder. Ein auf Android gewähltes Dokument lässt sich noch nicht streamen, und höchstens 16 Streams können offen sein."
         },
         "saveFile": {
           "title": "Datei speichern",

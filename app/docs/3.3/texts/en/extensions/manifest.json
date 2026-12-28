@@ -37,7 +37,7 @@
         "displayMode": "Accepted but ignored: haex-vault 3 always opens an extension as a tab.",
         "backend": "A WebAssembly component in the bundle that haex-vault runs when you call client.backend.call(). component is its path in the bundle and ends in .wasm; world is the interface version, currently haex:backend{'@'}0.1.0. resources (wallClockMs, memoryMiB, fuel) is optional. It has only the permissions of your extension.",
         "localData": "clearable lists the _no_sync tables (without the prefix) that your extension can rebuild, such as caches. haex-vault may delete them from the data on this device.",
-        "selftest": "Only for extensions that deliver checks to the device self-test: suites is a list of entries with id and name. It also needs a tool named selftest_run."
+        "selftest": "Only for extensions that deliver checks to the device self-test: suites is a list of entries with id and name. It also needs a tool named selftest_run with the effect read."
       },
       "sections": {
         "overview": {

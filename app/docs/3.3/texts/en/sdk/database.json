@@ -35,7 +35,7 @@
         "migrations": {
           "title": "Migrations",
           "intro": "Register database migrations in the setup hook. They are tracked and each one is applied once per device. This is the only way to create or change tables:",
-          "rules": "Migrations may only create, change and drop your own tables and indexes. Views, triggers, virtual tables and ATTACH are refused. A migration is applied completely or not at all; if it fails, the extension does not start on that device. Set migrationsDir in the manifest so haex sign ships the files in the bundle; it reads them from app/ plus that folder, or from build.migrationsSourceDir in haextension.config.json."
+          "rules": "Migrations may only create, change and drop your own tables and indexes. Views, triggers, virtual tables and ATTACH are refused. A migration is applied completely or not at all; if it fails, the extension does not start on that device. Set migrationsDir in the manifest so haex sign ships the files in the bundle; it reads them from app/ plus that folder, or from build.migrationsSourceDir in haextension.config.json. An installed extension may only register migrations that are in its bundle, with the same name (file name without .sql) and the same SQL; in a Vite project set build.migrationsSourceDir to the folder you import, for example src/database/migrations."
         },
         "drizzle": {
           "title": "Drizzle ORM",

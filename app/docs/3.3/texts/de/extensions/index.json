@@ -82,7 +82,7 @@
         },
         "localOnly": {
           "title": "Nur lokale Daten",
-          "description": "Eine Entwicklungsversion ist unsigniert und wird vom Entwicklungsserver geladen. Ihre Tabellen, Berechtigungen und ihr Speicher bleiben auf diesem Gerät und werden beim Entladen entfernt. Sie wird abgelehnt, solange eine installierte Extension mit demselben Public Key und Namen existiert."
+          "description": "Eine Entwicklungsversion ist unsigniert und wird vom Entwicklungsserver geladen. Ihre Tabellen, Berechtigungen und ihr Speicher bleiben auf diesem Gerät und werden beim Entladen entfernt. Sie wird abgelehnt, solange eine Extension mit demselben Public Key und Namen installiert ist oder ihre Daten beim Entfernen behalten wurden."
         },
         "config": {
           "title": "haextension.config.json",
@@ -140,7 +140,7 @@
       },
       "storage": {
         "title": "Key-Value-Speicher",
-        "intro": "Für einfache Daten, die keine Tabelle brauchen, nutze die Storage-API. Sie bietet getItem, setItem, removeItem, keys und clear für deine Extension. Die Daten bleiben auf dem Gerät und werden nicht synchronisiert. Ein Schlüssel darf 1 KiB groß sein, ein Wert 1 MiB und alles zusammen 10 MiB."
+        "intro": "Für einfache Daten, die keine Tabelle brauchen, nutze die Storage-API. Sie bietet getItem, setItem, removeItem, keys und clear für deine Extension. Jedes Gerät hat eigene Werte: Deine Extension sieht die Werte eines anderen Geräts nie. Sie liegen im Vault und werden deshalb mit ihm synchronisiert. Eine Entwicklungsversion behält sie nur auf diesem Gerät. Ein Schlüssel darf 1 KiB groß sein, ein Wert 1 MiB und alles zusammen 10 MiB."
       },
       "filesystem": {
         "title": "Dateisystemzugriff",

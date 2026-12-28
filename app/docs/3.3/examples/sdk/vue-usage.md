@@ -10,7 +10,8 @@ const locale = computed(() => context.value?.locale)     // 'en', 'de', etc.
 const platform = computed(() => context.value?.platform) // 'linux', 'windows', 'macos', 'android', 'ios', etc.
 
 watch(theme, (value) => {
-  document.documentElement.classList.toggle('dark', value === 'dark')
+  const dark = value === 'dark' || (value === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+  document.documentElement.classList.toggle('dark', dark)
 }, { immediate: true })
 
 // Runs the setup hook; isSetupComplete becomes true afterwards
