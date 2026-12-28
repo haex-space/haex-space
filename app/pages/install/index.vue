@@ -2,7 +2,7 @@
 import { ExternalLink, FlaskConical } from '@lucide/vue'
 import type { DownloadItem } from '~/components/DownloadLinks.vue'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 
 useSeoMeta({
   title: () => t('download.seo.title'),
@@ -23,11 +23,16 @@ interface Release {
 }
 
 const {
-  linux: linuxMethods,
+  linux: releasedLinuxMethods,
   homebrew,
   failed: methodsFailed,
   refresh: reloadMethods,
 } = await useInstallMethods()
+
+// A release may add a method before this site has its texts
+const linuxMethods = computed(() =>
+  releasedLinuxMethods.value.filter((method) => te(`installMethods.linux.${method.id}.title`))
+)
 
 // Fetch latest stable release (via cached server API)
 const { data: release, pending, error: releaseError } = await useFetch<Release>('/api/releases/latest')
@@ -265,7 +270,23 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
 
         <!-- Linux -->
         <ShadcnTabsContent value="linux" class="space-y-6">
-          <LoadError v-if="methodsFailed" @retry="reloadMethods()" />
+          <template v-if="methodsFailed">
+            <LoadError @retry="reloadMethods()" />
+            <!-- The package cards carry these links, so without them they need their own place -->
+            <ShadcnCard>
+              <ShadcnCardHeader>
+                <ShadcnCardTitle>{{ t('download.direct.title') }} · {{ versionLabel }}</ShadcnCardTitle>
+              </ShadcnCardHeader>
+              <ShadcnCardContent>
+                <DownloadLinks
+                  :items="[...linuxDeb, ...linuxRpm]"
+                  :pending="currentPending"
+                  :has-release="!!currentRelease"
+                  :failed="currentFailed"
+                />
+              </ShadcnCardContent>
+            </ShadcnCard>
+          </template>
 
           <ShadcnCard v-for="method in linuxMethods" :key="method.id">
             <ShadcnCardHeader>
