@@ -1,5 +1,4 @@
 import { createPublicGitHubClient } from "../../utils/github-client";
-import { getLatestStableRelease } from "../../utils/release-storage";
 
 const REPO_OWNER = "haex-space";
 const REPO_NAME = "haex-vault";
@@ -21,26 +20,10 @@ interface CachedRelease {
   timestamp: number;
 }
 
-// Simple in-memory cache for GitHub fallback
+// Simple in-memory cache for the GitHub answer
 let githubCache: CachedRelease | null = null;
 
 export default defineEventHandler(async () => {
-  // First, try to get locally stored release
-  const localRelease = getLatestStableRelease();
-  if (localRelease) {
-    return {
-      tag_name: localRelease.tag_name,
-      assets: localRelease.assets.map((a) => ({
-        name: a.name,
-        browser_download_url: a.downloadUrl,
-        size: a.size,
-      })),
-      prerelease: localRelease.prerelease,
-      published_at: localRelease.published_at,
-    };
-  }
-
-  // Fallback to GitHub API if no local release
   // Check cache
   if (githubCache && Date.now() - githubCache.timestamp < CACHE_TTL) {
     return githubCache.data;

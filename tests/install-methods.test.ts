@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import * as fs from "node:fs";
-import * as os from "node:os";
-import * as path from "node:path";
 import { afterEach, mock, test } from "node:test";
-
-// The storage directory is read when the module loads
-const releasesDir = fs.mkdtempSync(path.join(os.tmpdir(), "install-methods-"));
-process.env.RELEASES_STORAGE_PATH = releasesDir;
 
 const { getInstallMethods } = await import("../server/utils/install-methods.ts");
 const { parseInstallMethods } = await import("../shared/utils/install-methods.ts");

@@ -46,4 +46,4 @@ The developer documentation describes haex-vault and `@haex-space/vault-sdk`. Ev
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/). release-please opens a release pull request from them; merging it tags the version and builds the container image `ghcr.io/haex-space/haex-space`, which the server pulls.
 
-The site can mirror the installers of the latest haex-vault release (`server/api/releases/`), fed by a GitHub release webhook or the manual sync endpoint. Without a mirror it links to the GitHub release assets. See `.env.example` for the settings.
+The site hosts no release files: download links and install commands come from the latest haex-vault release on GitHub (`server/api/releases/`).

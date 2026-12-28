@@ -1,7 +1,4 @@
-import * as fs from "node:fs";
-import * as path from "node:path";
 import { parseInstallMethods, type InstallMethods } from "../../shared/utils/install-methods.ts";
-import { ensureReleasesDir, getMetadataPath } from "./release-storage.ts";
 
 const ASSET = "install-methods.json";
 /** A plain file download, so it does not count against GitHub's API limit */
@@ -10,30 +7,6 @@ const CACHE_TTL = 5 * 60 * 1000;
 
 let lastGood: InstallMethods | null = null;
 let fetchedAt = 0;
-
-/** Next to the metadata, so it survives the removal of old release folders */
-function lastGoodPath(): string {
-  return path.join(path.dirname(getMetadataPath()), ASSET);
-}
-
-function readText(filePath: string): string | null {
-  try {
-    return fs.readFileSync(filePath, "utf-8");
-  } catch {
-    return null;
-  }
-}
-
-function keep(methods: InstallMethods): InstallMethods {
-  lastGood = methods;
-  try {
-    ensureReleasesDir();
-    fs.writeFileSync(lastGoodPath(), JSON.stringify(methods));
-  } catch (error) {
-    console.warn("[install-methods] Could not store the last good copy:", error);
-  }
-  return methods;
-}
 
 async function fetchFromGitHub(): Promise<string | null> {
   try {
@@ -58,8 +31,11 @@ export async function getInstallMethods(): Promise<InstallMethods | null> {
   if (text !== null) fetchedAt = Date.now();
 
   const methods = text === null ? null : parseInstallMethods(text);
-  if (methods) return keep(methods);
+  if (methods) {
+    lastGood = methods;
+    return methods;
+  }
 
   if (text !== null) console.error("[install-methods] Ignoring an unusable install-methods.json");
-  return lastGood ?? parseInstallMethods(readText(lastGoodPath()) ?? "");
+  return lastGood;
 }
