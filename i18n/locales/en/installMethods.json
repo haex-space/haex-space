@@ -7,7 +7,7 @@
         "updateNote": "Updates arrive automatically with:"
       },
       "dnf": {
-        "title": "Fedora / RHEL / Rocky / Alma — DNF/YUM",
+        "title": "Fedora / RHEL 10+ / Rocky 10+ / Alma 10+ — DNF",
         "description": "Add the rpm.haex.space repository. Supports x86_64.",
         "updateNote": "Updates arrive automatically with:"
       },
