@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.16.0](https://github.com/haex-space/haex-space/compare/v1.15.0...v1.16.0) (2026-12-30)
+
+
+### Features
+
+* **install:** explain how to open the unsigned app on macOS and Windows ([579851c](https://github.com/haex-space/haex-space/commit/579851cf1900c690d515b3c9d838250355f8bb8a))
+* **install:** explain how to open the unsigned app on macOS and Windows ([70238de](https://github.com/haex-space/haex-space/commit/70238de5453289aa69c1163527fa9af1552d4f49))
+
+
+### Bug Fixes
+
+* **install:** name the RHEL-family versions the package supports ([c9dbc77](https://github.com/haex-space/haex-space/commit/c9dbc7721028c367b278daf46302cb400667b05a))
+* **install:** name the RHEL-family versions the package supports ([f0d0d37](https://github.com/haex-space/haex-space/commit/f0d0d37232f4dfdcc232f631f4afa659b88dd652))
+
 ## [1.15.0](https://github.com/haex-space/haex-space/compare/v1.14.0...v1.15.0) (2026-12-28)
 
 
