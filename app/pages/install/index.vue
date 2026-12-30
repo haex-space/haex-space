@@ -260,6 +260,7 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
                 </p>
               </template>
               <LoadError v-else-if="methodsFailed" @retry="reloadMethods()" />
+              <p class="text-sm text-muted-foreground">{{ t('download.macos.unsigned') }}</p>
               <div class="pt-4 border-t border-border space-y-2">
                 <p class="text-sm font-medium">{{ t('download.direct.title') }} · {{ versionLabel }}</p>
                 <DownloadLinks :items="macosDownloads" :pending="currentPending" :has-release="!!currentRelease" :failed="currentFailed" />
@@ -336,7 +337,8 @@ const versionLabel = computed(() => (activeTab.value === 'stable' ? `v${version.
               <ShadcnCardTitle>Windows</ShadcnCardTitle>
               <ShadcnCardDescription>{{ t('download.windows.direct') }} · {{ versionLabel }}</ShadcnCardDescription>
             </ShadcnCardHeader>
-            <ShadcnCardContent>
+            <ShadcnCardContent class="space-y-4">
+              <p class="text-sm text-muted-foreground">{{ t('download.windows.unsigned') }}</p>
               <DownloadLinks :items="windowsDownloads" :pending="currentPending" :has-release="!!currentRelease" :failed="currentFailed" />
             </ShadcnCardContent>
           </ShadcnCard>

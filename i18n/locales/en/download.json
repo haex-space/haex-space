@@ -38,14 +38,16 @@
       "brew": {
         "title": "Homebrew",
         "description": "Tap our Homebrew cask. Works on both Apple Silicon and Intel — Homebrew picks the right binary automatically."
-      }
+      },
+      "unsigned": "The app is not signed yet, so macOS blocks its first start. Open HaexVault once, then click \"Open Anyway\" under System Settings → Privacy & Security. Up to macOS 14, right-clicking the app and choosing \"Open\" is enough."
     },
     "linux": {
       "appimageHint": "AppImage needs no installation — make it executable and run it:"
     },
     "windows": {
       "direct": "Download the installer and run it. Both EXE and MSI are available.",
-      "winget": "Native Windows package manager integration is planned."
+      "winget": "Native Windows package manager integration is planned.",
+      "unsigned": "The installers are not signed yet. If Windows says \"Windows protected your PC\", click \"More info\" and then \"Run anyway\"."
     },
     "mobileInfo": {
       "android": "Sideload the APK matching your device (most phones use ARM64). Google Play distribution is on the roadmap.",
